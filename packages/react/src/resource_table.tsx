@@ -1,14 +1,19 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import CursorPagination from "./extensions/cursor_pagination";
+import OffsetPaginationA from "./extensions/offset_pagination.a";
+import type { PagerProps } from "./_internal/pagination";
+import { closeMenu, menuScope, placeMenu } from "./_internal/row_menu";
 import { sortPosition, type Sort } from "./_internal/sorts";
 import {
   PAGE_SIZES, cardWidths, cellText, columnFloor, columnPixels, columnShares, columnWidth, pageSelection, stackName, tableStack,
   type ColumnKind, type Measure, type RowStatus, type StackWidth, type TableAction
 } from "./_internal/table_layout";
-import { ify, zLayer } from "./utils";
+import { ify, type Content } from "./utils";
 
+export type { PagerProps } from "./_internal/pagination";
 export type { ActionTone, RowStatus, StackWidth, TableAction } from "./_internal/table_layout";
 export type TableColumn = { key: string; label: string; date?: boolean };
 
@@ -51,7 +56,6 @@ export type ResourceTableProps<Row extends { id: string }> = {
   actionsLabel?: string;
   selectPageLabel?: string;
   selectRowLabel?: string;
-  zIndex?: number;
   className?: string;
   scrollClass?: string;
   tableClass?: string;
@@ -74,10 +78,11 @@ export type ResourceTableProps<Row extends { id: string }> = {
   sortBy?: ReactNode;
   range?: (from: number, to: number, total: number) => ReactNode;
   pageText?: (page: number, pages: number) => ReactNode;
-  sizeCaption?: ReactNode;
-  previous?: ReactNode;
-  next?: ReactNode;
+  sizeCaption?: Content;
+  previous?: Content;
+  next?: Content;
   sortHeading?: (key: string, label: string) => ReactNode;
+  pager?: (props: PagerProps) => ReactNode;
 };
 
 const NONE: ReadonlySet<string> = new Set();
@@ -88,10 +93,10 @@ export default function ResourceTable<Row extends { id: string }>({
   page = 0, pages = 1, from = 0, to = 0, total = 0, pageSize = 10, pageSizes = PAGE_SIZES, onPage, onPageSize,
   cursor = false, hasNext = false, selectable = false, selected = NONE, onSelect, onSelectPage, fill = false, stackAt,
   actionsLabel = "Actions", selectPageLabel = "Select every row on this page",
-  selectRowLabel = "Select this row", zIndex, className, scrollClass, tableClass, headClass,
+  selectRowLabel = "Select this row", className, scrollClass, tableClass, headClass,
   headRowClass, headingClass, checkboxClass, actionsClass, menuButtonClass, menuClass, actionClass,
   footerClass, pagerClass, sizeClass, pageButtonClass, content, menuIcon, sortHeading,
-  loading, empty, sortBy, range, pageText, sizeCaption, previous, next
+  loading, empty, sortBy, range, pageText, sizeCaption, previous, next, pager
 }: ResourceTableProps<Row>) {
   const scroller = useRef<HTMLDivElement>(null);
   const table = useRef<HTMLTableElement>(null);
@@ -99,12 +104,16 @@ export default function ResourceTable<Row extends { id: string }>({
   const [tableWidth, setTableWidth] = useState(0);
   const [rem, setRem] = useState(16);
   const [, setFontsLoaded] = useState(0);
-  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const scope = menuScope(useId());
 
   const text = (row: Row, key: string) => (cell ? cell(row, key) : cellText(row, key));
   const statusColumn = status !== undefined;
   const actionColumn = actions !== undefined;
   const pageState = pageSelection(selected, rows.map((row) => row.id));
+  const paging: PagerProps = {
+    page, pages, hasNext, pageSize, pageSizes, onPage: (to) => onPage?.(to), onPageSize,
+    className: pagerClass, sizeClass, buttonClass: pageButtonClass, sizeCaption, previous, next, pageText
+  };
   const span = columns.length + (selectable ? 1 : 0) + (actionColumn ? 1 : 0) + (statusColumn ? 1 : 0);
   const stack = stackAt ?? tableStack(columns.length + (statusColumn ? 1 : 0) + (actionColumn ? 1 : 0));
   const measured = [
@@ -141,23 +150,6 @@ export default function ResourceTable<Row extends { id: string }>({
     };
   }, []);
 
-  useEffect(() => {
-    if (!openMenu) return;
-    const close = (event: MouseEvent) => {
-      if (event.target instanceof Element && event.target.closest("[data-row-menu]")) return;
-      setOpenMenu(null);
-    };
-    const key = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpenMenu(null);
-    };
-    window.addEventListener("click", close);
-    window.addEventListener("keydown", key);
-    return () => {
-      window.removeEventListener("click", close);
-      window.removeEventListener("keydown", key);
-    };
-  }, [openMenu]);
-
   let cardWidth: Record<string, number> = {};
   const context = pen.current;
   if (context && table.current) {
@@ -179,7 +171,7 @@ export default function ResourceTable<Row extends { id: string }>({
           ? [{
               key: statusKey,
               label: statusLabel,
-              cells: rows.map((row) => {
+              cells: rows.map((row, index) => {
                 const standing = status(row);
                 return { text: standing.label, pill: true, tag: standing.tag };
               }),
@@ -221,7 +213,7 @@ export default function ResourceTable<Row extends { id: string }>({
   return (
     <div
       className={ify("resource-table", fill && "resource-table-fill", rows.length > 2 && "resource-table-many", className)}
-      style={zLayer(zIndex, { containerName: stackName(stack) })}
+      style={{ containerName: stackName(stack) }}
     >
       <div ref={scroller} className={ify("resource-table-scroll", fill && "resource-table-scroll-bound", scrollClass)}>
         <table ref={table} className={ify("resource-table-grid", tableClass)}>
@@ -263,7 +255,7 @@ export default function ResourceTable<Row extends { id: string }>({
             ) : rows.length === 0 ? (
               <tr className="resource-table-message"><td colSpan={span}>{empty ?? "Nothing here yet."}</td></tr>
             ) : (
-              rows.map((row) => {
+              rows.map((row, index) => {
                 const dimmed = !!faded?.(row);
                 const rowActions = actions?.(row) ?? [];
                 const clickable = !!onOpen || selectable;
@@ -357,11 +349,8 @@ export default function ResourceTable<Row extends { id: string }>({
                               className={ify("resource-table-menu-button", menuButtonClass)}
                               aria-label={actionsLabel}
                               aria-haspopup="menu"
-                              aria-expanded={openMenu === row.id}
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                setOpenMenu(openMenu === row.id ? null : row.id);
-                              }}
+                              {...{ popovertarget: `${scope}-${index}` }}
+                              style={{ anchorName: `${scope}-${index}` } as CSSProperties}
                             >
                               {menuIcon ?? (
                                 <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -371,26 +360,30 @@ export default function ResourceTable<Row extends { id: string }>({
                                 </svg>
                               )}
                             </button>
-                            {openMenu === row.id ? (
-                              <div role="menu" className={ify("resource-table-menu", menuClass)}>
-                                {rowActions.map((action) => (
-                                  <button
-                                    key={action.id}
-                                    type="button"
-                                    role="menuitem"
-                                    className={ify("resource-table-menu-item", actionClass)}
-                                    data-tone={action.tone ?? "neutral"}
-                                    onClick={(event) => {
-                                      event.stopPropagation();
-                                      setOpenMenu(null);
-                                      action.run();
-                                    }}
-                                  >
-                                    {action.label}
-                                  </button>
-                                ))}
-                              </div>
-                            ) : null}
+                            <div
+                              id={`${scope}-${index}`}
+                              {...{ popover: "auto" }}
+                              role="menu"
+                              className={ify("resource-table-menu", menuClass)}
+                              style={{ positionAnchor: `${scope}-${index}` } as CSSProperties}
+                              ref={(node) => node?.addEventListener("toggle", placeMenu)}
+                            >
+                              {rowActions.map((action) => (
+                                <button
+                                  key={action.id}
+                                  type="button"
+                                  role="menuitem"
+                                  className={ify("resource-table-menu-item", actionClass)}
+                                  data-tone={action.tone ?? "neutral"}
+                                  onClick={(event) => {
+                                    closeMenu(event);
+                                    action.run();
+                                  }}
+                                >
+                                  {action.label}
+                                </button>
+                              ))}
+                            </div>
                           </div>
                         ) : (
                           rowActions.map((action) => (
@@ -420,28 +413,7 @@ export default function ResourceTable<Row extends { id: string }>({
       {(cursor ? rows.length > 0 || page > 0 : total > 0) ? (
         <div className={ify("resource-table-footer", footerClass)}>
           {cursor ? null : range ? range(from, to, total) : <p>{from + 1}–{to} of {total}</p>}
-          <div className={ify("resource-table-pager", cursor && "resource-table-pager-end", pagerClass)}>
-            <label className="resource-table-size">
-              {sizeCaption ?? "Rows"}
-              <select className={ify("resource-table-size-select", sizeClass)} value={pageSize} onChange={(event) => onPageSize?.(Number(event.currentTarget.value))}>
-                {pageSizes.map((size) => (
-                  <option key={size} value={size}>{size}</option>
-                ))}
-              </select>
-            </label>
-            <button type="button" className={ify("resource-table-page-button", pageButtonClass)} disabled={page <= 0} onClick={() => onPage?.(page - 1)}>
-              {previous ?? "Previous"}
-            </button>
-            {cursor ? null : pageText ? pageText(page, pages) : <span>Page {page + 1} of {pages}</span>}
-            <button
-              type="button"
-              className={ify("resource-table-page-button", pageButtonClass)}
-              disabled={cursor ? !hasNext : page + 1 >= pages}
-              onClick={() => onPage?.(page + 1)}
-            >
-              {next ?? "Next"}
-            </button>
-          </div>
+          {pager ? pager(paging) : cursor ? <CursorPagination {...paging} /> : <OffsetPaginationA {...paging} />}
         </div>
       ) : null}
     </div>

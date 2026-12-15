@@ -2,10 +2,10 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { useMemo } from "react";
-import { CLEAR_SIZE, SEARCH_SIZE, filterRow, fitRef, type FilterSize } from "./_internal/filters";
-import { ify, type Content } from "./utils";
+import { CLEAR_SIZE, SEARCH_SIZE, filterRow, fitRef, type FilterSize } from "../_internal/filters";
+import { ify, type Content } from "../utils";
 
-export type { FilterSize } from "./_internal/filters";
+export type { FilterSize } from "../_internal/filters";
 
 export default function FilterRow({
   id, query, placeholder = "", label = "Search", toggleLabel = "More filters", sizes = [], searchSize = SEARCH_SIZE,

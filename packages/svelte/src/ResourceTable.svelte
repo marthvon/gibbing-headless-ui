@@ -1,16 +1,21 @@
 <script lang="ts" module>
   export type { ActionTone, RowStatus, StackWidth, TableAction } from "./_internal/table_layout";
+  export type { PagerProps } from "./_internal/pagination";
   export type TableColumn = { key: string; label: string; date?: boolean };
 </script>
 
 <script lang="ts" generics="Row extends { id: string }">
-  import { onDestroy, onMount, type Snippet } from "svelte";
+  import { onMount, type Snippet } from "svelte";
+  import CursorPagination from "./extensions/CursorPagination.svelte";
+  import OffsetPaginationA from "./extensions/OffsetPaginationA.svelte";
+  import type { PagerProps } from "./_internal/pagination";
+  import { closeMenu, menuScope, placeMenu } from "./_internal/row_menu";
   import { sortPosition, type Sort } from "./_internal/sorts";
   import {
     PAGE_SIZES, cardWidths, cellText, columnFloor, columnPixels, columnShares, columnWidth, pageSelection, stackName, tableStack,
     type ColumnKind, type Measure, type RowStatus, type StackWidth, type TableAction
   } from "./_internal/table_layout";
-  import { ify, zLayer, type Content } from "./utils";
+  import { ify, type Content } from "./utils";
 
   export let columns: readonly TableColumn[];
   export let rows: readonly Row[];
@@ -50,7 +55,6 @@
   export let actionsLabel: string = "Actions";
   export let selectPageLabel: string = "Select every row on this page";
   export let selectRowLabel: string = "Select this row";
-  export let zIndex: number | undefined = undefined;
   export let className: string | undefined = undefined;
   export let scrollClass: string | undefined = undefined;
   export let tableClass: string | undefined = undefined;
@@ -77,14 +81,14 @@
   export let previous: Content | undefined = undefined;
   export let next: Content | undefined = undefined;
   export let sortHeading: Snippet<[string, string]> | undefined = undefined;
+  export let pager: Snippet<[PagerProps]> | undefined = undefined;
 
   let tableWidth = 0;
   let tableNode: HTMLTableElement | undefined;
   let rem = 16;
   let pen: CanvasRenderingContext2D | null = null;
   let fontsLoaded = 0;
-  let openMenu: string | null = null;
-  let detach: (() => void) | undefined;
+  const scope = menuScope();
 
   $: textOf = (row: Row, key: string) => (cell ? cell(row, key) : cellText(row, key));
   $: statusColumn = status !== undefined;
@@ -107,8 +111,11 @@
   $: pixels = columnPixels(shares, measured.map((column) => columnFloor(column.kind) * rem), tableWidth);
   $: sortsAny = !!sortHeading && [...columns.map((column) => column.key), ...(statusColumn ? [statusKey] : [])].some((key) => sortable.has(key));
   $: dateKeys = new Set(columns.filter((column) => column.date).map((column) => column.key));
+  $: paging = {
+    page, pages, hasNext, pageSize, pageSizes, onpage: (to: number) => onpage?.(to), onpagesize,
+    className: pagerClass, sizeClass, buttonClass: pageButtonClass, sizeCaption, previous, next, pageText
+  } satisfies PagerProps;
   $: cardWidth = measureCards(pen, tableNode, rem, fontsLoaded, columns, rows, textOf, status, cellNote, badge);
-  $: listen(openMenu);
 
   onMount(() => {
     rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -121,8 +128,6 @@
       live = false;
     };
   });
-
-  onDestroy(() => detach?.());
 
   // `_fonts` is unused: passing it makes the reactive statement measure again once web fonts finish loading.
   function measureCards(
@@ -168,25 +173,6 @@
     );
   }
 
-  function listen(on: string | null) {
-    detach?.();
-    detach = undefined;
-    if (!on) return;
-    const close = (event: MouseEvent) => {
-      if (event.target instanceof Element && event.target.closest("[data-row-menu]")) return;
-      openMenu = null;
-    };
-    const key = (event: KeyboardEvent) => {
-      if (event.key === "Escape") openMenu = null;
-    };
-    window.addEventListener("click", close);
-    window.addEventListener("keydown", key);
-    detach = () => {
-      window.removeEventListener("click", close);
-      window.removeEventListener("keydown", key);
-    };
-  }
-
   function mixed(node: HTMLInputElement, on: boolean) {
     node.indeterminate = on;
     return {
@@ -222,7 +208,7 @@
 
 <div
   class={ify("resource-table", fill && "resource-table-fill", rows.length > 2 && "resource-table-many", className)}
-  style={zLayer(zIndex, `container-name: ${stackName(stack)}`)}
+  style="container-name: {stackName(stack)}"
 >
   <div bind:clientWidth={tableWidth} class={ify("resource-table-scroll", fill && "resource-table-scroll-bound", scrollClass)}>
     <table bind:this={tableNode} class={ify("resource-table-grid", tableClass)}>
@@ -263,7 +249,7 @@
         {:else if rows.length === 0}
           <tr class="resource-table-message"><td colspan={span}>{#if typeof empty === "function"}{@render empty()}{:else}{empty ?? "Nothing here yet."}{/if}</td></tr>
         {:else}
-          {#each rows as row (row.id)}
+          {#each rows as row, index (row.id)}
             {@const dimmed = !!faded?.(row)}
             {@const rowActions = actions?.(row) ?? []}
             {@const clickable = !!onopen || selectable}
@@ -353,11 +339,8 @@
                         class={ify("resource-table-menu-button", menuButtonClass)}
                         aria-label={actionsLabel}
                         aria-haspopup="menu"
-                        aria-expanded={openMenu === row.id}
-                        onclick={(event) => {
-                          event.stopPropagation();
-                          openMenu = openMenu === row.id ? null : row.id;
-                        }}
+                        popovertarget="{scope}-{index}"
+                        style="anchor-name: {scope}-{index}"
                       >
                         {#if typeof menuIcon === "function"}
                           {@render menuIcon()}
@@ -371,25 +354,23 @@
                           </svg>
                         {/if}
                       </button>
-                      {#if openMenu === row.id}
-                        <div role="menu" class={ify("resource-table-menu", menuClass)}>
-                          {#each rowActions as action (action.id)}
-                            <button
-                              type="button"
-                              role="menuitem"
-                              class={ify("resource-table-menu-item", actionClass)}
-                              data-tone={action.tone ?? "neutral"}
-                              onclick={(event) => {
-                                event.stopPropagation();
-                                openMenu = null;
-                                action.run();
-                              }}
-                            >
-                              {action.label}
-                            </button>
-                          {/each}
-                        </div>
-                      {/if}
+                      <div id="{scope}-{index}" popover="auto" role="menu" class={ify("resource-table-menu", menuClass)}
+                        style="position-anchor: {scope}-{index}" ontoggle={placeMenu}>
+                        {#each rowActions as action (action.id)}
+                          <button
+                            type="button"
+                            role="menuitem"
+                            class={ify("resource-table-menu-item", actionClass)}
+                            data-tone={action.tone ?? "neutral"}
+                            onclick={(event) => {
+                              closeMenu(event);
+                              action.run();
+                            }}
+                          >
+                            {action.label}
+                          </button>
+                        {/each}
+                      </div>
                     </div>
                   {:else}
                     {#each rowActions as action (action.id)}
@@ -417,32 +398,7 @@
   {#if cursor ? rows.length > 0 || page > 0 : total > 0}
     <div class={ify("resource-table-footer", footerClass)}>
       {#if !cursor}{#if range}{@render range(from, to, total)}{:else}<p>{from + 1}–{to} of {total}</p>{/if}{/if}
-      <div class={ify("resource-table-pager", cursor && "resource-table-pager-end", pagerClass)}>
-        <label class="resource-table-size">
-          {#if typeof sizeCaption === "function"}{@render sizeCaption()}{:else}{sizeCaption ?? "Rows"}{/if}
-          <select
-            class={ify("resource-table-size-select", sizeClass)}
-            value={pageSize}
-            onchange={(event) => onpagesize?.(Number(event.currentTarget.value))}
-          >
-            {#each pageSizes as size (size)}
-              <option value={size}>{size}</option>
-            {/each}
-          </select>
-        </label>
-        <button type="button" class={ify("resource-table-page-button", pageButtonClass)} disabled={page <= 0} onclick={() => onpage?.(page - 1)}>
-          {#if typeof previous === "function"}{@render previous()}{:else}{previous ?? "Previous"}{/if}
-        </button>
-        {#if !cursor}{#if pageText}{@render pageText(page, pages)}{:else}<span>Page {page + 1} of {pages}</span>{/if}{/if}
-        <button
-          type="button"
-          class={ify("resource-table-page-button", pageButtonClass)}
-          disabled={cursor ? !hasNext : page + 1 >= pages}
-          onclick={() => onpage?.(page + 1)}
-        >
-          {#if typeof next === "function"}{@render next()}{:else}{next ?? "Next"}{/if}
-        </button>
-      </div>
+      {#if pager}{@render pager(paging)}{:else if cursor}<CursorPagination {...paging} />{:else}<OffsetPaginationA {...paging} />{/if}
     </div>
   {/if}
 </div>

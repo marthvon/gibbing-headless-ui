@@ -1,6 +1,6 @@
 {
   "name": "@marthvon/gibbing-headless-ui",
-  "version": "1.2.1",
+  "version": "2.0.0",
   "description": "Headless UI for React, integrates with Next.js well",
   "type": "module",
   "repository": {
@@ -19,7 +19,7 @@
     "@codemirror/commands": "^6.0.0",
     "@codemirror/state": "^6.0.0",
     "@codemirror/view": "^6.0.0",
-    "@marthvon/frontail": ">=0.8.1",
+    "@marthvon/frontail": ">=2.0.0",
     "markdown-it": "^14.0.0 || ^15.0.0",
     "qrcode-generator": "^2.0.0",
     "react": "^18.0.0",
@@ -38,6 +38,10 @@
       "import": "./dist/card.b.js",
       "types": "./types/card.b.d.ts"
     },
+    "./combobox": {
+      "import": "./dist/combobox.js",
+      "types": "./types/combobox.d.ts"
+    },
     "./date_picker": {
       "import": "./dist/date_picker.js",
       "types": "./types/date_picker.d.ts"
@@ -50,9 +54,17 @@
       "import": "./dist/digitbox.js",
       "types": "./types/digitbox.d.ts"
     },
+    "./disclosure": {
+      "import": "./dist/disclosure.js",
+      "types": "./types/disclosure.d.ts"
+    },
     "./dropdown": {
       "import": "./dist/dropdown.js",
       "types": "./types/dropdown.d.ts"
+    },
+    "./dropdown.b": {
+      "import": "./dist/dropdown.b.js",
+      "types": "./types/dropdown.b.d.ts"
     },
     "./dual_slider": {
       "import": "./dist/dual_slider.js",
@@ -66,10 +78,6 @@
       "import": "./dist/file_viewer.js",
       "types": "./types/file_viewer.d.ts"
     },
-    "./filter_row": {
-      "import": "./dist/filter_row.js",
-      "types": "./types/filter_row.d.ts"
-    },
     "./grid_view": {
       "import": "./dist/grid_view.js",
       "types": "./types/grid_view.d.ts"
@@ -77,6 +85,10 @@
     "./image_carousel": {
       "import": "./dist/image_carousel.js",
       "types": "./types/image_carousel.d.ts"
+    },
+    "./modal": {
+      "import": "./dist/modal.js",
+      "types": "./types/modal.d.ts"
     },
     "./panel": {
       "import": "./dist/panel.js",
@@ -94,13 +106,37 @@
       "import": "./dist/qr_code.js",
       "types": "./types/qr_code.d.ts"
     },
+    "./radio_group": {
+      "import": "./dist/radio_group.js",
+      "types": "./types/radio_group.d.ts"
+    },
+    "./rating": {
+      "import": "./dist/rating.js",
+      "types": "./types/rating.d.ts"
+    },
     "./resource_table": {
       "import": "./dist/resource_table.js",
       "types": "./types/resource_table.d.ts"
     },
+    "./search_field": {
+      "import": "./dist/search_field.js",
+      "types": "./types/search_field.d.ts"
+    },
     "./select": {
       "import": "./dist/select.js",
       "types": "./types/select.d.ts"
+    },
+    "./select.a": {
+      "import": "./dist/select.a.js",
+      "types": "./types/select.a.d.ts"
+    },
+    "./select.b": {
+      "import": "./dist/select.b.js",
+      "types": "./types/select.b.d.ts"
+    },
+    "./select.c": {
+      "import": "./dist/select.c.js",
+      "types": "./types/select.c.d.ts"
     },
     "./slider": {
       "import": "./dist/slider.js",
@@ -110,13 +146,41 @@
       "import": "./dist/smart_grid_view.js",
       "types": "./types/smart_grid_view.d.ts"
     },
-    "./sort_heading": {
-      "import": "./dist/sort_heading.js",
-      "types": "./types/sort_heading.d.ts"
+    "./spinner": {
+      "import": "./dist/spinner.js",
+      "types": "./types/spinner.d.ts"
+    },
+    "./split_tabs": {
+      "import": "./dist/split_tabs.js",
+      "types": "./types/split_tabs.d.ts"
+    },
+    "./stepper.a": {
+      "import": "./dist/stepper.a.js",
+      "types": "./types/stepper.a.d.ts"
+    },
+    "./stepper.b": {
+      "import": "./dist/stepper.b.js",
+      "types": "./types/stepper.b.d.ts"
+    },
+    "./stepper.z": {
+      "import": "./dist/stepper.z.js",
+      "types": "./types/stepper.z.d.ts"
+    },
+    "./tab.a": {
+      "import": "./dist/tab.a.js",
+      "types": "./types/tab.a.d.ts"
+    },
+    "./tab.b": {
+      "import": "./dist/tab.b.js",
+      "types": "./types/tab.b.d.ts"
     },
     "./text_editor": {
       "import": "./dist/text_editor.js",
       "types": "./types/text_editor.d.ts"
+    },
+    "./toast": {
+      "import": "./dist/toast.js",
+      "types": "./types/toast.d.ts"
     },
     "./textbox.a": {
       "import": "./dist/textbox.a.js",
@@ -130,9 +194,21 @@
       "import": "./dist/textbox.c.js",
       "types": "./types/textbox.c.d.ts"
     },
+    "./time_picker.a": {
+      "import": "./dist/time_picker.a.js",
+      "types": "./types/time_picker.a.d.ts"
+    },
+    "./time_picker.b": {
+      "import": "./dist/time_picker.b.js",
+      "types": "./types/time_picker.b.d.ts"
+    },
     "./toggle": {
       "import": "./dist/toggle.js",
       "types": "./types/toggle.d.ts"
+    },
+    "./toggle_field": {
+      "import": "./dist/toggle_field.js",
+      "types": "./types/toggle_field.d.ts"
     },
     "./tooltip": {
       "import": "./dist/tooltip.js",
@@ -141,6 +217,46 @@
     "./upload_panel": {
       "import": "./dist/upload_panel.js",
       "types": "./types/upload_panel.d.ts"
+    },
+    "./extensions/clear_action": {
+      "import": "./dist/extensions/clear_action.js",
+      "types": "./types/extensions/clear_action.d.ts"
+    },
+    "./extensions/cursor_pagination": {
+      "import": "./dist/extensions/cursor_pagination.js",
+      "types": "./types/extensions/cursor_pagination.d.ts"
+    },
+    "./extensions/filter_row": {
+      "import": "./dist/extensions/filter_row.js",
+      "types": "./types/extensions/filter_row.d.ts"
+    },
+    "./extensions/offset_pagination.a": {
+      "import": "./dist/extensions/offset_pagination.a.js",
+      "types": "./types/extensions/offset_pagination.a.d.ts"
+    },
+    "./extensions/offset_pagination.b": {
+      "import": "./dist/extensions/offset_pagination.b.js",
+      "types": "./types/extensions/offset_pagination.b.d.ts"
+    },
+    "./extensions/rating_star": {
+      "import": "./dist/extensions/rating_star.js",
+      "types": "./types/extensions/rating_star.d.ts"
+    },
+    "./extensions/reveal_action": {
+      "import": "./dist/extensions/reveal_action.js",
+      "types": "./types/extensions/reveal_action.d.ts"
+    },
+    "./extensions/sort_heading": {
+      "import": "./dist/extensions/sort_heading.js",
+      "types": "./types/extensions/sort_heading.d.ts"
+    },
+    "./extensions/stepper_header": {
+      "import": "./dist/extensions/stepper_header.js",
+      "types": "./types/extensions/stepper_header.d.ts"
+    },
+    "./extensions/tab_header": {
+      "import": "./dist/extensions/tab_header.js",
+      "types": "./types/extensions/tab_header.d.ts"
     },
     "./utils": {
       "import": "./dist/utils.js",

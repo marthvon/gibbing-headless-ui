@@ -1,11 +1,11 @@
 <script lang="ts" module>
-  export type { FilterSize } from "./_internal/filters";
+  export type { FilterSize } from "../_internal/filters";
 </script>
 
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { CLEAR_SIZE, SEARCH_SIZE, filterRow, fits, type FilterSize } from "./_internal/filters";
-  import { ify, type Content } from "./utils";
+  import { CLEAR_SIZE, SEARCH_SIZE, filterRow, fits, type FilterSize } from "../_internal/filters";
+  import { ify, type Content } from "../utils";
 
   export let id: string;
   export let query: string;

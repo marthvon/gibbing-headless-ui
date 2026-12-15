@@ -1,12 +1,11 @@
 <script lang="ts" module>
-  export type { TextMode } from "./_internal/textbox";
+  export type { TextboxAction, TextMode } from "./_internal/textbox";
 </script>
 
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import Reveal from "./_internal/Reveal.svelte";
-  import { guardInput, inputType, type TextField, type TextMode } from "./_internal/textbox";
-  import { ify, twId, type Content } from "./utils";
+  import { clearField, guardInput, inputType, type TextboxAction, type TextField, type TextGuard, type TextMode } from "./_internal/textbox";
+  import { ify, twId } from "./utils";
 
   export let label: string | undefined = undefined;
   export let error: string | null | undefined = undefined;
@@ -14,27 +13,27 @@
   export let formId: string | undefined = undefined;
   export let maxLength: number | undefined = undefined;
   export let mode: TextMode = "text";
-  export let guard: RegExp | undefined = undefined;
+  export let guard: TextGuard | undefined = undefined;
   export let height: number = 2.75;
   export let wrap: boolean = false;
   export let className: string | undefined = undefined;
   export let boxClass: string | undefined = undefined;
   export let ref: TextField | undefined = undefined;
+  let box: HTMLInputElement | HTMLTextAreaElement | undefined;
+  $: ref = box;
   export let secret: boolean = false;
   export let revealed: boolean = false;
-  export let showLabel: string = "Show password";
-  export let hideLabel: string = "Hide password";
-  export let showIcon: Content | undefined = undefined;
-  export let hideIcon: Content | undefined = undefined;
-  export let revealClass: string | undefined = undefined;
+  export let onreveal: ((revealed: boolean) => void) | undefined = undefined;
+  export let action: Snippet<[TextboxAction]> | undefined = undefined;
   export let caption: Snippet<[string, string]> | undefined = undefined;
   export let message: Snippet<[string | undefined, string]> | undefined = undefined;
 
   const id = twId("textbox", label, formId);
   const messageId = `${id}-message`;
   $: hidden = secret && height <= 3.25;
+  $: control = { target: id, revealed, reveal: () => { revealed = !revealed; onreveal?.(revealed); }, clear: () => clearField(box) } satisfies TextboxAction;
   $: guarded = guard ? guardInput(guard) : undefined;
-  $: boxClasses = ify("textbox-b-box", !wrap && "whitespace-nowrap", hidden && (typeof showIcon === "string" || typeof hideIcon === "string" ? "pr-16" : "pr-10"), boxClass);
+  $: boxClasses = ify("textbox-b-box", !wrap && "whitespace-nowrap", action && "textbox-action-space", boxClass);
 </script>
 
 {#snippet defaultCaption(text: string, target: string)}<label for={target} class="textbox-b-label textbox-b-float">{text}</label>{/snippet}
@@ -45,7 +44,7 @@
     {#if height > 3.25}
       <textarea
         {...$$restProps}
-        bind:this={ref}
+        bind:this={box}
         bind:value
         {id}
         inputmode={mode}
@@ -60,7 +59,7 @@
     {:else}
       <input
         {...$$restProps}
-        bind:this={ref}
+        bind:this={box}
         bind:value
         {id}
         type={hidden && !revealed ? "password" : inputType(mode)}
@@ -75,9 +74,7 @@
       />
     {/if}
     {#if label}{@render (caption ?? defaultCaption)(label, id)}{/if}
-    {#if hidden}
-      <Reveal {revealed} target={id} {showLabel} {hideLabel} {showIcon} {hideIcon} className={revealClass} ontoggle={() => (revealed = !revealed)} />
-    {/if}
+    {#if action}{@render action(control)}{/if}
   </div>
   {@render (message ?? defaultMessage)(error ?? undefined, messageId)}
 </div>

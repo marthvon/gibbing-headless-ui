@@ -1,11 +1,11 @@
 <script lang="ts" module>
-  export type { Sort, SortDirection, SortMode } from "./_internal/sorts";
+  export type { Sort, SortDirection, SortMode } from "../_internal/sorts";
 </script>
 
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { sortPosition, type Sort, type SortDirection } from "./_internal/sorts";
-  import { ify } from "./utils";
+  import { sortPosition, type Sort, type SortDirection } from "../_internal/sorts";
+  import { ify } from "../utils";
 
   export let key: string;
   export let label: string;

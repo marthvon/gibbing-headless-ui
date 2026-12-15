@@ -3,7 +3,7 @@
 import type { ChangeEvent, DragEvent, ForwardedRef, ReactNode } from "react";
 import { forwardRef, useId, useImperativeHandle, useRef, useState } from "react";
 import { KIND_LABELS, formatBytes, kindOf, uploadPercent, type Upload, type UploadFile } from "./_internal/upload";
-import { ify, type Content } from "./utils";
+import { ify } from "./utils";
 
 export type { Upload, UploadFile, UploadKind, UploadProgress, UploadState } from "./_internal/upload";
 export type UploadPanelHandle = { add: (files: Iterable<File>) => void };
@@ -26,7 +26,7 @@ export type UploadPanelProps = {
   fillClass?: string;
   drop?: (dragging: boolean) => ReactNode;
   heading?: ReactNode;
-  clear?: Content<[run: () => void]>;
+  clear?: (run: () => void) => ReactNode;
   children?: ReactNode;
   name?: (upload: Upload) => ReactNode;
   tag?: (upload: Upload) => ReactNode;
@@ -170,7 +170,7 @@ const UploadPanel = forwardRef<UploadPanelHandle, UploadPanelProps>(function Upl
         <>
           <div className={ify("upload-header", headerClass)}>
             {heading == null || typeof heading === "string" ? <h3 className="upload-heading">{heading ?? uploadsLabel}</h3> : heading}
-            {settled ? (typeof clear === "function" ? clear(clearFinished) : <button type="button" className="upload-clear" onClick={clearFinished}>{clear ?? "Clear finished"}</button>) : null}
+            {settled && clear ? clear(clearFinished) : null}
           </div>
           <ul aria-label={uploadsLabel} className={ify("upload-list", listClass)}>
             {uploads.map((item) => (

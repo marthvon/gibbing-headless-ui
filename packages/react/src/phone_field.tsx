@@ -5,8 +5,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import Select from "./select";
 import { FLAGS } from "./_internal/flags";
 import { DIAL_COUNTRIES, countryFor, dialLabel, digitsOnly, joinPhone, splitPhone, type DialCountry } from "./_internal/phone";
-import { DropdownPreset } from "./presets.client";
-import { ify, zLayer } from "./utils";
+import { DropdownBPreset } from "./presets.client";
+import { ify } from "./utils";
 
 export type { DialCountry } from "./_internal/phone";
 export type PhoneInput = {
@@ -21,20 +21,19 @@ export type PhoneInput = {
 };
 
 export default function PhoneField({
-  label, value, maxLength = 16, countries = DIAL_COUNTRIES, preset = DropdownPreset.TOP, codeLabel,
-  format = dialLabel, formId, error, zIndex, className, rowClass, dialClass, triggerClass, menuClass, optionClass,
+  label, value, maxLength = 16, countries = DIAL_COUNTRIES, preset = DropdownBPreset.TOP, codeLabel,
+  format = dialLabel, formId, error, className, rowClass, dialClass, triggerClass, menuClass, optionClass,
   numberClass, inputClass, caption, flag, message, field, onChange, onBlur
 }: {
   label: string;
   value?: string;
   maxLength?: number;
   countries?: readonly DialCountry[];
-  preset?: DropdownPreset;
+  preset?: DropdownBPreset;
   codeLabel?: string;
   format?: (country: DialCountry) => string;
   formId?: string;
   error?: string | null;
-  zIndex?: number;
   className?: string;
   rowClass?: string;
   dialClass?: string;
@@ -86,7 +85,7 @@ export default function PhoneField({
   }
 
   return (
-    <div ref={root} className={ify("field phone-field", className)} style={zLayer(zIndex)}>
+    <div ref={root} className={ify("field phone-field", className)}>
       {field ? null : caption ? caption(label, id) : <label className="field-label" htmlFor={id}>{label}</label>}
       <div className={ify("phone-row", rowClass)}>
         <Select

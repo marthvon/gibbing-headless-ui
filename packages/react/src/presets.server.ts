@@ -25,6 +25,15 @@ export enum DropdownServerPreset {
   RIGHT="flex-row dropdown-click-right dropdown-hover-right"
 }
 
+export enum DropdownBServerPreset {
+  BOTTOM="dropdown-b-bottom",
+  BOTTOM_END="dropdown-b-bottom-end",
+  TOP="dropdown-b-top",
+  TOP_END="dropdown-b-top-end",
+  LEFT="dropdown-b-left",
+  RIGHT="dropdown-b-right"
+}
+
 export enum DropdownServerAnchor {
   BELOW_START="absolute top-full left-0 max-h-none max-w-none pointer-events-none peer-checked:pointer-events-auto",
   BELOW_END="absolute top-full right-0 max-h-none max-w-none pointer-events-none peer-checked:pointer-events-auto",
@@ -47,4 +56,65 @@ export enum TooltipServerPreset {
 
 export enum LoaderServerPreset {
   LINEAR="linear-loader-base linear-loader | linear-loader-fill"
+}
+
+export enum SpinnerServerPreset {
+  RING="spinner-ring",
+  CHASE="spinner-chase"
+}
+
+export enum ModalServerPreset {
+  CENTER="modal-center",
+  TOP_LEFT="modal-top-left",
+  TOP_MIDDLE="modal-top-middle",
+  TOP_RIGHT="modal-top-right",
+  CENTER_LEFT="modal-center-left",
+  CENTER_RIGHT="modal-center-right",
+  BOTTOM_LEFT="modal-bottom-left",
+  BOTTOM_MIDDLE="modal-bottom-middle",
+  BOTTOM_RIGHT="modal-bottom-right"
+}
+
+export enum ToastServerPreset {
+  TOP_LEFT="toast-region toast-top-left",
+  TOP_MIDDLE="toast-region toast-top-middle",
+  TOP_RIGHT="toast-region toast-top-right",
+  CENTER_LEFT="toast-region toast-center-left",
+  CENTER_RIGHT="toast-region toast-center-right",
+  BOTTOM_LEFT="toast-region toast-bottom-left",
+  BOTTOM_MIDDLE="toast-region toast-bottom-middle",
+  BOTTOM_RIGHT="toast-region toast-bottom-right"
+}
+
+export enum TabServerPreset {
+  SLIDE_Y="tabs-slide-y",
+  SLIDE_X="tabs-slide-x"
+}
+
+export enum DisclosureServerPreset {
+  TOP="disclosure-up | top-nav disclosure-rows",
+  BOTTOM="disclosure-down | bottom-nav disclosure-rows",
+  LEFT="disclosure-left | left-nav disclosure-cols",
+  RIGHT="disclosure-right | right-nav disclosure-cols"
+}
+
+export enum RadioServerPreset {
+  DOT="radio-dot",
+  FILL="radio-fill",
+  CIRCLE_CHECK="radio-circle-check",
+  CIRCLE_X="radio-circle-x",
+  SQUARE_CHECK="radio-square-check",
+  SQUARE_X="radio-square-x"
+}
+
+export enum RadioServerLayout {
+  COLUMN="radio-column",
+  ROW="radio-row",
+  TWO_COLUMNS="radio-two-columns",
+  TWO_ROWS="radio-two-rows"
+}
+
+export enum RadioServerFrame {
+  PLAIN="radio-plain",
+  BORDERED="radio-bordered"
 }

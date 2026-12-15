@@ -1,10 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { sortPosition, type Sort, type SortDirection } from "./_internal/sorts";
-import { ify } from "./utils";
+import { sortPosition, type Sort, type SortDirection } from "../_internal/sorts";
+import { ify } from "../utils";
 
-export type { Sort, SortDirection, SortMode } from "./_internal/sorts";
+export type { Sort, SortDirection, SortMode } from "../_internal/sorts";
 
 export default function SortHeading({
   sortKey, label, sorts, ascTitle = "Ascending", descTitle = "Descending", ascLabel, descLabel,

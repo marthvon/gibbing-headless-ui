@@ -1,37 +1,70 @@
 <script lang="ts">
+  import { onMount } from "svelte";
+  import Combobox, { type ComboOption } from "@marthvon/gibbing-headless-ui-svelte/Combobox";
   import Breadcrumbs from "@marthvon/gibbing-headless-ui-svelte/Breadcrumbs";
   import CardA from "@marthvon/gibbing-headless-ui-svelte/CardA";
   import CardB from "@marthvon/gibbing-headless-ui-svelte/CardB";
   import DatePicker from "@marthvon/gibbing-headless-ui-svelte/DatePicker";
   import DatePickerInput from "@marthvon/gibbing-headless-ui-svelte/DatePickerInput";
   import Digitbox from "@marthvon/gibbing-headless-ui-svelte/Digitbox";
+  import Disclosure from "@marthvon/gibbing-headless-ui-svelte/Disclosure";
   import Dropdown from "@marthvon/gibbing-headless-ui-svelte/Dropdown";
+  import DropdownB from "@marthvon/gibbing-headless-ui-svelte/DropdownB";
   import DualSlider from "@marthvon/gibbing-headless-ui-svelte/DualSlider";
   import FieldGuide from "@marthvon/gibbing-headless-ui-svelte/FieldGuide";
   import FileViewer from "@marthvon/gibbing-headless-ui-svelte/FileViewer";
-  import FilterRow from "@marthvon/gibbing-headless-ui-svelte/FilterRow";
+  import FilterRow from "@marthvon/gibbing-headless-ui-svelte/extensions/FilterRow";
   import GridView from "@marthvon/gibbing-headless-ui-svelte/GridView";
   import ImageCarousel from "@marthvon/gibbing-headless-ui-svelte/ImageCarousel";
+  import Modal from "@marthvon/gibbing-headless-ui-svelte/Modal";
   import Panel from "@marthvon/gibbing-headless-ui-svelte/Panel";
+  import OffsetPaginationA from "@marthvon/gibbing-headless-ui-svelte/extensions/OffsetPaginationA";
+  import OffsetPaginationB from "@marthvon/gibbing-headless-ui-svelte/extensions/OffsetPaginationB";
+  import CursorPagination from "@marthvon/gibbing-headless-ui-svelte/extensions/CursorPagination";
+  import RevealAction from "@marthvon/gibbing-headless-ui-svelte/extensions/RevealAction";
+  import ClearAction from "@marthvon/gibbing-headless-ui-svelte/extensions/ClearAction";
   import PasswordField from "@marthvon/gibbing-headless-ui-svelte/PasswordField";
   import PhoneField from "@marthvon/gibbing-headless-ui-svelte/PhoneField";
   import QrCode from "@marthvon/gibbing-headless-ui-svelte/QrCode";
+  import RadioGroup, { type RadioOption } from "@marthvon/gibbing-headless-ui-svelte/RadioGroup";
+  import Rating from "@marthvon/gibbing-headless-ui-svelte/Rating";
+  import RatingStar from "@marthvon/gibbing-headless-ui-svelte/extensions/RatingStar";
   import ResourceTable from "@marthvon/gibbing-headless-ui-svelte/ResourceTable";
+  import SearchField from "@marthvon/gibbing-headless-ui-svelte/SearchField";
   import Select from "@marthvon/gibbing-headless-ui-svelte/Select";
+  import SelectA from "@marthvon/gibbing-headless-ui-svelte/SelectA";
+  import SelectB from "@marthvon/gibbing-headless-ui-svelte/SelectB";
+  import SelectC from "@marthvon/gibbing-headless-ui-svelte/SelectC";
   import Slider from "@marthvon/gibbing-headless-ui-svelte/Slider";
   import SmartGridView from "@marthvon/gibbing-headless-ui-svelte/SmartGridView";
-  import SortHeading from "@marthvon/gibbing-headless-ui-svelte/SortHeading";
+  import SortHeading from "@marthvon/gibbing-headless-ui-svelte/extensions/SortHeading";
+  import Spinner from "@marthvon/gibbing-headless-ui-svelte/Spinner";
+  import SplitTabs from "@marthvon/gibbing-headless-ui-svelte/SplitTabs";
+  import StepperA, { type Step } from "@marthvon/gibbing-headless-ui-svelte/StepperA";
+  import StepperB from "@marthvon/gibbing-headless-ui-svelte/StepperB";
+  import StepperZ from "@marthvon/gibbing-headless-ui-svelte/StepperZ";
+  import StepperHeader from "@marthvon/gibbing-headless-ui-svelte/extensions/StepperHeader";
+  import TabA, { type Tab } from "@marthvon/gibbing-headless-ui-svelte/TabA";
+  import TabB from "@marthvon/gibbing-headless-ui-svelte/TabB";
   import TextEditor from "@marthvon/gibbing-headless-ui-svelte/TextEditor";
-  import TextboxA from "@marthvon/gibbing-headless-ui-svelte/TextboxA";
+  import TextboxA, { type TextboxAction } from "@marthvon/gibbing-headless-ui-svelte/TextboxA";
   import TextboxB from "@marthvon/gibbing-headless-ui-svelte/TextboxB";
   import TextboxC from "@marthvon/gibbing-headless-ui-svelte/TextboxC";
+  import TimePickerA from "@marthvon/gibbing-headless-ui-svelte/TimePickerA";
+  import TimePickerB from "@marthvon/gibbing-headless-ui-svelte/TimePickerB";
   import Toggle from "@marthvon/gibbing-headless-ui-svelte/Toggle";
+  import ToggleField from "@marthvon/gibbing-headless-ui-svelte/ToggleField";
+  import Toast, { ToastQueue, type ToastControl, type ToastOptions } from "@marthvon/gibbing-headless-ui-svelte/Toast";
   import Tooltip from "@marthvon/gibbing-headless-ui-svelte/Tooltip";
   import { Z } from "@marthvon/gibbing-headless-ui-svelte/utils";
   import UploadPanel, { type Upload } from "@marthvon/gibbing-headless-ui-svelte/UploadPanel";
-  import { CardPreset, DropdownPreset, Interact, LoaderPreset, PanelPreset, TooltipPreset } from "@marthvon/gibbing-headless-ui-svelte/presets.client";
+  import {
+    CardPreset, DisclosurePreset, DropdownBPreset, DropdownPreset, Interact, LoaderPreset, ModalPreset, PanelPreset, RadioFrame, RadioLayout, RadioPreset, SpinnerPreset,
+    TabPreset, ToastPreset, TooltipPreset
+  } from "@marthvon/gibbing-headless-ui-svelte/presets.client";
   import { FILTER_SIZE, WIDE_SIZE } from "@marthvon/gibbing-headless-ui-svelte/filters";
   import { headerSort, type Sort, type SortDirection } from "@marthvon/gibbing-headless-ui-svelte/sorts";
+  import Feed from "./Feed.svelte";
 
   type Person = { id: string; name: string; role: string; joined: string; active: boolean };
 
@@ -53,9 +86,10 @@
   const FOLDERS = [{ value: "invoices", label: "Invoices" }, { value: "contracts", label: "Contracts" }, { value: "photos", label: "Photos" }];
   const LONG_GUIDE = "We send a confirmation link to this address, and it expires after 24 hours. If it doesn't arrive, check your spam folder or ask for a new one from the sign-in page.\n\nPersonal addresses work too, but a work address lets your team find and invite you. You can change it later in your account settings, and we will confirm the new address the same way.";
   const COMPONENTS = [
-    "Breadcrumbs", "CardA", "CardB", "DatePicker", "DatePickerInput", "Digitbox", "DualSlider", "FieldGuide",
-    "FileViewer", "FilterRow", "GridView", "ImageCarousel", "Panel", "PasswordField", "PhoneField", "QrCode", "ResourceTable",
-    "Select & Dropdown", "Slider", "SmartGridView", "SortHeading", "TextEditor", "TextboxA", "TextboxB", "TextboxC", "Toggle", "Tooltip", "UploadPanel"
+    "Breadcrumbs", "CardA", "CardB", "Combobox", "DatePicker", "DatePickerInput", "Digitbox", "Disclosure", "DualSlider", "FieldGuide",
+    "FileViewer", "FilterRow", "GridView", "ImageCarousel", "Modal", "Pagination", "Panel", "PasswordField", "PhoneField", "QrCode", "RadioGroup", "Rating", "ResourceTable", "SearchField",
+    "Select & Dropdown", "Slider", "SmartGridView", "SortHeading", "Spinner", "SplitTabs", "StepperA", "StepperB", "StepperZ", "TabA", "TabB", "TextEditor", "TextboxA", "TextboxB", "TextboxC", "TimePickerA", "TimePickerB",
+    "Toast", "Toggle", "ToggleField", "Tooltip", "UploadPanel"
   ];
   const status = (person: Person) => (person.active ? { label: "Active", tone: "bg-emerald-100 text-emerald-800" } : { label: "Away", tone: "bg-zinc-100 text-zinc-600" });
 
@@ -66,16 +100,209 @@
   let sorts: Sort[] = [];
   let page = 0;
   let pageSize = 5;
+  let pageA = 0;
+  let sizeA = 10;
+  let pageB = 41;
+  let cursorAt = 0;
+  let jumpPage = 0;
+  let cursorPage = 0;
+  let cursorSize = 3;
+  let stars = 3;
+  let hearts = 7;
+  let plan = "monthly";
+  let planet = "";
+  let planetError: string | null = null;
+  let planetVerdict = "";
+  let radioLayout = RadioLayout.TWO_COLUMNS as string;
+  let answers: Record<number, string> = {};
+  let tier = "team";
+  let swatch = "indigo";
   let selected: ReadonlySet<string> = new Set();
   let fruit = "apple";
+  let searched = "";
+  let pickA = "";
+  let city = "";
+  let person = "";
+  let picked = "";
+  let menuOpen = false;
+  let pickB = "";
+  let pickC = "";
   let fruits: string[] = ["banana"];
   let clearableFruit = "";
   let date = "";
+  let clockTime = "09:30";
+  let clockLong = "";
+  let wheelTime = "14:45";
+  let wheelLong = "";
+  let clockSlot = "10:15";
+  let wheelSlot = "10:30";
   let folder = "invoices";
   let lastAction = "";
   const folders = new WeakMap<File, string>();
 
   const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  type Mount = "always" | "lazy" | "shown";
+
+  const MODAL_POSITIONS: [ModalPreset, string][] = [
+    [ModalPreset.CENTER, "CENTER"], [ModalPreset.TOP_LEFT, "TOP_LEFT"], [ModalPreset.TOP_MIDDLE, "TOP_MIDDLE"], [ModalPreset.TOP_RIGHT, "TOP_RIGHT"],
+    [ModalPreset.CENTER_LEFT, "CENTER_LEFT"], [ModalPreset.CENTER_RIGHT, "CENTER_RIGHT"],
+    [ModalPreset.BOTTOM_LEFT, "BOTTOM_LEFT"], [ModalPreset.BOTTOM_MIDDLE, "BOTTOM_MIDDLE"], [ModalPreset.BOTTOM_RIGHT, "BOTTOM_RIGHT"]
+  ];
+  const MODAL_OPTIONS = MODAL_POSITIONS.map(([value, label]) => ({ value: value as string, label }));
+  const RADIO_PRESETS: [RadioPreset, string][] = [
+    [RadioPreset.DOT, "DOT"], [RadioPreset.FILL, "FILL"], [RadioPreset.CIRCLE_CHECK, "CIRCLE_CHECK"],
+    [RadioPreset.CIRCLE_X, "CIRCLE_X"], [RadioPreset.SQUARE_CHECK, "SQUARE_CHECK"], [RadioPreset.SQUARE_X, "SQUARE_X"]
+  ];
+  const RADIO_LAYOUTS = [
+    { value: RadioLayout.COLUMN as string, label: "COLUMN" }, { value: RadioLayout.ROW as string, label: "ROW" },
+    { value: RadioLayout.TWO_COLUMNS as string, label: "TWO_COLUMNS" }, { value: RadioLayout.TWO_ROWS as string, label: "TWO_ROWS" }
+  ];
+  const PLANS: RadioOption[] = [{ value: "monthly", label: "Monthly" }, { value: "yearly", label: "Yearly, two months free" }, { value: "lifetime", label: "Lifetime (sold out)", disabled: true }];
+  const SIZES: RadioOption[] = [{ value: "s", label: "S" }, { value: "m", label: "M" }, { value: "l", label: "L" }];
+  const SHIRTS: RadioOption[] = ["XS", "S", "M", "L", "XL", "XXL"].map((size) => ({ value: size.toLowerCase(), label: size }));
+  const PLANETS: RadioOption[] = [
+    { value: "venus", mark: "A", label: "Venus" }, { value: "mars", mark: "B", label: "Mars" },
+    { value: "jupiter", mark: "C", label: "Jupiter" }, { value: "saturn", mark: "D", label: "Saturn" }
+  ];
+  const BUBBLES: RadioOption[] = ["A", "B", "C", "D"].map((letter) => ({ value: letter, mark: letter }));
+  const QUESTIONS = Array.from({ length: 12 }, (_, at) => at + 1);
+  const TIERS: RadioOption[] = [{ value: "solo", label: "Solo" }, { value: "team", label: "Team" }, { value: "company", label: "Company" }];
+  const TIER_INFO: Record<string, { price: string; detail: string }> = {
+    solo: { price: "$0", detail: "One project and community support." },
+    team: { price: "$12", detail: "Unlimited projects, shared folders and roles." },
+    company: { price: "$40", detail: "Single sign-on, an audit log and a support line." }
+  };
+  const ACCENTS: RadioOption[] = [
+    { value: "indigo", label: "Indigo" }, { value: "rose", label: "Rose" }, { value: "amber", label: "Amber" }, { value: "emerald", label: "Emerald" }, { value: "sky", label: "Sky" }
+  ];
+  const ACCENT_TONES: Record<string, string> = { indigo: "bg-indigo-500", rose: "bg-rose-500", amber: "bg-amber-400", emerald: "bg-emerald-500", sky: "bg-sky-500" };
+  const TOAST_POSITIONS: [ToastPreset, string][] = [
+    [ToastPreset.TOP_LEFT, "Top left"], [ToastPreset.TOP_MIDDLE, "Top middle"], [ToastPreset.TOP_RIGHT, "Top right"],
+    [ToastPreset.CENTER_LEFT, "Center left"], [ToastPreset.CENTER_RIGHT, "Center right"],
+    [ToastPreset.BOTTOM_LEFT, "Bottom left"], [ToastPreset.BOTTOM_MIDDLE, "Bottom middle"], [ToastPreset.BOTTOM_RIGHT, "Bottom right"]
+  ];
+  const MOUNT_OPTIONS = ["always", "lazy", "shown"].map((value) => ({ value, label: value }));
+  const FAQ = [
+    { key: "shipping", question: "How long does shipping take?", answer: "Orders ship within two working days and usually arrive three to five days later." },
+    { key: "returns", question: "Can I return an item?", answer: "Yes, within 30 days of delivery, as long as it is unused and in its original box." },
+    { key: "warranty", question: "Is there a warranty?", answer: "Every product carries a two-year warranty against manufacturing faults. Send us the order number and a photo of the fault, and we repair or replace the item at no cost." }
+  ];
+
+  const CITIES: ComboOption[] = ["Amsterdam", "Athens", "Auckland", "Bangkok", "Berlin", "Bogotá", "Cairo", "Cape Town", "Chicago", "Dublin", "Helsinki", "Lagos", "Lima", "Lisbon", "London", "Madrid", "Manila", "Melbourne", "Mexico City", "Montreal", "Mumbai", "Nairobi", "Oslo", "Paris", "Prague", "Rome", "Seoul", "Singapore", "Stockholm", "Sydney", "Tokyo", "Toronto", "Vienna", "Warsaw"].map((city) => ({ value: city.toLowerCase(), label: city }));
+
+  function findPeople(fail: boolean) {
+    return (query: string, signal: AbortSignal) => new Promise<ComboOption[]>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        if (fail) reject(new Error("The people service is unavailable."));
+        else resolve(PEOPLE.filter((person) => person.name.toLowerCase().includes(query.trim().toLowerCase())).map((person) => ({ value: person.id, label: person.name })));
+      }, 700);
+      signal.addEventListener("abort", () => {
+        clearTimeout(timer);
+        reject(signal.reason);
+      });
+    });
+  }
+
+  let responses = 0;
+
+  function fetchStamp(signal: AbortSignal, attempt: number, fail = false) {
+    return new Promise<string>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        if (fail) reject(new Error(`Attempt ${attempt} failed on purpose.`));
+        else resolve(`Response #${++responses} at ${new Date().toLocaleTimeString()}`);
+      }, 800);
+      signal.addEventListener("abort", () => {
+        clearTimeout(timer);
+        reject(signal.reason);
+      });
+    });
+  }
+
+  const fetchFlaky = (signal: AbortSignal, attempt: number) => fetchStamp(signal, attempt, attempt % 2 === 1);
+
+  const STEP_KEYS = ["account", "plan", "billing", "review"];
+
+  let modalAt: ModalPreset = ModalPreset.TOP_RIGHT;
+  let modalOpen = false;
+  let modalRole = "Engineer";
+  let tabMount: Mount = "always";
+  let toastAt: ToastPreset = ToastPreset.BOTTOM_RIGHT;
+  let toastsWaiting = 0;
+  let toastCount = 0;
+  let wifi = true;
+  const toasts = new ToastQueue({ timeout: 4000 });
+  const TOAST_KINDS: [string, ToastOptions<string>][] = [
+    ["Stack", {}],
+    ["Stack, stays", { timeout: null }],
+    ["Stack, not stackable", { stackable: false }],
+    ["Overlay, not stackable", { mode: "overlay", stackable: false, timeout: 3000 }],
+    ["Overlay, stackable", { mode: "overlay" }]
+  ];
+  onMount(() => toasts.subscribe(() => (toastsWaiting = toasts.waiting)));
+
+  const demoTabs: Tab[] = [
+    { key: "overview", label: "Overview", panel: overviewPanel },
+    { key: "activity", label: activityLabel, panel: activityPanel },
+    { key: "draft", label: "Draft", panel: draftPanel },
+    { key: "flaky", label: "Flaky", panel: flakyPanel },
+    { key: "disabled", label: "Disabled", disabled: true, panel: disabledPanel }
+  ];
+  const splitTabs = demoTabs.slice(0, 4);
+  let splitActive = "overview";
+  let stepA = "account";
+  let reachedA = 0;
+  let stepB = "account";
+  let reachedB = 0;
+  let stepZ = "intro";
+  let unlockedZ = false;
+  let stepH = "intro";
+
+  function wizardSteps(reached: number, billing: string): Step[] {
+    return [
+      { key: "account", label: "Account", summary: "Name and email", panel: stepAccount },
+      { key: "plan", label: "Plan", summary: "Pick a tier", panel: stepPlan },
+      { key: "billing", label: "Billing", summary: billing, panel: stepBilling },
+      { key: "review", label: "Review", summary: "Confirm and submit", panel: stepReview }
+    ].map((step, at) => ({ ...step, disabled: at > reached }));
+  }
+
+  function scrollSteps(unlocked: boolean, documents: string): Step[] {
+    return [
+      { key: "intro", label: "Introduction", summary: "What this form covers", panel: zIntro },
+      { key: "details", label: "Details", summary: "About the project", panel: zDetails },
+      { key: "documents", label: "Documents", summary: documents, panel: zDocuments },
+      { key: "terms", label: "Terms", summary: "Read before submitting", panel: zTerms },
+      { key: "submit", label: "Submit", summary: unlocked ? "Ready to send" : "Locked", disabled: !unlocked, panel: zSubmit }
+    ];
+  }
+
+  $: stepsA = wizardSteps(reachedA, "Fetches when first shown");
+  $: stepsB = wizardSteps(reachedB, "Fetches each time it is shown");
+  $: stepsZ = scrollSteps(unlockedZ, "Mounts when scrolled into view");
+  const stepsH = scrollSteps(true, "Mounted with the page");
+
+  function stepBy(which: "a" | "b", delta: number) {
+    const at = STEP_KEYS.indexOf(which === "a" ? stepA : stepB) + delta;
+    if (at < 0 || at >= STEP_KEYS.length) return;
+    if (which === "a") {
+      reachedA = Math.max(reachedA, at);
+      stepA = STEP_KEYS[at];
+    } else {
+      reachedB = Math.max(reachedB, at);
+      stepB = STEP_KEYS[at];
+    }
+  }
+
+  function pushToast(name: string, options: ToastOptions<string>) {
+    toasts.push(toastMessage, { ...options, data: `${name} #${++toastCount}` });
+  }
+
+  function pushSignalled() {
+    const controller = new AbortController();
+    toasts.push(toastMessage, { timeout: null, signal: controller.signal, data: `Uploading #${++toastCount}, aborted after 2s` });
+    setTimeout(() => controller.abort(), 2000);
+  }
 
   function compare(a: Person, b: Person, order: readonly Sort[]) {
     for (const sort of order) {
@@ -125,6 +352,16 @@
   }
 </script>
 
+{#snippet revealAction(control: TextboxAction)}<RevealAction {...control} />{/snippet}
+{#snippet clearAction(control: TextboxAction)}<ClearAction {...control} />{/snippet}
+{#snippet pinAction({ target, revealed, reveal }: TextboxAction)}
+  <button type="button" class="textbox-action" aria-controls={target} aria-pressed={revealed} onmousedown={(event) => event.preventDefault()} onclick={reveal}>{revealed ? "Hide" : "Show"}</button>
+{/snippet}
+{#snippet actionItems(close: () => void)}
+  {#each ["Rename", "Duplicate", "Archive"] as item (item)}
+    <button type="button" class="select-option rounded-md" onclick={() => { picked = item; close(); }}>{item}</button>
+  {/each}
+{/snippet}
 {#snippet tileShort()}<div class="h-16 rounded-lg bg-indigo-200"></div>{/snippet}
 {#snippet tileMedium()}<div class="h-24 rounded-lg bg-rose-200"></div>{/snippet}
 {#snippet tileTall()}<div class="h-32 rounded-lg bg-amber-200"></div>{/snippet}
@@ -144,6 +381,59 @@
 {/snippet}
 {#snippet folderTag(item: Upload)}
   <span class="rounded-full bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700">{FOLDERS.find((entry) => entry.value === folders.get(item.file))?.label ?? "—"}</span>
+{/snippet}
+
+{#snippet sidebarSwitch(id: string, open: boolean, name: string)}
+  <label for={id} class="field-box inline-flex w-auto cursor-pointer items-center">
+    <span role="button" tabindex="0" aria-expanded={open} class="outline-none"
+      onkeydown={(event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        event.currentTarget.click();
+      }}>{open ? `Hide ${name}` : `Show ${name}`}</span>
+  </label>
+{/snippet}
+{#snippet overviewPanel()}
+  <div class="flex flex-col gap-2 text-sm text-zinc-600">
+    <p class="font-medium text-zinc-900">Every mounted panel shares one grid cell, so the box takes the height of the tallest.</p>
+    <p>always mounts every panel with the page, lazy mounts a panel the first time it is shown and keeps it, and shown unmounts a panel once its transition out ends.</p>
+    <p>Activity fetches its own data when it mounts and shows its own spinner meanwhile.</p>
+    <p>Draft keeps what you type unless mount is shown.</p>
+    <p>Flaky fails every other attempt and offers its own Retry.</p>
+  </div>
+{/snippet}
+{#snippet activityLabel(active: boolean)}
+  <span class="inline-flex items-center gap-1.5">Activity{#if active}<span class="size-1.5 rounded-full bg-emerald-500"></span>{/if}</span>
+{/snippet}
+{#snippet activityPanel()}<Feed load={fetchStamp} />{/snippet}
+{#snippet draftPanel()}
+  <label class="flex flex-col gap-2 text-sm text-zinc-600">
+    Type something, switch tabs and come back: the text is gone only when mount is shown.
+    <input class="field-box" placeholder="Unsaved text" />
+  </label>
+{/snippet}
+{#snippet stepAccount()}<p class="text-sm text-zinc-600">Your name and email go here. Next opens the following step; steps you have not reached stay disabled.</p>{/snippet}
+{#snippet stepPlan()}<p class="text-sm text-zinc-600">Pick a plan. Completed steps show a check and stay clickable.</p>{/snippet}
+{#snippet stepBilling()}<Feed load={fetchStamp} />{/snippet}
+{#snippet stepReview()}<p class="text-sm text-zinc-600">Review everything, then submit.</p>{/snippet}
+{#snippet zIntro()}
+  <div class="flex flex-col gap-3"><h3 class="font-semibold">Introduction</h3>
+    <p class="text-sm text-zinc-600">Scroll this box: the section crossing the top quarter lights up in the header. Click a step to scroll to it.</p>
+    <div class="h-40 rounded-lg bg-indigo-100"></div></div>
+{/snippet}
+{#snippet zDetails()}<div class="flex flex-col gap-3"><h3 class="font-semibold">Details</h3><div class="h-56 rounded-lg bg-rose-100"></div></div>{/snippet}
+{#snippet zDocuments()}
+  <div class="flex flex-col gap-3"><h3 class="font-semibold">Documents</h3>
+    <Feed load={fetchStamp} />
+    <div class="h-48 rounded-lg bg-amber-100"></div></div>
+{/snippet}
+{#snippet zTerms()}<div class="flex flex-col gap-3"><h3 class="font-semibold">Terms</h3><div class="h-40 rounded-lg bg-emerald-100"></div></div>{/snippet}
+{#snippet zSubmit()}<div class="flex flex-col gap-3"><h3 class="font-semibold">Submit</h3><p class="text-sm text-zinc-600">The last step reaches the header even though it is short.</p></div>{/snippet}
+{#snippet flakyPanel()}<Feed load={fetchFlaky} />{/snippet}
+{#snippet disabledPanel()}<p>Never shown.</p>{/snippet}
+{#snippet toastMessage(toast: ToastControl<string>)}
+  <p>{toast.data}</p>
+  <button type="button" class="toast-close" aria-label="Dismiss" onclick={toast.dismiss}><span aria-hidden="true">✕</span></button>
 {/snippet}
 
 <div class="mx-auto flex max-w-5xl flex-col gap-6 p-6">
@@ -200,6 +490,42 @@
     </div>
   </section>
 
+  <section id="Combobox" data-component="Combobox" class="demo">
+    <h2 class="demo-title">Combobox</h2>
+    <div class="variants">
+      <figure class="variant"><figcaption>Fixed options filtered as you type, field = TextboxB{city ? ` · picked ${city}` : ""}</figcaption>
+        <Combobox label="City" formId="demo-combo-city" options={CITIES} bind:value={city}>
+          {#snippet field(input)}<TextboxB {...input} />{/snippet}
+        </Combobox>
+      </figure>
+      <figure class="variant"><figcaption>Async lookup with the default loading row, field = SearchField{person ? ` · picked ${person}` : ""}</figcaption>
+        <Combobox label="Person" formId="demo-combo-person" options={findPeople(false)} onchange={(_, choice) => (person = choice.label)}>
+          {#snippet field(input)}
+            <SearchField {...input} action={clearAction}>
+              {#snippet field(box)}<TextboxA {...box} />{/snippet}
+            </SearchField>
+          {/snippet}
+        </Combobox>
+      </figure>
+      <figure class="variant"><figcaption>Custom loading row, minLength = 2, field = TextboxC</figcaption>
+        <Combobox label="Teammate" formId="demo-combo-mate" options={findPeople(false)} minLength={2}>
+          {#snippet field(input)}<TextboxC {...input} placeholder="Type two letters" />{/snippet}
+          {#snippet loading()}<p class="combobox-status animate-pulse">Searching the directory…</p>{/snippet}
+          {#snippet option(choice, active)}<span class="flex w-full justify-between">{choice.label}{#if active}<kbd class="text-xs text-zinc-400">Enter</kbd>{/if}</span>{/snippet}
+        </Combobox>
+      </figure>
+      <figure class="variant"><figcaption>Failing lookup with your own Retry</figcaption>
+        <Combobox label="Reviewer" formId="demo-combo-fail" options={findPeople(true)}>
+          {#snippet field(input)}<TextboxB {...input} />{/snippet}
+          {#snippet failure(error, retry)}
+            <p class="combobox-status combobox-failure">{error instanceof Error ? error.message : "Failed."}
+              <button type="button" class="ml-auto underline" onclick={retry}>Retry</button></p>
+          {/snippet}
+        </Combobox>
+      </figure>
+    </div>
+  </section>
+
   <section id="DatePicker" data-component="DatePicker" class="demo">
     <h2 class="demo-title">DatePicker</h2>
     <div class="variants">
@@ -218,17 +544,19 @@
   <section id="DatePickerInput" data-component="DatePickerInput" class="demo">
     <h2 class="demo-title">DatePickerInput</h2>
     <div class="variants">
-      <figure class="variant"><figcaption>Default (TextboxA), opens below</figcaption>
-        <DatePickerInput label="Start date" formId="demo-picker-input" value={date} onchange={(iso) => (date = iso)} />
+      <figure class="variant"><figcaption>field = TextboxA, opens below</figcaption>
+        <DatePickerInput label="Start date" formId="demo-picker-input" value={date} onchange={(iso) => (date = iso)}>
+          {#snippet field(input)}<TextboxA {...input} />{/snippet}
+        </DatePickerInput>
       </figure>
       <figure class="variant"><figcaption>field = TextboxB</figcaption>
         <DatePickerInput label="Due date" formId="demo-picker-input-b" value={date} onchange={(iso) => (date = iso)}>
           {#snippet field(input)}<TextboxB {...input} />{/snippet}
         </DatePickerInput>
       </figure>
-      <figure class="variant"><figcaption>field = TextboxC, opens above</figcaption>
-        <DatePickerInput label="End date" formId="demo-picker-input-c" preset={DropdownPreset.TOP} value={date} onchange={(iso) => (date = iso)}>
-          {#snippet field(input)}<TextboxC {...input} placeholder="YYYY-MM-DD" />{/snippet}
+      <figure class="variant"><figcaption>field = TextboxC, format MM/DD/YYYY, opens above</figcaption>
+        <DatePickerInput label="End date" formId="demo-picker-input-c" format="MM/DD/YYYY" preset={DropdownBPreset.TOP} value={date} onchange={(iso) => (date = iso)}>
+          {#snippet field(input)}<TextboxC {...input} placeholder="MM/DD/YYYY" />{/snippet}
         </DatePickerInput>
       </figure>
     </div>
@@ -245,6 +573,76 @@
       </figure>
       <figure class="variant"><figcaption>Disabled</figcaption>
         <Digitbox label="Locked" formId="demo-digits-off" digits={4} disabled />
+      </figure>
+    </div>
+  </section>
+
+  <section id="Disclosure" data-component="Disclosure" class="demo">
+    <h2 class="demo-title">Disclosure</h2>
+    <div class="flex flex-col gap-6">
+      <div class="variants">
+        <figure class="variant"><figcaption>Accordion: each section opens on its own</figcaption>
+          <div class="divide-y divide-zinc-200 border-y border-zinc-200">
+            {#each FAQ as item (item.key)}
+              <Disclosure summary={item.question}><p class="pb-3 text-sm text-zinc-600">{item.answer}</p></Disclosure>
+            {/each}
+          </div>
+        </figure>
+        <figure class="variant"><figcaption>One open at a time (name="faq-radio")</figcaption>
+          <div class="divide-y divide-zinc-200 border-y border-zinc-200">
+            {#each FAQ as item (item.key)}
+              <Disclosure summary={item.question} name="faq-radio">
+                <p class="pb-3 text-sm text-zinc-600">{item.answer}</p>
+              </Disclosure>
+            {/each}
+          </div>
+        </figure>
+        <figure class="variant"><figcaption>TOP: opens above its summary</figcaption>
+          <div class="border-y border-zinc-200">
+            <Disclosure preset={DisclosurePreset.TOP} summary="Earlier messages">
+              <ul class="flex flex-col gap-1 pt-3 text-sm text-zinc-600"><li>Ada: Shipped the fix.</li><li>Alan: Verifying now.</li><li>Grace: Looks good here.</li></ul>
+            </Disclosure>
+          </div>
+        </figure>
+      </div>
+      <div class="variants">
+        <figure class="variant"><figcaption>mount = lazy: the content fetches when first opened and stays mounted</figcaption>
+          <div class="border-y border-zinc-200">
+            <Disclosure summary="Quarterly report" mount="lazy"><div class="pb-3"><Feed load={fetchStamp} /></div></Disclosure>
+          </div>
+        </figure>
+        <figure class="variant"><figcaption>mount = shown: unmounted once it has closed, so it fetches on every open</figcaption>
+          <div class="border-y border-zinc-200">
+            <Disclosure summary="Team roster" mount="shown"><div class="pb-3"><Feed load={fetchStamp} /></div></Disclosure>
+          </div>
+        </figure>
+        <figure class="variant"><figcaption>children(open): stays mounted and fetches again each time it opens</figcaption>
+          <div class="border-y border-zinc-200">
+            <Disclosure summary="Billing history" mount="lazy">
+              {#snippet children(open)}<div class="pb-3"><Feed load={fetchStamp} active={open} /></div>{/snippet}
+            </Disclosure>
+          </div>
+        </figure>
+      </div>
+      <figure class="variant"><figcaption>LEFT and RIGHT: sidebars that resize to zero width (the page is the summary)</figcaption>
+        <div class="flex h-56 overflow-hidden rounded-xl border border-zinc-200">
+          <Disclosure preset={DisclosurePreset.LEFT} open className="h-full flex-1">
+            {#snippet summary(left, leftOpen)}
+              <Disclosure preset={DisclosurePreset.RIGHT} className="h-full">
+                {#snippet summary(right, rightOpen)}
+                  <div class="flex h-full flex-col gap-3 p-4 text-sm text-zinc-600">
+                    <div class="flex flex-wrap gap-2">{@render sidebarSwitch(left, leftOpen, "filters")}{@render sidebarSwitch(right, rightOpen, "details")}</div>
+                    <p>The page reflows while each sidebar resizes, instead of the sidebar sliding over it.</p>
+                  </div>
+                {/snippet}
+                <aside class="h-full w-48 border-l border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600">Details for the selected row.</aside>
+              </Disclosure>
+            {/snippet}
+            <nav class="flex h-full w-44 flex-col gap-1 border-r border-zinc-200 bg-zinc-50 p-3 text-sm">
+              {#each ["Inbox", "Starred", "Sent", "Archive"] as item (item)}<a href="#Disclosure" class="rounded-md px-2 py-1 hover:bg-zinc-200">{item}</a>{/each}
+            </nav>
+          </Disclosure>
+        </div>
       </figure>
     </div>
   </section>
@@ -361,6 +759,84 @@
     </div>
   </section>
 
+  <section id="Modal" data-component="Modal" class="demo">
+    <h2 class="demo-title">Modal</h2>
+    <div class="variants">
+      <figure class="variant"><figcaption>Centered (default); Cancel is a label for its id</figcaption>
+        <Modal id="demo-modal-delete" trigger="Delete file" label="Delete file">
+          <h3 class="text-lg font-semibold">Delete this file?</h3>
+          <p class="mt-2 max-w-sm text-sm text-zinc-600">It moves to the trash, where it stays for 30 days.</p>
+          <div class="mt-6 flex justify-end gap-2">
+            <label for="demo-modal-delete" class="field-box inline-flex cursor-pointer items-center justify-center">Cancel</label>
+            <label for="demo-modal-delete" class="field-box inline-flex cursor-pointer items-center justify-center bg-red-600 text-white">Delete</label>
+          </div>
+        </Modal>
+      </figure>
+      <figure class="variant"><figcaption>Positions (ModalPreset)</figcaption>
+        <Select label="Position" options={MODAL_OPTIONS} value={modalAt} onchange={(value) => (modalAt = value as ModalPreset)} />
+        <Modal trigger="Open at this position" label="Positioned dialog" preset={modalAt}>
+          <p class="max-w-xs text-sm text-zinc-600">This dialog sits at {MODAL_POSITIONS.find(([preset]) => preset === modalAt)?.[1]}.</p>
+        </Modal>
+      </figure>
+      <figure class="variant"><figcaption>Opened from code (bind:open)</figcaption>
+        <div class="flex items-center gap-3">
+          <button type="button" class="field-box" onclick={() => (modalOpen = true)}>Open from code</button>
+          <span class="text-xs whitespace-nowrap text-zinc-500">open: {String(modalOpen)}</span>
+        </div>
+        <Modal bind:open={modalOpen} label="Opened from code">
+          <p class="max-w-xs text-sm text-zinc-600">This dialog has no trigger of its own; a button outside opened it.</p>
+          <div class="mt-6 flex justify-end"><button type="button" class="field-box" onclick={() => (modalOpen = false)}>Done</button></div>
+        </Modal>
+      </figure>
+      <figure class="variant"><figcaption>A Select inside, and a dialog opened from a dialog</figcaption>
+        <Modal trigger="Edit profile" label="Edit profile">
+          <div class="flex w-80 max-w-full flex-col gap-4">
+            <h3 class="text-lg font-semibold">Edit profile</h3>
+            <Select label="Role" options={ROLES} value={modalRole} onchange={(value) => (modalRole = value)} />
+            <Modal trigger="Open a nested dialog" label="Nested dialog" zIndex={Z.modal + 1}>
+              <p class="max-w-xs text-sm text-zinc-600">Escape closes only this dialog; the one below stays open.</p>
+            </Modal>
+          </div>
+        </Modal>
+      </figure>
+      <figure class="variant"><figcaption>mount = shown: the content fetches its report each time the dialog opens</figcaption>
+        <Modal trigger="Open report" label="Report" mount="shown">
+          <div class="flex w-80 max-w-full flex-col gap-3">
+            <h3 class="text-lg font-semibold">Report</h3>
+            <Feed load={fetchStamp} />
+          </div>
+        </Modal>
+      </figure>
+      <figure class="variant"><figcaption>mount = lazy: fetched on first open and kept; it fails every other attempt and retries itself</figcaption>
+        <Modal trigger="Open billing" label="Billing" mount="lazy">
+          <div class="flex w-80 max-w-full flex-col gap-3">
+            <h3 class="text-lg font-semibold">Billing</h3>
+            <Feed load={fetchFlaky} />
+          </div>
+        </Modal>
+      </figure>
+    </div>
+  </section>
+
+  <section id="Pagination" data-component="Pagination" class="demo">
+    <h2 class="demo-title">Pagination</h2>
+    <div class="flex flex-col gap-6">
+      <figure class="variant"><figcaption>OffsetPaginationA with a page size select · page {pageA + 1}, {sizeA} per page</figcaption>
+        <OffsetPaginationA page={pageA} pages={12} onpage={(to) => (pageA = to)} pageSize={sizeA} pageSizes={[10, 25, 50]}
+          onpagesize={(size) => {
+            sizeA = size;
+            pageA = 0;
+          }} />
+      </figure>
+      <figure class="variant"><figcaption>OffsetPaginationB: type a page and press Enter, or step with the arrow keys · page {pageB + 1}</figcaption>
+        <OffsetPaginationB page={pageB} pages={240} onpage={(to) => (pageB = to)} />
+      </figure>
+      <figure class="variant"><figcaption>CursorPagination: no page count, Next until the API runs out · page {cursorAt + 1}</figcaption>
+        <CursorPagination page={cursorAt} hasNext={cursorAt < 3} onpage={(to) => (cursorAt = to)} />
+      </figure>
+    </div>
+  </section>
+
   <section id="Panel" data-component="Panel" class="demo">
     <h2 class="demo-title">Panel</h2>
     <div class="variants">
@@ -388,14 +864,20 @@
   <section id="PasswordField" data-component="PasswordField" class="demo">
     <h2 class="demo-title">PasswordField</h2>
     <div class="variants">
-      <figure class="variant"><figcaption>variant="a" (default)</figcaption>
-        <PasswordField label="Password" formId="demo-password" />
+      <figure class="variant"><figcaption>field = TextboxA, action = RevealAction</figcaption>
+        <PasswordField label="Password" formId="demo-password" action={revealAction}>
+          {#snippet field(input)}<TextboxA {...input} />{/snippet}
+        </PasswordField>
       </figure>
-      <figure class="variant"><figcaption>variant="b", new password with an error</figcaption>
-        <PasswordField variant="b" label="New password" formId="demo-password-new" autocomplete="new-password" value="abc" error="Use at least 12 characters" />
+      <figure class="variant"><figcaption>field = TextboxB, new password with an error</figcaption>
+        <PasswordField label="New password" formId="demo-password-new" autocomplete="new-password" value="abc" error="Use at least 12 characters" action={revealAction}>
+          {#snippet field(input)}<TextboxB {...input} />{/snippet}
+        </PasswordField>
       </figure>
-      <figure class="variant"><figcaption>variant="c", text toggle</figcaption>
-        <PasswordField variant="c" label="PIN" formId="demo-password-text" maxLength={8} showIcon="Show" hideIcon="Hide" placeholder="8 characters" />
+      <figure class="variant"><figcaption>field = TextboxC, custom text action</figcaption>
+        <PasswordField label="PIN" formId="demo-password-text" maxLength={8} className="[--textbox-action-space:4rem]" action={pinAction}>
+          {#snippet field(input)}<TextboxC {...input} placeholder="8 characters" />{/snippet}
+        </PasswordField>
       </figure>
     </div>
   </section>
@@ -407,17 +889,17 @@
         <PhoneField label="Phone" formId="demo-phone" />
       </figure>
       <figure class="variant"><figcaption>field = TextboxB, menu below</figcaption>
-        <PhoneField label="Mobile" formId="demo-phone-b" preset={DropdownPreset.BOTTOM}>
+        <PhoneField label="Mobile" formId="demo-phone-b" preset={DropdownBPreset.BOTTOM}>
           {#snippet field(input)}<TextboxB {...input} />{/snippet}
         </PhoneField>
       </figure>
       <figure class="variant"><figcaption>field = TextboxC, with an error</figcaption>
-        <PhoneField label="Phone" formId="demo-phone-c" value="12" error="That number is too short" preset={DropdownPreset.BOTTOM}>
+        <PhoneField label="Phone" formId="demo-phone-c" value="12" error="That number is too short" preset={DropdownBPreset.BOTTOM}>
           {#snippet field(input)}<TextboxC {...input} placeholder="412 345 678" />{/snippet}
         </PhoneField>
       </figure>
       <figure class="variant"><figcaption>field = TextboxA</figcaption>
-        <PhoneField label="Work phone" formId="demo-phone-a" preset={DropdownPreset.BOTTOM}>
+        <PhoneField label="Work phone" formId="demo-phone-a" preset={DropdownBPreset.BOTTOM}>
           {#snippet field(input)}<TextboxA {...input} />{/snippet}
         </PhoneField>
       </figure>
@@ -435,6 +917,102 @@
       </figure>
       <figure class="variant"><figcaption>Level L, small</figcaption>
         <QrCode value="gibbing" label="Short text" level="L" className="w-24" />
+      </figure>
+    </div>
+  </section>
+
+  <section id="RadioGroup" data-component="RadioGroup" class="demo">
+    <h2 class="demo-title">RadioGroup</h2>
+    <div class="variants">
+      <figure class="variant"><figcaption>DOT, COLUMN, PLAIN (the defaults), one option disabled · {plan}</figcaption>
+        <RadioGroup label="Billing period" options={PLANS} name="plan" bind:value={plan} />
+      </figure>
+      <figure class="variant sm:col-span-2"><figcaption>RadioPreset: the six indicators (ROW)</figcaption>
+        <div class="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
+          {#each RADIO_PRESETS as [look, title] (title)}
+            <RadioGroup label={title} options={SIZES} value="m" preset={look} layout={RadioLayout.ROW} groupClass="gap-x-4" />
+          {/each}
+        </div>
+      </figure>
+      <figure class="variant sm:col-span-2"><figcaption>RadioLayout on BORDERED options, SQUARE_CHECK · {RADIO_LAYOUTS.find((entry) => entry.value === radioLayout)?.label}</figcaption>
+        <Select label="Layout" options={RADIO_LAYOUTS} value={radioLayout} onchange={(next) => (radioLayout = next)} className="max-w-48" />
+        <RadioGroup label="T-shirt size" options={SHIRTS} value="m" layout={radioLayout as RadioLayout} frame={RadioFrame.BORDERED} preset={RadioPreset.SQUARE_CHECK} />
+      </figure>
+      <figure class="variant sm:col-span-2"><figcaption>A quiz question: marks A–D, CIRCLE_CHECK, BORDERED, TWO_COLUMNS, a caption snippet and an error · {planet || "none"}</figcaption>
+        <form class="flex flex-col items-start gap-3" novalidate onsubmit={(event) => {
+          event.preventDefault();
+          planetError = !planet ? "Pick an answer first." : planet === "mars" ? null : "Not quite: it is the one covered in rusty dust.";
+          planetVerdict = planet === "mars" ? "Correct." : "";
+        }}>
+          <RadioGroup label="1. Which planet is known as the Red Planet?" options={PLANETS} name="planet" bind:value={planet} required error={planetError}
+            preset={RadioPreset.CIRCLE_CHECK} frame={RadioFrame.BORDERED} layout={RadioLayout.TWO_COLUMNS} className="w-full" groupClass="w-full"
+            onchange={() => (planetError = null, planetVerdict = "")}>
+            {#snippet caption(title, id)}<p {id} class="text-sm font-medium text-zinc-900">{title}</p>{/snippet}
+          </RadioGroup>
+          <div class="flex items-center gap-3">
+            <button type="submit" class="field-button">Check answer</button>
+            {#if planetVerdict}<span class="text-xs text-emerald-700">{planetVerdict}</span>{/if}
+          </div>
+        </form>
+      </figure>
+      <figure class="variant col-span-full"><figcaption>An answer sheet: FILL, ROW, marks only, the question number as the caption · {Object.keys(answers).length} of {QUESTIONS.length} answered</figcaption>
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-x-10 gap-y-3 [--radio-size:1.75rem]">
+          {#each QUESTIONS as question (question)}
+            <RadioGroup label="Question {question}" options={BUBBLES} value={answers[question] ?? ""} preset={RadioPreset.FILL} layout={RadioLayout.ROW}
+              className="flex-row items-center gap-3" groupClass="gap-x-2" onchange={(answer) => (answers = { ...answers, [question]: answer })}>
+              {#snippet caption(_, id)}<span {id} class="w-6 text-right text-sm font-semibold text-zinc-700 tabular-nums"><span class="sr-only">Question</span> {question}</span>{/snippet}
+            </RadioGroup>
+          {/each}
+        </div>
+      </figure>
+      <figure class="variant col-span-full @container"><figcaption>A text snippet with rich content, CIRCLE_CHECK in indigo via --radio-accent; COLUMN, and a row once the container is @2xl · {tier}</figcaption>
+        <RadioGroup label="Plan" options={TIERS} bind:value={tier} preset={RadioPreset.CIRCLE_CHECK} frame={RadioFrame.BORDERED}
+          className="[--radio-accent:var(--color-indigo-600)]" groupClass="w-full @2xl:radio-row" optionClass="items-start">
+          {#snippet text(option)}
+            <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span class="flex items-baseline justify-between gap-3 font-medium">{option.label}<span class="text-zinc-500">{TIER_INFO[option.value].price} / month</span></span>
+              <span class="text-xs text-zinc-500">{TIER_INFO[option.value].detail}</span>
+            </span>
+          {/snippet}
+        </RadioGroup>
+      </figure>
+      <figure class="variant"><figcaption>An indicator snippet of your own and no text: colour swatches · {swatch}</figcaption>
+        <RadioGroup label="Accent colour" options={ACCENTS} bind:value={swatch} layout={RadioLayout.ROW} groupClass="gap-x-3"
+          optionClass="rounded-full has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-zinc-900">
+          {#snippet indicator(option, checked)}
+            <span aria-hidden="true" class="{ACCENT_TONES[option.value]} size-8 rounded-full ring-zinc-900 ring-offset-2 transition-shadow {checked ? 'ring-2' : 'ring-0'}"></span>
+          {/snippet}
+          {#snippet text()}{/snippet}
+        </RadioGroup>
+      </figure>
+    </div>
+  </section>
+
+  <section id="Rating" data-component="Rating" class="demo">
+    <h2 class="demo-title">Rating</h2>
+    <div class="variants">
+      <figure class="variant"><figcaption>Stars (default icon) · {stars} of 5</figcaption>
+        <Rating label="Your rating" bind:value={stars} />
+      </figure>
+      <figure class="variant"><figcaption>Read-only, fractional 3.6</figcaption>
+        <Rating label="Average" value={3.6} readonly className="h-6" />
+      </figure>
+      <figure class="variant"><figcaption>Custom icon, 10 hearts · {hearts}</figcaption>
+        <Rating label="Love" max={10} bind:value={hearts} className="h-6 gap-0.5">
+          {#snippet icon({ filled })}
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" class={filled ? "size-full text-rose-500" : "size-full text-zinc-300"}>
+              <path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" />
+            </svg>
+          {/snippet}
+        </Rating>
+      </figure>
+      <figure class="variant"><figcaption>RatingStar passed explicitly, recoloured, h-12</figcaption>
+        <Rating label="Big" value={4} className="h-12">
+          {#snippet icon(star)}<RatingStar {...star} className={star.filled ? "text-indigo-500" : undefined} />{/snippet}
+        </Rating>
+      </figure>
+      <figure class="variant"><figcaption>Disabled</figcaption>
+        <Rating label="Locked" value={2} disabled />
       </figure>
     </div>
   </section>
@@ -479,6 +1057,33 @@
       <figure class="variant"><figcaption>Stacked cards (default stackAt) with an inline action</figcaption>
         <ResourceTable columns={COLUMNS} rows={PEOPLE.slice(0, 3)} {status} actions={(person) => [{ id: "open", label: "Open", run: () => (lastAction = `Open ${person.name}`) }]} />
       </figure>
+      <figure class="variant"><figcaption>Row menus in a scrolling table inside a dialog</figcaption>
+        <Modal trigger="Open team table" label="Team">
+          <div class="flex h-72 w-[36rem] max-w-full flex-col pt-6">
+            <ResourceTable fill stackAt={32} columns={COLUMNS} rows={PEOPLE} {status} menu
+              actions={(person) => [
+                { id: "edit", label: "Edit", run: () => (lastAction = `Edit ${person.name}`) },
+                { id: "delete", label: "Delete", tone: "danger", run: () => (lastAction = `Delete ${person.name}`) }
+              ]} />
+          </div>
+        </Modal>
+      </figure>
+      <div class="variants">
+        <figure class="variant"><figcaption>pager = OffsetPaginationB, 2 per page</figcaption>
+          <ResourceTable stackAt={24} columns={COLUMNS} rows={PEOPLE.slice(jumpPage * 2, jumpPage * 2 + 2)} page={jumpPage} pages={Math.ceil(PEOPLE.length / 2)}
+            from={jumpPage * 2} to={Math.min(PEOPLE.length, jumpPage * 2 + 2)} total={PEOPLE.length} onpage={(to) => (jumpPage = to)}>
+            {#snippet pager(paging)}<OffsetPaginationB {...paging} />{/snippet}
+          </ResourceTable>
+        </figure>
+        <figure class="variant"><figcaption>cursor: CursorPagination by default</figcaption>
+          <ResourceTable stackAt={24} columns={COLUMNS} rows={PEOPLE.slice(cursorPage * cursorSize, (cursorPage + 1) * cursorSize)} cursor
+            hasNext={(cursorPage + 1) * cursorSize < PEOPLE.length} page={cursorPage} pageSize={cursorSize} pageSizes={[2, 3, 5]} onpage={(to) => (cursorPage = to)}
+            onpagesize={(size) => {
+              cursorSize = size;
+              cursorPage = 0;
+            }} />
+        </figure>
+      </div>
       <div class="variants">
         <figure class="variant"><figcaption>Loading</figcaption>
           <ResourceTable stackAt={24} columns={COLUMNS} rows={[]} busy />
@@ -487,6 +1092,28 @@
           <ResourceTable stackAt={24} columns={COLUMNS} rows={[]} empty="No people match these filters." />
         </figure>
       </div>
+    </div>
+  </section>
+
+  <section id="SearchField" data-component="SearchField" class="demo">
+    <h2 class="demo-title">SearchField</h2>
+    <div class="variants">
+      <figure class="variant"><figcaption>field = TextboxA, action = ClearAction, Enter searches</figcaption>
+        <SearchField label="Search" formId="demo-search" onsearch={(value) => (searched = value)} action={clearAction}>
+          {#snippet field(input)}<TextboxA {...input} />{/snippet}
+        </SearchField>
+        <p class="text-sm text-zinc-600">Searched: {searched || "nothing yet"}</p>
+      </figure>
+      <figure class="variant"><figcaption>field = TextboxB, action = ClearAction</figcaption>
+        <SearchField label="Find a person" formId="demo-search-b" action={clearAction}>
+          {#snippet field(input)}<TextboxB {...input} />{/snippet}
+        </SearchField>
+      </figure>
+      <figure class="variant"><figcaption>No action: no clear button</figcaption>
+        <SearchField label="Filter" formId="demo-search-plain">
+          {#snippet field(input)}<TextboxA {...input} />{/snippet}
+        </SearchField>
+      </figure>
     </div>
   </section>
 
@@ -506,8 +1133,31 @@
         <Select label="Fruit" options={FRUITS} value={fruit} option={fruitOption} error="Apples are out of season" onchange={(value) => (fruit = value)} />
       </figure>
       <figure class="variant"><figcaption>Opens above</figcaption>
-        <Select label="Fruit" options={FRUITS} value={fruit} preset={DropdownPreset.TOP} onchange={(value) => (fruit = value)} />
+        <Select label="Fruit" options={FRUITS} value={fruit} preset={DropdownBPreset.TOP} onchange={(value) => (fruit = value)} />
       </figure>
+    </div>
+    <div id="SelectABC" data-component="SelectA" class="mt-6">
+      <h3 class="demo-subtitle">SelectA, SelectB, SelectC (TextboxA, B and C looks)</h3>
+      <div class="variants">
+        <figure class="variant"><figcaption>SelectA, clearable (empty: label sits inside)</figcaption>
+          <SelectA label="Fruit" options={FRUITS} bind:value={pickA} clearable />
+        </figure>
+        <figure class="variant"><figcaption>SelectA with an error</figcaption>
+          <SelectA label="Fruit" options={FRUITS} value="apple" error="Apples are out of season" />
+        </figure>
+        <figure class="variant"><figcaption>SelectB, clearable (label floats onto the border)</figcaption>
+          <SelectB label="Fruit" options={FRUITS} bind:value={pickB} clearable />
+        </figure>
+        <figure class="variant"><figcaption>SelectB, multiple</figcaption>
+          <SelectB label="Fruits" options={FRUITS} multiple values={fruits} summary={fruits.length ? `${fruits.length} selected` : ""} ontoggle={toggleFruit} />
+        </figure>
+        <figure class="variant"><figcaption>SelectC with a placeholder</figcaption>
+          <SelectC label="Fruit" options={FRUITS} bind:value={pickC} placeholder="Pick one" clearable />
+        </figure>
+        <figure class="variant"><figcaption>SelectC with an error</figcaption>
+          <SelectC label="Fruit" options={FRUITS} value="banana" error="Bananas are sold out" />
+        </figure>
+      </div>
     </div>
     <div id="Dropdown" data-component="Dropdown" class="mt-6">
       <h3 class="demo-subtitle">Dropdown</h3>
@@ -530,11 +1180,45 @@
             <span class="field-box flex items-center gap-2">Open →</span>
           </Dropdown>
         </figure>
-        <figure class="variant"><figcaption>{"Select inside a dropdown, zIndex={Z.popover + 1}"}</figcaption>
-          <Dropdown preset={DropdownPreset.BOTTOM} interact={Interact.CLICK} clickOut zIndex={Z.popover} innerModalClass="w-64 border border-zinc-200 p-3">
-            {#snippet menu()}<Select label="Fruit" zIndex={Z.popover + 1} options={FRUITS} value={fruit} onchange={(value) => (fruit = value)} />{/snippet}
+        <figure class="variant"><figcaption>Select inside a Dropdown</figcaption>
+          <Dropdown preset={DropdownPreset.BOTTOM} interact={Interact.CLICK} clickOut innerModalClass="w-64 border border-zinc-200 p-3">
+            {#snippet menu()}<Select label="Fruit" options={FRUITS} value={fruit} onchange={(value) => (fruit = value)} />{/snippet}
             <span class="field-box flex items-center justify-between">Open settings {@render chevron()}</span>
           </Dropdown>
+        </figure>
+      </div>
+    </div>
+    <div id="DropdownB" data-component="DropdownB" class="mt-6">
+      <h3 class="demo-subtitle">DropdownB (popover: never clipped, follows its trigger){picked ? ` · picked ${picked}` : ""}</h3>
+      <div class="variants">
+        <figure class="variant"><figcaption>BOTTOM</figcaption>
+          <DropdownB triggerClass="field-box justify-between gap-2" menuClass="w-48" menu={actionItems}>
+            {#snippet children(open)}Actions <span class={open ? "rotate-180" : ""}>{@render chevron()}</span>{/snippet}
+          </DropdownB>
+        </figure>
+        <figure class="variant"><figcaption>BOTTOM_END, icon trigger with a label</figcaption>
+          <div class="flex justify-end">
+            <DropdownB preset={DropdownBPreset.BOTTOM_END} label="More actions" triggerClass="field-icon-button" menuClass="w-48" menu={actionItems}>
+              {#snippet children()}<span aria-hidden="true">⋯</span>{/snippet}
+            </DropdownB>
+          </div>
+        </figure>
+        <figure class="variant"><figcaption>Inside a small scrolling box (not clipped)</figcaption>
+          <div class="h-24 overflow-auto rounded-md border border-zinc-200 p-2">
+            <p class="mb-8 text-xs text-zinc-500">Scroll me while the menu is open.</p>
+            <DropdownB triggerClass="field-box" menuClass="w-48" menu={actionItems}>
+              {#snippet children()}Open inside the box{/snippet}
+            </DropdownB>
+            <p class="mt-16 text-xs text-zinc-500">End of the box.</p>
+          </div>
+        </figure>
+        <figure class="variant"><figcaption>Opened from code (bind:open) · {menuOpen ? "open" : "closed"}</figcaption>
+          <div class="flex items-center gap-2">
+            <DropdownB bind:open={menuOpen} preset={DropdownBPreset.RIGHT} triggerClass="field-box" menuClass="w-48" menu={actionItems}>
+              {#snippet children()}Menu{/snippet}
+            </DropdownB>
+            <button type="button" class="field-button" onclick={() => (menuOpen = !menuOpen)}>Toggle from code</button>
+          </div>
         </figure>
       </div>
     </div>
@@ -578,6 +1262,110 @@
       <th class="pr-8"><SortHeading key="role" label="Role" {sorts} onsort={sortBy} /></th>
       <th><SortHeading key="joined" label="Joined" {sorts} onsort={sortBy} ascLabel="Oldest" descLabel="Newest" /></th>
     </tr></thead></table>
+  </section>
+
+  <section id="Spinner" data-component="Spinner" class="demo">
+    <h2 class="demo-title">Spinner</h2>
+    <div class="variants">
+      <figure class="variant"><figcaption>CHASE (default): head and tail meet somewhere new each lap</figcaption><Spinner /></figure>
+      <figure class="variant"><figcaption>RING: a fixed arc with a gap</figcaption><Spinner preset={SpinnerPreset.RING} /></figure>
+      <figure class="variant"><figcaption>Sizes and colours</figcaption>
+        <span class="flex items-center gap-4"><Spinner className="size-4 text-zinc-400" /><Spinner className="size-6 text-indigo-600" /><Spinner preset={SpinnerPreset.RING} className="size-12 text-emerald-600" /></span>
+      </figure>
+      <figure class="variant"><figcaption>Thin stroke (--spinner-stroke: 2)</figcaption><Spinner className="size-10 [--spinner-stroke:2]" /></figure>
+      <figure class="variant"><figcaption>Inside a button</figcaption>
+        <button type="button" class="field-box inline-flex items-center gap-2 self-start" disabled><Spinner className="size-4" />Saving…</button>
+      </figure>
+    </div>
+  </section>
+
+  <section id="SplitTabs" data-component="SplitTabs" class="demo">
+    <h2 class="demo-title">SplitTabs</h2>
+    <figure class="variant"><figcaption>columnWidth 16 (rem), TabA passed as the group: drag the box's corner, and leading tabs leave the tab list as columns while there is room · active {splitActive}</figcaption>
+      <div class="split-demo w-full min-w-64 max-w-full resize-x overflow-auto rounded-xl border border-zinc-200 p-4">
+        <SplitTabs tabs={splitTabs} columnWidth={16} bind:active={splitActive}>
+          {#snippet group(props, pinned)}<TabA {...props} label={pinned ? undefined : "Project"} mount={tabMount} />{/snippet}
+        </SplitTabs>
+      </div>
+    </figure>
+  </section>
+
+  <section id="StepperA" data-component="StepperA" class="demo">
+    <h2 class="demo-title">StepperA</h2>
+    <figure class="variant"><figcaption>StepperHeader passed as the header; summaries sit under the badges and panels slide sideways; mount = lazy · step {stepA}</figcaption>
+      <div class="flex flex-col gap-4">
+        <StepperA label="Sign up" steps={stepsA} bind:active={stepA} mount="lazy" panelsClass="rounded-xl border border-zinc-200 p-4">
+          {#snippet header(props)}<StepperHeader {...props} />{/snippet}
+        </StepperA>
+        <div class="flex gap-2">
+          <button type="button" class="field-box" onclick={() => stepBy("a", -1)}>Back</button>
+          <button type="button" class="field-box" onclick={() => stepBy("a", 1)}>Next</button>
+        </div>
+      </div>
+    </figure>
+  </section>
+
+  <section id="StepperB" data-component="StepperB" class="demo">
+    <h2 class="demo-title">StepperB</h2>
+    <figure class="variant"><figcaption>vertical: the header stands beside the panels, which cross-fade; mount = shown · step {stepB}</figcaption>
+      <div class="flex flex-col gap-4">
+        <StepperB label="Sign up" vertical steps={stepsB} bind:active={stepB} mount="shown" panelsClass="rounded-xl border border-zinc-200 p-4">
+          {#snippet header(props)}<StepperHeader {...props} />{/snippet}
+        </StepperB>
+        <div class="flex gap-2">
+          <button type="button" class="field-box" onclick={() => stepBy("b", -1)}>Back</button>
+          <button type="button" class="field-box" onclick={() => stepBy("b", 1)}>Next</button>
+        </div>
+      </div>
+    </figure>
+  </section>
+
+  <section id="StepperZ" data-component="StepperZ" class="demo">
+    <h2 class="demo-title">StepperZ</h2>
+    <div class="flex flex-col gap-6">
+      <figure class="variant"><figcaption>vertical: scroll the box and the header follows; click a step to scroll to it. mount = lazy: each section mounts when it comes into view · step {stepZ}</figcaption>
+        <div class="flex flex-col gap-3">
+          <StepperZ label="Application" vertical steps={stepsZ} bind:active={stepZ} mount="lazy" bodyClass="h-80 max-h-none rounded-xl border border-zinc-200 p-4">
+            {#snippet header(props)}<StepperHeader {...props} />{/snippet}
+          </StepperZ>
+          <button type="button" class="field-box self-start" onclick={() => (unlockedZ = !unlockedZ)}>{unlockedZ ? "Lock" : "Unlock"} Submit</button>
+        </div>
+      </figure>
+      <figure class="variant"><figcaption>horizontal, with letter badges through StepperHeader's badge snippet · step {stepH}</figcaption>
+        <StepperZ label="Checklist" steps={stepsH} bind:active={stepH} bodyClass="h-64 max-h-none rounded-xl border border-zinc-200 p-4">
+          {#snippet header(props)}
+            <StepperHeader {...props}>
+              {#snippet badge({ at, state })}{state === "complete" ? "✓" : String.fromCharCode(65 + at)}{/snippet}
+            </StepperHeader>
+          {/snippet}
+        </StepperZ>
+      </figure>
+    </div>
+  </section>
+
+  <section id="TabA" data-component="TabA" class="demo">
+    <h2 class="demo-title">TabA</h2>
+    <div class="flex flex-col gap-6">
+      <Select label="mount (TabA, TabB and SplitTabs demos)" options={MOUNT_OPTIONS} value={tabMount} onchange={(value) => (tabMount = value as Mount)} className="max-w-xs" />
+      <figure class="variant"><figcaption>SLIDE_Y (default): panels slide up and down</figcaption>
+        <TabA label="Project" tabs={demoTabs} mount={tabMount} panelsClass="rounded-xl border border-zinc-200 p-4" />
+      </figure>
+      <figure class="variant"><figcaption>SLIDE_X: panels slide sideways</figcaption>
+        <TabA label="Project" preset={TabPreset.SLIDE_X} tabs={demoTabs} mount={tabMount} panelsClass="rounded-xl border border-zinc-200 p-4" />
+      </figure>
+    </div>
+  </section>
+
+  <section id="TabB" data-component="TabB" class="demo">
+    <h2 class="demo-title">TabB</h2>
+    <div class="flex flex-col gap-6">
+      <figure class="variant"><figcaption>Panels cross-fade in place (uses the mount picked under TabA)</figcaption>
+        <TabB label="Project" tabs={demoTabs} mount={tabMount} panelsClass="rounded-xl border border-zinc-200 p-4" />
+      </figure>
+      <figure class="variant"><figcaption>vertical: the default TabHeader stacks beside the panels; Up and Down arrows move between tabs</figcaption>
+        <TabB label="Settings" vertical tabs={demoTabs} mount={tabMount} panelsClass="rounded-xl border border-zinc-200 p-4" />
+      </figure>
+    </div>
   </section>
 
   <section id="TextEditor" data-component="TextEditor" class="demo">
@@ -648,6 +1436,75 @@
     </div>
   </section>
 
+  <section id="TimePickerA" data-component="TimePickerA" class="demo">
+    <h2 class="demo-title">TimePickerA</h2>
+    <div class="variants">
+      <figure class="variant"><figcaption>HH:mm: 24-hour, inner ring for 13–00 · {clockTime || "none"}</figcaption>
+        <TimePickerA label="Start" value={clockTime} onchange={(time) => (clockTime = time)} />
+      </figure>
+      <figure class="variant"><figcaption>hh:mm:ss A: 12-hour with seconds · {clockLong || "none"}</figcaption>
+        <TimePickerA label="Alarm" format="hh:mm:ss A" value={clockLong} onchange={(time) => (clockLong = time)} />
+      </figure>
+      <figure class="variant"><figcaption>mm:ss: minutes and seconds only</figcaption>
+        <TimePickerA label="Timer" format="mm:ss" />
+      </figure>
+      <figure class="variant"><figcaption>minuteStep = 15: the hand snaps to quarter hours · {clockSlot || "none"}</figcaption>
+        <TimePickerA label="Slot" minuteStep={15} value={clockSlot} onchange={(time) => (clockSlot = time)} />
+      </figure>
+      <figure class="variant"><figcaption>mm:ss, minuteStep = 5, secondStep = 2: dots mark the steps between numbers</figcaption>
+        <TimePickerA label="Interval" format="mm:ss" minuteStep={5} secondStep={2} />
+      </figure>
+    </div>
+  </section>
+
+  <section id="TimePickerB" data-component="TimePickerB" class="demo">
+    <h2 class="demo-title">TimePickerB</h2>
+    <div class="variants">
+      <figure class="variant"><figcaption>field = TextboxB, HH:mm · {wheelTime || "none"}</figcaption>
+        <TimePickerB label="Meeting" formId="demo-time-b" value={wheelTime} onchange={(time) => (wheelTime = time)}>
+          {#snippet field(input)}<TextboxB {...input} />{/snippet}
+        </TimePickerB>
+      </figure>
+      <figure class="variant"><figcaption>field = TextboxA, hh:mm:ss A · {wheelLong || "none"}</figcaption>
+        <TimePickerB label="Reminder" formId="demo-time-a" format="hh:mm:ss A" value={wheelLong} onchange={(time) => (wheelLong = time)}>
+          {#snippet field(input)}<TextboxA {...input} />{/snippet}
+        </TimePickerB>
+      </figure>
+      <figure class="variant"><figcaption>field = TextboxC, mm:ss, opens above</figcaption>
+        <TimePickerB label="Lap" formId="demo-time-c" format="mm:ss" preset={DropdownBPreset.TOP}>
+          {#snippet field(input)}<TextboxC {...input} placeholder="mm:ss" />{/snippet}
+        </TimePickerB>
+      </figure>
+      <figure class="variant"><figcaption>minuteStep = 15: quarter-hour wheel, other minutes can't be typed · {wheelSlot || "none"}</figcaption>
+        <TimePickerB label="Appointment" formId="demo-time-d" minuteStep={15} value={wheelSlot} onchange={(time) => (wheelSlot = time)}>
+          {#snippet field(input)}<TextboxB {...input} />{/snippet}
+        </TimePickerB>
+      </figure>
+      <figure class="variant"><figcaption>HH:mm:ss, minuteStep = 5, secondStep = 10</figcaption>
+        <TimePickerB label="Countdown" formId="demo-time-e" format="HH:mm:ss" minuteStep={5} secondStep={10}>
+          {#snippet field(input)}<TextboxA {...input} />{/snippet}
+        </TimePickerB>
+      </figure>
+    </div>
+  </section>
+
+  <section id="Toast" data-component="Toast" class="demo">
+    <h2 class="demo-title">Toast</h2>
+    <div class="flex max-w-2xl flex-col gap-4">
+      <p class="text-sm text-zinc-600">A ToastQueue holds every toast and its timer; Toast renders what the queue lets through. Stack toasts join the ones on screen while the newest is stackable; overlays wait for the screen to clear. Hovering or focusing a toast pauses its timer. Waiting: {toastsWaiting}</p>
+      <div class="grid grid-cols-3 gap-2">
+        {#each TOAST_KINDS as [name, options] (name)}
+          <button type="button" class="field-box" onclick={() => pushToast(name, options)}>{name}</button>
+        {/each}
+        <button type="button" class="field-box" onclick={pushSignalled}>Dismissed by a signal</button>
+        <button type="button" class="field-box" onclick={() => toasts.pop()}>Pop oldest</button>
+        <button type="button" class="field-box" onclick={() => toasts.clear()}>Clear all</button>
+      </div>
+      <Select label="Position" className="max-w-xs" options={TOAST_POSITIONS.map(([value, label]) => ({ value: value as string, label }))} value={toastAt} onchange={(value) => (toastAt = value as ToastPreset)} />
+    </div>
+    <Toast queue={toasts} preset={toastAt} />
+  </section>
+
   <section id="Toggle" data-component="Toggle" class="demo">
     <h2 class="demo-title">Toggle</h2>
     <div class="variants">
@@ -656,6 +1513,36 @@
       </figure>
       <figure class="variant"><figcaption>Custom colours</figcaption>
         <Toggle label="Dark mode" formId="demo-toggle-color" trackClass="peer-checked:bg-indigo-600" />
+      </figure>
+    </div>
+  </section>
+
+  <section id="ToggleField" data-component="ToggleField" class="demo">
+    <h2 class="demo-title">ToggleField</h2>
+    <div class="variants">
+      <figure class="variant"><figcaption>Text on the right</figcaption><ToggleField right="Email notifications" /></figure>
+      <figure class="variant"><figcaption>Text on both sides</figcaption><ToggleField left="Monthly" right="Yearly" /></figure>
+      <figure class="variant"><figcaption>Sides that change with the value</figcaption>
+        <ToggleField>
+          {#snippet left(on, id)}<label for={id} class={on ? "cursor-pointer text-zinc-400" : "cursor-pointer font-medium text-zinc-900"}>Light</label>{/snippet}
+          {#snippet right(on, id)}<label for={id} class={on ? "cursor-pointer font-medium text-zinc-900" : "cursor-pointer text-zinc-400"}>Dark</label>{/snippet}
+          {#snippet children(control)}<Toggle {...control} label="Dark theme" trackClass="peer-checked:bg-indigo-600" />{/snippet}
+        </ToggleField>
+      </figure>
+      <figure class="variant"><figcaption>The toggle inside a Tooltip</figcaption>
+        <ToggleField right="Auto-save">
+          {#snippet children(control)}
+            <Tooltip content={control.checked ? "Saves every 30 seconds" : "Turn on to save every 30 seconds"}>
+              {#snippet children(describe)}<Toggle {...control} {...describe} />{/snippet}
+            </Tooltip>
+          {/snippet}
+        </ToggleField>
+      </figure>
+      <figure class="variant"><figcaption>Controlled from outside (bind:checked)</figcaption>
+        <ToggleField bind:checked={wifi} left="Wi-Fi">
+          {#snippet right(on)}<span class="text-xs text-zinc-500">{on ? "Connected" : "Off"}</span>{/snippet}
+        </ToggleField>
+        <button type="button" class="field-box self-start" onclick={() => (wifi = !wifi)}>Flip from code</button>
       </figure>
     </div>
   </section>
@@ -708,8 +1595,10 @@
           <Select label="Upload into" options={FOLDERS} value={folder} onchange={(value) => (folder = value)} className="max-w-xs" />
         </UploadPanel>
       </figure>
-      <figure class="variant"><figcaption>Images only, one at a time, always fails</figcaption>
-        <UploadPanel upload={failingUpload} accept="image/*" multiple={false} />
+      <figure class="variant"><figcaption>Images only, one at a time, always fails, with a clear button</figcaption>
+        <UploadPanel upload={failingUpload} accept="image/*" multiple={false}>
+          {#snippet clear(run: () => void)}<button type="button" class="upload-clear" onclick={run}>Clear finished</button>{/snippet}
+        </UploadPanel>
       </figure>
     </div>
   </section>

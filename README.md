@@ -45,17 +45,26 @@ Optionally, import only what you need from components
 @import '../../node_modules/@marthvon/frontail/components/slider.css';
 ```
 Some components share stylesheets, so import these alongside their own:
-- `select.css` needs `field.css` and `dropdown.css`
+- `select.css` needs `field.css` and `dropdown.b.css`
+- `combobox.css` needs `dropdown.b.css`, `spinner.css` for the default loading row, plus the stylesheet of the Textbox you pass as its `field`
+- `select.a.css` and `select.b.css` (SelectA; SelectB and SelectC) need `select.css` and `dropdown.b.css`
 - `filter_row.css` needs `field.css`, plus `select.css` for Selects placed in the row
-- `phone_field.css` needs `field.css`, `select.css` and `dropdown.css`, plus the stylesheet of any Textbox you pass as its `field`
-- Textboxes with `secret` (and PasswordField, which wraps them) need `textbox.reveal.css` next to the textbox's own stylesheet
-- `resource_table.css` needs `sort_heading.css` if you render SortHeading in its `sortHeading` slot
+- `phone_field.css` needs `field.css`, `select.css` and `dropdown.b.css`, plus the stylesheet of any Textbox you pass as its `field`
+- Textboxes given an `action` (RevealAction, ClearAction or your own `textbox-action` button) need `textbox.action.css` next to the textbox's own stylesheet
+- DatePickerInput needs `datepicker.css` and `dropdown.b.css`, plus the stylesheet of the Textbox you pass as its `field`
+- TimePickerB needs `time_picker.b.css` and `dropdown.b.css`, plus the stylesheet of the Textbox you pass as its `field`
+- `resource_table.css` needs `pagination.css` for its pager, and `sort_heading.css` if you render SortHeading in its `sortHeading` slot
 - `text_editor.css` needs `field.css`
+- `radio_group.css` needs `field.css`
 - `tooltip.css` needs `dropdown.css`, imported before it
 - ImageCarousel's `loader` needs `linear_loader.css`
+- `split_tabs.css` needs `tabs.css` for the TabA or TabB you render in it
+- StepperA and StepperB need `tabs.css`, plus `stepper.css` for StepperHeader; StepperZ needs `stepper.css`
+- `toggle_field.css` needs `toggle.css`, plus `tooltip.css` when the toggle sits in a Tooltip
 - Textbox B and Textbox C both use `textbox.b.css`
-- Popovers, backdrops and sticky headers use frontail's z-index scale (`--z-popover`, `--z-backdrop`, `--z-sticky` and so on). Import `utilities/layers.css` to use the same `z-*` utilities in your app; see frontail's README for the rules
-- Dropdown, Select, DatePickerInput, PhoneField, Tooltip, ResourceTable and TextEditor take a `zIndex` prop for their popups and backdrop. When one opens from inside a dialog or another popup, pass the opener's z-index plus one (`Z` from `utils` holds the default scale), so stacked layers always open in the right order
+- Toasts, dialogs, popovers, backdrops and sticky headers use frontail's z-index scale (`--z-toast`, `--z-modal`, `--z-popover`, `--z-backdrop`, `--z-sticky` and so on). Import `utilities/layers.css` to use the same `z-*` utilities in your app; see frontail's README for the rules
+- DropdownB, Select (A, B, C), Combobox, DatePickerInput, TimePickerB, PhoneField and ResourceTable's row menu open their menus as native popovers in the top layer, so they stack above whatever opened them and take no `zIndex`
+- Dropdown, Tooltip, TextEditor and Modal take a `zIndex` prop for their popups, backdrops and dialogs. When one opens from inside a dialog or another popup, pass the opener's z-index plus one (`Z` from `utils` holds the default scale), so stacked layers always open in the right order
 
 TextEditor is built on CodeMirror and markdown-it, and QrCode on qrcode-generator. They are optional peer dependencies, so install them only for the components you use:
 ``` bash
@@ -104,13 +113,23 @@ The above focuses on inlining the class name styles and avoids talwind compilati
 - Slider
 - DualSlider
 - Digitbox
+- RadioGroup (one choice drawn the same in every browser: a dot, a fill, or a check or cross in a circle or square; options in a row, a column or a grid two wide or two tall, plain or bordered; builds quiz questions and bubble answer sheets)
+- Rating (stars or your own icon, with fractional read-only values; RatingStar is the default icon)
+- Toast (a queue that stacks, holds and times out the toasts you push)
 - Toggle
+- ToggleField (a Toggle with text or your own content on either side, optionally inside a Tooltip)
 - Dropdown
+- DropdownB (a click menu in a popover, never clipped by scrolling boxes or dialogs)
 - Select
-- FilterRow
-- SortHeading
+- SelectA, SelectB, SelectC (Select with the TextboxA, B and C looks)
+- Combobox (type to filter a fixed list or an async lookup)
+- FilterRow (an extension: `extensions/FilterRow`, `extensions/filter_row` in React)
+- SortHeading (an extension: `extensions/SortHeading`, `extensions/sort_heading` in React)
 - ResourceTable
+- OffsetPaginationA, OffsetPaginationB, CursorPagination (extensions for ResourceTable's `pager` slot that also work on their own; B lets the user type a page number)
 - PasswordField
+- SearchField
+- RevealAction, ClearAction (buttons for a Textbox's `action` slot)
 - PhoneField
 - TextEditor
 - Breadcrumbs
@@ -118,9 +137,16 @@ The above focuses on inlining the class name styles and avoids talwind compilati
 - FileViewer
 - QrCode
 - UploadPanel
-- Searchbox *(later)*
 - DatePicker
 - DatePickerInput
+- TimePickerA (a clock face: click or drag to set hours, minutes and seconds; `minuteStep` and `secondStep` snap to intervals such as 5 or 15)
+- TimePickerB (a text box with scroll wheels that select under a fixed bar; `minuteStep` and `secondStep` limit the wheels and typing to intervals)
+- Modal (its content renders with the page, on first open or only while open, as `mount` says)
+- Tabs (TabA slides, TabB fades; `mount` renders panels with the page, on first show or only while shown; tabs stand beside the panels with `vertical` and take your own tab list as `header`; TabHeader is the default one)
+- Steppers (StepperA slides and StepperB fades one step at a time; StepperZ stacks every step in one scrolling box and follows the scroll; StepperHeader draws numbered steps horizontally or vertically)
+- SplitTabs (shows leading tabs as side-by-side columns when the container is wide enough)
+- Disclosure (accordion sections and collapsible sidebars; `mount` can wait to render content until a section opens)
+- Spinner
 
 # For AI assistants
 

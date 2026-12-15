@@ -24,7 +24,7 @@
   export let fillClass: string | undefined = undefined;
   export let drop: Snippet<[boolean]> | undefined = undefined;
   export let heading: Content | undefined = undefined;
-  export let clear: Content<[() => void]> | undefined = undefined;
+  export let clear: Snippet<[() => void]> | undefined = undefined;
   export let children: Snippet | undefined = undefined;
   export let name: Snippet<[Upload]> | undefined = undefined;
   export let tag: Snippet<[Upload]> | undefined = undefined;
@@ -122,7 +122,6 @@
   <span class="upload-drop-hint">Images, videos, and documents. Each upload is sorted by its type.</span>
 {/snippet}
 {#snippet defaultHeading(text: string)}<h3 class="upload-heading">{text}</h3>{/snippet}
-{#snippet defaultClear(run: () => void, text: string)}<button type="button" class="upload-clear" onclick={run}>{text}</button>{/snippet}
 {#snippet defaultName(item: Upload)}<span class="upload-name" title={item.file.name}>{item.file.name}</span>{/snippet}
 {#snippet defaultStatus(item: Upload)}
   <span class="upload-status">
@@ -155,7 +154,7 @@
   {#if uploads.length > 0}
     <div class={ify("upload-header", headerClass)}>
       {#if typeof heading === "function"}{@render heading()}{:else}{@render defaultHeading(heading ?? uploadsLabel)}{/if}
-      {#if settled}{#if typeof clear === "function"}{@render clear(clearFinished)}{:else}{@render defaultClear(clearFinished, clear ?? "Clear finished")}{/if}{/if}
+      {#if settled && clear}{@render clear(clearFinished)}{/if}
     </div>
     <ul aria-label={uploadsLabel} class={ify("upload-list", listClass)}>
       {#each uploads as item (item.key)}

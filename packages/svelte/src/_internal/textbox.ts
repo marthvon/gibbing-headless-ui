@@ -7,10 +7,22 @@ export function inputType(mode: TextMode): string {
   return MODE_TYPES[mode] ?? mode;
 }
 
-export function guardInput(guard: RegExp) {
+export type TextGuard = { test(value: string): boolean };
+
+export function guardInput(guard: TextGuard) {
   return (event: InputEvent & { currentTarget: TextField }) => {
     const field = event.currentTarget;
-    const next = field.value.slice(0, field.selectionStart ?? 0) + (event.data ?? "") + field.value.slice(field.selectionEnd ?? 0);
+    const next = field.value.slice(0, field.selectionStart ?? 0) + (event.data ?? event.dataTransfer?.getData("text/plain") ?? "") + field.value.slice(field.selectionEnd ?? 0);
     if (!guard.test(next)) event.preventDefault();
   };
+}
+
+export type TextboxAction = { target: string; revealed: boolean; reveal: () => void; clear: () => void };
+
+export function clearField(field: TextField | null | undefined) {
+  if (!field) return;
+  const proto = field instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(proto, "value")?.set?.call(field, "");
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+  field.focus();
 }

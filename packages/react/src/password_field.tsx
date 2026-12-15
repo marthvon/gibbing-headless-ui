@@ -1,40 +1,46 @@
 "use client";
 
-import type { ComponentProps } from "react";
+import type { ForwardedRef, FormEventHandler, ReactNode } from "react";
 import { forwardRef } from "react";
-import TextboxA from "./textbox.a";
-import TextboxB from "./textbox.b";
-import TextboxC from "./textbox.c";
-import type { TextField } from "./_internal/textbox";
+import type { FieldBase, TextField } from "./_internal/textbox";
 
-type Shared = Omit<ComponentProps<typeof TextboxC>, "secret" | "onChange" | "value" | "ref" | "mode" | "height" | "wrap">;
-
-export type PasswordFieldProps = Shared & {
-  variant?: "a" | "b" | "c";
+export type PasswordInput = FieldBase & {
+  ref: ForwardedRef<TextField>;
   label: string;
   value?: string;
+  secret: true;
+  revealed?: boolean;
+  onReveal?: (revealed: boolean) => void;
+  maxLength: number;
+  autoComplete: "current-password" | "new-password";
+  spellCheck: false;
+  onChange: FormEventHandler<TextField>;
+};
+
+export type PasswordFieldProps = FieldBase & {
+  label: string;
+  value?: string;
+  revealed?: boolean;
+  onReveal?: (revealed: boolean) => void;
   maxLength?: number;
   autoComplete?: "current-password" | "new-password";
   onChange?: (value: string) => void;
+  field: (input: PasswordInput) => ReactNode;
 };
 
-const TEXTBOXES = { a: TextboxA, b: TextboxB, c: TextboxC } as const;
-
 const PasswordField = forwardRef<TextField, PasswordFieldProps>(({
-  variant = "a", maxLength = 64, autoComplete = "current-password", onChange, ...rest
+  maxLength = 64, autoComplete = "current-password", onChange, field, ...rest
 }, ref) => {
-  const Textbox = TEXTBOXES[variant] as typeof TextboxC;
-  return (
-    <Textbox
-      {...rest}
-      ref={ref}
-      secret
-      maxLength={maxLength}
-      autoComplete={autoComplete}
-      spellCheck={false}
-      onChange={onChange ? (event) => onChange(event.currentTarget.value) : undefined}
-    />
-  );
+  const input: PasswordInput = {
+    ...rest,
+    ref,
+    secret: true,
+    maxLength,
+    autoComplete,
+    spellCheck: false,
+    onChange: (event) => onChange?.(event.currentTarget.value)
+  };
+  return field(input);
 });
 PasswordField.displayName = "PasswordField";
 export default PasswordField;

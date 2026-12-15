@@ -17,19 +17,18 @@
   import Select from "./Select.svelte";
   import { FLAGS } from "./_internal/flags";
   import { DIAL_COUNTRIES, countryFor, dialLabel, digitsOnly, joinPhone, splitPhone, type DialCountry } from "./_internal/phone";
-  import { DropdownPreset } from "./presets.client";
-  import { ify, twId, zLayer } from "./utils";
+  import { DropdownBPreset } from "./presets.client";
+  import { ify, twId } from "./utils";
 
   export let label: string;
   export let value: string = "";
   export let maxLength: number = 16;
   export let countries: readonly DialCountry[] = DIAL_COUNTRIES;
-  export let preset: DropdownPreset = DropdownPreset.TOP;
+  export let preset: DropdownBPreset = DropdownBPreset.TOP;
   export let codeLabel: string | undefined = undefined;
   export let format: (country: DialCountry) => string = dialLabel;
   export let formId: string | undefined = undefined;
   export let error: string | null | undefined = undefined;
-  export let zIndex: number | undefined = undefined;
   export let className: string | undefined = undefined;
   export let rowClass: string | undefined = undefined;
   export let dialClass: string | undefined = undefined;
@@ -86,7 +85,7 @@
 {#snippet defaultCaption(text: string, target: string)}<label class="field-label" for={target}>{text}</label>{/snippet}
 {#snippet defaultMessage(text: string)}<p class="field-error">{text}</p>{/snippet}
 
-<div bind:this={root} class={ify("field phone-field", className)} style={zLayer(zIndex)}>
+<div bind:this={root} class={ify("field phone-field", className)}>
   {#if !field}{@render (caption ?? defaultCaption)(label, id)}{/if}
   <div class={ify("phone-row", rowClass)}>
     <Select

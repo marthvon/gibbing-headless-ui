@@ -1,42 +1,42 @@
 "use client";
 
-import type { ChangeEvent, ForwardedRef, ReactNode } from "react";
-import { forwardRef, useEffect, useRef, useState } from "react";
+import type { ChangeEvent, CSSProperties, FocusEvent, ForwardedRef, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
+import { forwardRef, useEffect, useMemo, useRef, useState } from "react";
 import DatePicker, { type DayCtx, type HeadingCtx, type WeekdayCtx } from "./date_picker";
-import Dropdown from "./dropdown";
-import TextboxA from "./textbox.a";
-import { DropdownPreset, Interact } from "./presets.client";
-import { ify, zLayer } from "./utils";
+import DropdownB from "./dropdown.b";
+import { completeDate, dateGuard, formatDate, parseDate } from "./_internal/date_format";
+import type { TextGuard } from "./_internal/textbox";
+import { DropdownBPreset } from "./presets.client";
+import { ify } from "./utils";
 
 export type DateInput = {
   formId: string | undefined;
   label: string | undefined;
   value: string;
   maxLength: number;
-  guard: RegExp;
+  guard: TextGuard;
+  style: CSSProperties;
+  "aria-haspopup": "dialog";
+  "aria-expanded": boolean;
+  "aria-controls": string;
   onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
   onBlur: () => void;
 };
-
-const ISO_TYPING = /^\d{0,4}(-(\d{0,2}(-(\d{0,2})?)?)?)?$/;
 
 export type DatePickerInputProps = {
   value?: string;
   formId?: string;
   label?: string;
+  format?: string;
   locale?: string;
-  zIndex?: number;
   className?: string;
   headingClass?: string;
   gridClass?: string;
   cellClass?: string;
   weekdayClass?: string;
   pickerClass?: string;
-  modalClass?: string;
-  innerModalClass?: string;
-  preset?: DropdownPreset;
-  interact?: Interact;
-  clickOut?: boolean;
+  menuClass?: string;
+  preset?: DropdownBPreset;
   onInput?: (iso: string) => void;
   onChange?: (iso: string) => void;
   prev?: ReactNode;
@@ -46,75 +46,81 @@ export type DatePickerInputProps = {
   day?: (ctx: DayCtx) => ReactNode;
   dayMini?: (ctx: DayCtx) => ReactNode;
   children?: ReactNode;
-  field?: (input: DateInput) => ReactNode;
+  field: (input: DateInput) => ReactNode;
 };
 
 const DatePickerInput = forwardRef<HTMLInputElement, DatePickerInputProps>(function DatePickerInput({
-  value, formId, label, locale, zIndex, className, headingClass, gridClass, cellClass, weekdayClass,
-  pickerClass, modalClass, innerModalClass, preset = DropdownPreset.BOTTOM, interact = Interact.CLICK, clickOut = true,
+  value, formId, label, format = "YYYY-MM-DD", locale, className, headingClass, gridClass, cellClass, weekdayClass,
+  pickerClass, menuClass, preset = DropdownBPreset.BOTTOM,
   onInput, onChange, prev, next, heading, weekday, day, dayMini, children, field
 }: DatePickerInputProps, ref: ForwardedRef<HTMLInputElement>) {
-  const wrapEl = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState(value ?? "");
-  const [text, setText] = useState(selected);
+  const [text, setText] = useState(() => formatDate(selected, format));
+  const guard = useMemo(() => dateGuard(format), [format]);
 
   useEffect(() => {
     if (value !== undefined) setSelected(value);
   }, [value]);
 
-  useEffect(() => setText(selected), [selected]);
+  useEffect(() => setText(formatDate(selected, format)), [selected, format]);
 
-  function openMenu(event: { target: EventTarget }) {
+  function show(event: SyntheticEvent) {
     const target = event.target;
-    if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return;
-    if (target.classList.contains("ghost-node") || target.closest(".dropdown-wrapper")) return;
-    const box = wrapEl.current?.querySelector<HTMLInputElement>("input.ghost-node");
-    if (box) box.checked = true;
+    if ((target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) && !target.closest(".dropdown-b-menu")) setOpen(true);
   }
 
-  function closeMenu() {
-    const box = wrapEl.current?.querySelector<HTMLInputElement>("input.ghost-node");
-    if (box) box.checked = false;
+  function left(event: FocusEvent<HTMLDivElement>) {
+    if (!(event.relatedTarget instanceof Node && root.current?.contains(event.relatedTarget))) setOpen(false);
+  }
+
+  function pressed(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "Escape" || !open) return;
+    event.stopPropagation();
+    setOpen(false);
   }
 
   function commit(iso: string) {
     setSelected(iso);
-    setText(iso);
+    setText(formatDate(iso, format));
     onInput?.(iso);
     onChange?.(iso);
-    closeMenu();
+    setOpen(false);
+  }
+
+  function typed(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+    const deleting = event.nativeEvent instanceof InputEvent && event.nativeEvent.inputType.startsWith("delete");
+    const next = completeDate(event.currentTarget.value, format, !deleting);
+    if (event.currentTarget.value !== next) event.currentTarget.value = next;
+    setText(next);
   }
 
   function leave() {
     if (text === "") return commit("");
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
-    const date = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : undefined;
-    if (m && date && date.getFullYear() === Number(m[1]) && date.getMonth() === Number(m[2]) - 1 && date.getDate() === Number(m[3])) commit(text);
-    else setText(selected);
+    const iso = parseDate(text, format);
+    if (iso) commit(iso);
+    else setText(formatDate(selected, format));
   }
 
-  const input: DateInput = {
-    formId, label, value: text, maxLength: 10, guard: ISO_TYPING,
-    onChange: (event) => setText(event.currentTarget.value),
-    onBlur: leave
-  };
-
   return (
-    <div ref={wrapEl} style={zLayer(zIndex)} onFocus={openMenu} onClick={openMenu}>
-      <Dropdown preset={preset} interact={interact} clickOut={clickOut} className={className} modalClass={modalClass} innerModalClass={innerModalClass}
-        menu={[
-          <div key="datepicker" onMouseDown={(e) => e.preventDefault()}>
-            <DatePicker ref={ref} value={selected} formId={formId} label={label} locale={locale} className={ify("datepicker-popup", pickerClass)}
-              headingClass={headingClass} gridClass={gridClass} cellClass={cellClass} weekdayClass={weekdayClass}
-              prev={prev} next={next} heading={heading} weekday={weekday} day={day} dayMini={dayMini}
-              onInput={(iso) => { setSelected(iso); onInput?.(iso); }}
-              onChange={(iso) => { setSelected(iso); onChange?.(iso); closeMenu(); }}>
-              {children}
-            </DatePicker>
-          </div>
-        ]}>
-        {field ? field(input) : <TextboxA {...input} />}
-      </Dropdown>
+    <div ref={root} onFocus={show} onClick={show} onBlur={left} onKeyDown={pressed}>
+      <DropdownB open={open} onToggle={setOpen} preset={preset} label={label} formId={formId} className={className} menuClass={menuClass}
+        anchor={(anchor) => field({
+          formId, label, value: text, maxLength: format.length, guard, style: anchor.style,
+          "aria-haspopup": "dialog", "aria-expanded": anchor.open, "aria-controls": anchor.menuId,
+          onChange: typed,
+          onBlur: leave
+        })}
+        menu={() => (
+          <DatePicker ref={ref} value={selected} formId={formId} label={label} locale={locale} className={ify("datepicker-popup", pickerClass)}
+            headingClass={headingClass} gridClass={gridClass} cellClass={cellClass} weekdayClass={weekdayClass}
+            prev={prev} next={next} heading={heading} weekday={weekday} day={day} dayMini={dayMini}
+            onInput={(iso) => { setSelected(iso); onInput?.(iso); }}
+            onChange={(iso) => { setSelected(iso); onChange?.(iso); setOpen(false); }}>
+            {children}
+          </DatePicker>
+        )} />
     </div>
   );
 });

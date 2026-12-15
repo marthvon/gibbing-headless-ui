@@ -19,7 +19,7 @@ export default function Dropdown({
     <input type="checkbox" id={id} className="peer ghost-node" />
     <label htmlFor={id} className="group layer cursor-pointer w-full">{ children }</label>
     { (interact & Interact.CLICK) && clickOut? 
-      <label  htmlFor={id} className="modal-background hidden-modal transition-all duration-300 peer-checked:appear-modal">
+      <label  htmlFor={id} className="dropdown-backdrop modal-background hidden-modal transition-all duration-300 peer-checked:appear-modal">
         <div className="h-full w-screen"></div>
       </label> 
     :'' }

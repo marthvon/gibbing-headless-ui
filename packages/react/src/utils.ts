@@ -6,7 +6,7 @@ export const Z = { raised: 1, sticky: 2, backdrop: 40, popover: 50, modal: 60, t
 
 export function zLayer(zIndex?: number, style?: CSSProperties): CSSProperties | undefined {
   if (zIndex === undefined) return style;
-  return { ...style, "--z-popover": zIndex, "--z-backdrop": zIndex } as CSSProperties;
+  return { ...style, "--z-popover": zIndex, "--z-backdrop": zIndex, "--z-modal": zIndex } as CSSProperties;
 }
 
 export function ify(...classes: (string|boolean|undefined|null|number)[]) : string|undefined {

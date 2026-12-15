@@ -24,7 +24,7 @@
   <input type="checkbox" {id} class="peer ghost-node" />
   <label for={id} class="group layer cursor-pointer w-full">{#if children}{@render children()}{/if}</label>
   {#if (interact & Interact.CLICK) && clickOut}
-    <label for={id} class="modal-background hidden-modal transition-all duration-300 peer-checked:appear-modal">
+    <label for={id} class="dropdown-backdrop modal-background hidden-modal transition-all duration-300 peer-checked:appear-modal">
       <div class="h-full w-screen"></div>
     </label>
   {/if}

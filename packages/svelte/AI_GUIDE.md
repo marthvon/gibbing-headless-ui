@@ -14,9 +14,10 @@ Read **Conventions** and **Choosing a component** before you write code. Each co
 - **`Content` props take a string or a render function.** Props typed `Content` (or `Content<[args]>`) accept a plain string, which keeps the default element and only changes its text, or a function / snippet, which replaces the element entirely and receives the listed arguments.
 - **State is controlled by you.** Components report changes through callbacks and render what you pass back. Select, FilterRow, SortHeading and ResourceTable keep no copy of `value`, `values`, `query`, `sorts`, `page` or `selected`; update your state in the callback or nothing changes.
 - **Ids.** `formId` prefixes generated ids so labels and error messages stay linked; every instance still gets a unique id, so repeating the same `label` is safe.
-- **Presets are const enums.** `DropdownPreset`, `TooltipPreset`, `LoaderPreset`, `PanelPreset`, `CardPreset` and `Interact` come from the `presets.client` module. Each preset is a set of class names, so pass the enum member, never a string you typed yourself or built by joining pieces: Tailwind only keeps classes it finds written out in full.
-- **Layering.** Popovers use `--z-popover` (50), their click-out backdrops `--z-backdrop` (40) and sticky headers `--z-sticky` (2). The `Z` export from `utils` holds the same scale.
-- **`zIndex` for layers opened from other layers.** Dropdown, Select, DatePickerInput, PhoneField, Tooltip, ResourceTable and TextEditor take `zIndex`, which sets the popups and backdrop of that component (and of everything rendered inside it) to that value. When a component opens from inside a dialog or another popup, pass the opener's z-index plus one, e.g. `zIndex={Z.modal + 1}` inside a dialog at `Z.modal`, and keep counting up for each deeper level, so the newest layer is always on top. Never put a dropdown inside a parent with `transform`, `filter`, `opacity` below 1 or its own `z-index`, because that parent traps the popover underneath later content.
+- **Presets are const enums.** `DropdownPreset`, `DropdownBPreset`, `TooltipPreset`, `LoaderPreset`, `PanelPreset`, `CardPreset`, `ModalPreset`, `ToastPreset`, `TabPreset`, `DisclosurePreset`, `RadioPreset`, `RadioLayout`, `RadioFrame`, `SpinnerPreset` and `Interact` come from the `presets.client` module. Each preset is a set of class names, so pass the enum member, never a string you typed yourself or built by joining pieces: Tailwind only keeps classes it finds written out in full.
+- **Layering.** Toasts use `--z-toast` (70), dialogs `--z-modal` (60), popovers `--z-popover` (50), their click-out backdrops `--z-backdrop` (40) and sticky headers `--z-sticky` (2). The `Z` export from `utils` holds the same scale.
+- **`zIndex` for layers opened from other layers.** DropdownB, Select (and SelectA/B/C), Combobox, DatePickerInput, TimePickerB, PhoneField and ResourceTable's row menu open their menus as native popovers in the top layer, so they always stack above whatever opened them and take no `zIndex`. Dropdown, Tooltip, TextEditor and Modal take `zIndex`, which sets the popups, backdrops and dialogs of that component (and of everything rendered inside it) to that value. When a component opens from inside a dialog or another popup, pass the opener's z-index plus one, e.g. `zIndex={Z.modal + 1}` inside a dialog at `Z.modal`, and keep counting up for each deeper level, so the newest layer is always on top. Never put a dropdown inside a parent with `transform`, `filter`, `opacity` below 1 or its own `z-index`, because that parent traps the popover underneath later content.
+- **Containers do not fetch.** TabA, TabB, the steppers, Disclosure and Modal never load data and draw no loading or error states. They give your content only their own state (`active` for a tab or step, `open` for a Disclosure or Modal), and `mount` decides when the content exists: `"always"` (the default) with the page, `"lazy"` from the first time it is shown, or `"shown"` only while it is shown (kept until its closing transition ends). Put the fetch, its spinner and its Retry in your own content, such as a component that fetches when it mounts.
 - **Optional peers.** TextEditor needs `@codemirror/commands`, `@codemirror/state`, `@codemirror/view` and `markdown-it`; QrCode needs `qrcode-generator`. Install them only if you use those components.
 - Components use Svelte 5 in legacy mode (`export let`), so they work in both runes and legacy apps.
 - Callbacks are lowercase props (`onchange`, `ontoggle`, `onselect`). A few older components dispatch component events instead; those are listed under **Events** and are used as `on:change` and so on.
@@ -29,20 +30,29 @@ Read **Conventions** and **Choosing a component** before you write code. Each co
 | You need | Use |
 | --- | --- |
 | A text field | TextboxB (outlined, label floats onto the border) for most forms; TextboxC (outlined, label always on the border, allows a placeholder); TextboxA (filled, label below the box). All three become a textarea when `height` is above 3.25 (rem). TextboxB and C reserve a line for the error so the form never jumps. |
-| A password, phone number or code | PasswordField (`variant` a/b/c picks the textbox; or set `secret` on any Textbox), PhoneField (country dial code + number, stores digits only; pass a Textbox as `field` to match your form), Digitbox (one box per character, for OTP codes). |
+| A password, phone number or code | PasswordField (pass the Textbox as `field` and RevealAction as `action`; or set `secret` on any Textbox), SearchField (search keyboard and Enter-to-search; add ClearAction as `action`), PhoneField (country dial code + number, stores digits only; pass a Textbox as `field` to match your form), Digitbox (one box per character, for OTP codes). |
 | Long formatted text | TextEditor: a markdown editor with a toolbar and insertable `{{variables}}`. |
-| Pick from a list | Select for a form value (single or `multiple`). Dropdown only for a free-form menu of your own markup (actions, account menu); it has no value. |
+| Pick from a list | Select for a form value (single or `multiple`); SelectA, SelectB or SelectC when the form uses TextboxA, B or C, so the select matches them. Combobox when the list is long or comes from an API, so the user types to filter it. DropdownB for a free-form menu of your own markup (actions, account menu); it opens in the top layer, so no overflow container clips it. Dropdown when the menu must open on hover. Neither holds a value. |
+| One choice from a few options, a quiz question or an answer sheet | RadioGroup: every option stays in view. Pick the mark (a dot, a fill, or a check or cross in a circle or square), the grid (a row, a column, two wide or two tall) and plain or bordered options. Put a letter in each mark for multiple choice, or leave out the text for a bubble answer sheet. Use Select when the list is long. |
 | A date | DatePickerInput for a form field that opens a calendar; DatePicker for an always-visible calendar. |
+| A time | TimePickerB for a form field: type the time or scroll its wheels, which select as they stop under a fixed bar. TimePickerA for a clock face that is always visible, where clicking or dragging sets each part. Both take a `format` such as `HH:mm`, `hh:mm A` or `mm:ss`. |
 | A number in a range | Slider for one value, DualSlider for a min/max pair. Both snap to `step` and keep their labels a fixed width. |
-| An on/off switch | Toggle. |
+| A star rating | Rating: click or arrow through `max` stars, or show a fractional average with `readonly` (`readOnly` in React). Pass your own `icon` for hearts or anything else. |
+| An on/off switch | Toggle on its own; ToggleField when it needs text beside it (a name, or words that change with its state) or a Tooltip. |
 | Help text under a field | FieldGuide: clips long text to `limit` and shows See more / See less only when it overflows. |
-| A list of records | ResourceTable (sorting, paging, selection, row actions, stacks into cards on narrow screens). Put a FilterRow above it for search and filters, and render SortHeading in its `sortHeading` slot. |
+| A list of records | ResourceTable (sorting, paging, selection, row actions, stacks into cards on narrow screens). Put a FilterRow above it for search and filters, and render SortHeading in its `sortHeading` slot. Its pager is OffsetPaginationA (CursorPagination with `cursor`); pass OffsetPaginationB as `pager` to let users type a page number. The three pagers also work on their own, under a GridView for example. |
 | Uploading files | UploadPanel: drop zone, queue with progress, retry. You supply the actual `upload(file, progress)` function. |
 | Previewing a file | FileViewer: images, video, PDF, HTML, plain text, or a fallback card. |
 | Images and media | ImageCarousel (3D carousel with autoplay), GridView (masonry of your own tiles), SmartGridView (masonry that places tiles by aspect ratio and supports infinite scroll). |
 | Interactive cards | CardA flips to its back on hover/click; CardB slides a gradient panel over an image. |
 | A resizable drawer | Panel: a side or bottom sheet the user drags to resize, optionally snapping to set sizes. |
+| A dialog | Modal: it opens without JavaScript. Its content renders with the page; `mount="lazy"` or `"shown"` waits until the dialog opens, for content that fetches its own data. |
+| Tabs | TabA slides panels past each other; TabB cross-fades them. Both render a panel with the page, on first show or only while shown (`mount`), stand the tab list beside the panels with `vertical`, and take your own tab list through `header`. Wrap either in SplitTabs to show the leading tabs side by side as columns when the container is wide enough. |
+| Steps of a form or a wizard | StepperA (panels slide) or StepperB (panels fade) show one step at a time; StepperZ stacks every step in one scrolling box and highlights the step being read. Pass StepperHeader as `header`, horizontal or `vertical`, and lock steps the user has not reached with `disabled`. |
+| Collapsible sections or a sidebar | Disclosure: stack several for an accordion; the LEFT and RIGHT presets collapse a sidebar to zero width. Like a tab, `mount` can wait to render a section's content until it opens. |
 | A hint on hover or focus | Tooltip: wraps a trigger and shows `content` (a string or snippet) beside it on hover and keyboard focus. Use Dropdown instead when the popup must open on click. |
+| A loading indicator | Spinner. |
+| Toast messages | Toast with a ToastQueue: push toasts from anywhere, and the queue decides which show together, which wait, and when each one times out. See the recipe. |
 | Navigation and misc | Breadcrumbs for a page trail; QrCode to render a scannable code as SVG. |
 
 ## Recipes
@@ -72,6 +82,35 @@ Read **Conventions** and **Choosing a component** before you write code. Each co
 </FilterRow>
 ```
 
+### Toast messages from anywhere in the app
+
+```svelte
+<!-- notifications.ts: export const notifications = new ToastQueue({ timeout: 5000 }); -->
+<script lang="ts">
+  import Toast, { type ToastControl } from "@marthvon/gibbing-headless-ui-svelte/Toast";
+  import { notifications } from "./notifications";
+
+  const saved = (name: string) => notifications.push(message, { data: `Saved ${name}` });
+</script>
+
+{#snippet message(toast: ToastControl<string>)}
+  <p>{toast.data}</p>
+  <button type="button" class="toast-close" aria-label="Dismiss" onclick={toast.dismiss}>✕</button>
+{/snippet}
+
+<Toast queue={notifications} preset={ToastPreset.BOTTOM_RIGHT} />
+```
+
+### Accordion with one section open
+
+```svelte
+{#each faq as item (item.key)}
+  <Disclosure summary={item.question} name="faq">
+    <p class="pb-3 text-sm text-zinc-600">{item.answer}</p>
+  </Disclosure>
+{/each}
+```
+
 ## Components
 
 | Component | Import path | What it is |
@@ -79,36 +118,65 @@ Read **Conventions** and **Choosing a component** before you write code. Each co
 | [Breadcrumbs](#breadcrumbs) | `@marthvon/gibbing-headless-ui-svelte/Breadcrumbs` | A trail of links to the current page. The last crumb is the current page and is not a link. |
 | [CardA](#carda) | `@marthvon/gibbing-headless-ui-svelte/CardA` | A card that flips from an image to a back face on hover, click, or both. |
 | [CardB](#cardb) | `@marthvon/gibbing-headless-ui-svelte/CardB` | An image card that slides a gradient panel with your content over it on hover. |
+| [ClearAction](#clearaction) | `@marthvon/gibbing-headless-ui-svelte/extensions/ClearAction` | A ready-made clear (×) button for a Textbox's `action` slot. It empties the field, keeps focus in it and hides itself while the field is empty. |
+| [Combobox](#combobox) | `@marthvon/gibbing-headless-ui-svelte/Combobox` | A text box that filters a list as you type (autocomplete). Options are a fixed list filtered by label, or an async lookup such as an API call; you render the text box. |
+| [CursorPagination](#cursorpagination) | `@marthvon/gibbing-headless-ui-svelte/extensions/CursorPagination` | Previous / Next paging for cursor-based APIs, where the total page count is unknown. ResourceTable draws it by default when `cursor` is set. |
 | [DatePicker](#datepicker) | `@marthvon/gibbing-headless-ui-svelte/DatePicker` | An always-visible month calendar. Values are ISO dates (`YYYY-MM-DD`). |
-| [DatePickerInput](#datepickerinput) | `@marthvon/gibbing-headless-ui-svelte/DatePickerInput` | A text box that opens a DatePicker in a dropdown. Typing a valid `YYYY-MM-DD` also works; an impossible date reverts on blur. |
+| [DatePickerInput](#datepickerinput) | `@marthvon/gibbing-headless-ui-svelte/DatePickerInput` | A text box that opens a DatePicker in a DropdownB popover. The box can also be typed into, in the pattern set by `format`; keystrokes that cannot lead to a real date are rejected. |
 | [Digitbox](#digitbox) | `@marthvon/gibbing-headless-ui-svelte/Digitbox` | One box per character for verification codes. Focus moves to the next box as the user types. |
+| [Disclosure](#disclosure) | `@marthvon/gibbing-headless-ui-svelte/Disclosure` | A section that collapses to zero height or width behind a clickable summary. Stack several for an accordion, or use a side preset for a collapsible sidebar. |
 | [Dropdown](#dropdown) | `@marthvon/gibbing-headless-ui-svelte/Dropdown` | A trigger that opens your own menu markup. It holds no value; use Select for form values. |
+| [DropdownB](#dropdownb) | `@marthvon/gibbing-headless-ui-svelte/DropdownB` | A trigger button that opens your own menu markup in a popover. The menu sits in the top layer, so a scrolling box or a dialog never clips it, and it stays attached to the trigger when the page or a box scrolls. |
 | [DualSlider](#dualslider) | `@marthvon/gibbing-headless-ui-svelte/DualSlider` | A range slider with a minimum and a maximum thumb. |
 | [FieldGuide](#fieldguide) | `@marthvon/gibbing-headless-ui-svelte/FieldGuide` | Help text for a field. Text taller than `limit` is clipped with a fade and an animated See more / See less toggle; shorter text shows in full with no toggle. |
 | [FileViewer](#fileviewer) | `@marthvon/gibbing-headless-ui-svelte/FileViewer` | Previews a file by type: image, video, PDF, HTML, text, or a fallback card for anything else. |
-| [FilterRow](#filterrow) | `@marthvon/gibbing-headless-ui-svelte/FilterRow` | A search box plus filter controls that share one row and wrap behind a "More filters" toggle when space runs out. |
+| [FilterRow](#filterrow) | `@marthvon/gibbing-headless-ui-svelte/extensions/FilterRow` | A search box plus filter controls that share one row and wrap behind a "More filters" toggle when space runs out. |
 | [GridView](#gridview) | `@marthvon/gibbing-headless-ui-svelte/GridView` | A masonry grid of your own tiles, kept in order across columns. |
 | [ImageCarousel](#imagecarousel) | `@marthvon/gibbing-headless-ui-svelte/ImageCarousel` | A 3D carousel with arrows, optional autoplay, dot indicators and a progress loader. |
+| [Modal](#modal) | `@marthvon/gibbing-headless-ui-svelte/Modal` | A dialog opened without JavaScript: a hidden checkbox holds the open state, and labels open and close it. |
+| [OffsetPaginationA](#offsetpaginationa) | `@marthvon/gibbing-headless-ui-svelte/extensions/OffsetPaginationA` | Previous / "Page 3 of 12" / Next paging, with an optional page size select. ResourceTable's default pager. |
+| [OffsetPaginationB](#offsetpaginationb) | `@marthvon/gibbing-headless-ui-svelte/extensions/OffsetPaginationB` | Paging where the page number is a field: the user types a page and presses Enter, or steps with the arrow keys. Previous and Next stay beside it. |
 | [Panel](#panel) | `@marthvon/gibbing-headless-ui-svelte/Panel` | A drawer over your content that the user drags to resize, from the top, bottom, left or right. |
-| [PasswordField](#passwordfield) | `@marthvon/gibbing-headless-ui-svelte/PasswordField` | A password field: a thin wrapper that renders TextboxA, B or C (`variant`) with `secret` on, password autocomplete and a 64-character limit. |
+| [PasswordField](#passwordfield) | `@marthvon/gibbing-headless-ui-svelte/PasswordField` | A password field: wires a Textbox with `secret` on, password autocomplete, no spellcheck and a 64-character limit. You pass the Textbox (`field`) and, if you want one, the show/hide button (`action`). |
 | [PhoneField](#phonefield) | `@marthvon/gibbing-headless-ui-svelte/PhoneField` | A country dial-code picker with flags plus a number box. The value is digits only, dial code first (`61412345678`). |
 | [QrCode](#qrcode) | `@marthvon/gibbing-headless-ui-svelte/QrCode` | Renders text or a URL as a scalable QR code SVG. |
+| [RadioGroup](#radiogroup) | `@marthvon/gibbing-headless-ui-svelte/RadioGroup` | One choice from a set of options, drawn the same in every browser: the native radios stay hidden and a mark you pick (a dot, a fill, or a check or cross in a circle or square) shows the choice. Options sit in a row, a column or a grid two wide or two tall, plain or bordered; with letters inside the marks it builds quiz questions and bubble answer sheets. |
+| [Rating](#rating) | `@marthvon/gibbing-headless-ui-svelte/Rating` | A row of `max` icons (stars by default) the user clicks or arrows through to pick a whole number. Read-only, it shows fractional values such as 3.6 by filling part of an icon. |
+| [RatingStar](#ratingstar) | `@marthvon/gibbing-headless-ui-svelte/extensions/RatingStar` | The star Rating draws by default: a rounded five-point star in `currentColor`. |
 | [ResourceTable](#resourcetable) | `@marthvon/gibbing-headless-ui-svelte/ResourceTable` | A data table with sorting, paging, selection, status pills and row actions. Below a container width it turns each row into a card. |
+| [RevealAction](#revealaction) | `@marthvon/gibbing-headless-ui-svelte/extensions/RevealAction` | A ready-made show/hide (eye) button for a `secret` Textbox's `action` slot. |
+| [SearchField](#searchfield) | `@marthvon/gibbing-headless-ui-svelte/SearchField` | A search box: wires a Textbox with `mode="search"` (search keyboard), no autocomplete or spellcheck, and Enter-to-search. You pass the Textbox (`field`) and, if you want one, the clear button (`action`). |
 | [Select](#select) | `@marthvon/gibbing-headless-ui-svelte/Select` | A labelled select with a custom menu, single or multiple, with an optional clear option and error line. |
+| [SelectA](#selecta) | `@marthvon/gibbing-headless-ui-svelte/SelectA` | Select with TextboxA's look: a filled box with the label under it, sitting inside the box while nothing is picked; an error replaces the label. |
+| [SelectB](#selectb) | `@marthvon/gibbing-headless-ui-svelte/SelectB` | Select with TextboxB's look: an outlined box whose label floats onto the border once something is picked or the menu opens, with a reserved error line. |
+| [SelectC](#selectc) | `@marthvon/gibbing-headless-ui-svelte/SelectC` | Select with TextboxC's look: the outlined SelectB box with the label always on the border, showing `placeholder` while nothing is picked. |
 | [Slider](#slider) | `@marthvon/gibbing-headless-ui-svelte/Slider` | A single-value slider built on a native range input. |
 | [SmartGridView](#smartgridview) | `@marthvon/gibbing-headless-ui-svelte/SmartGridView` | A masonry grid that places tiles by their aspect ratio to keep columns even, with infinite scroll. |
-| [SortHeading](#sortheading) | `@marthvon/gibbing-headless-ui-svelte/SortHeading` | A column heading with ascending and descending arrows that shows its rank in a multi-column sort. |
+| [SortHeading](#sortheading) | `@marthvon/gibbing-headless-ui-svelte/extensions/SortHeading` | A column heading with ascending and descending arrows that shows its rank in a multi-column sort. |
+| [Spinner](#spinner) | `@marthvon/gibbing-headless-ui-svelte/Spinner` | An indeterminate loading spinner drawn in SVG. |
+| [SplitTabs](#splittabs) | `@marthvon/gibbing-headless-ui-svelte/SplitTabs` | Splits a list of tabs into side-by-side columns as its container widens: the leading tabs leave the tab list and each gets its own column, while the rest stay together. You pass TabA or TabB yourself through `group`, so every column is your tab component. |
+| [StepperA](#steppera) | `@marthvon/gibbing-headless-ui-svelte/StepperA` | A step-by-step flow built on TabA: one step's panel shows at a time and slides to the next, sideways or (when `vertical`) up and down. You pass the header yourself, normally StepperHeader. |
+| [StepperB](#stepperb) | `@marthvon/gibbing-headless-ui-svelte/StepperB` | StepperA built on TabB: the panels cross-fade instead of sliding. |
+| [StepperHeader](#stepperheader) | `@marthvon/gibbing-headless-ui-svelte/extensions/StepperHeader` | A header for StepperA, StepperB and StepperZ: a numbered badge per step joined by lines, with the step's `label` as a title and its `summary` beneath. Pass it explicitly as the stepper's `header`. |
+| [StepperZ](#stepperz) | `@marthvon/gibbing-headless-ui-svelte/StepperZ` | Every step's section is stacked in one scrolling box. Clicking a step scrolls its section to the top of the box, and scrolling by hand moves the highlight to the section being read. |
+| [TabA](#taba) | `@marthvon/gibbing-headless-ui-svelte/TabA` | Tabs whose panels slide past each other: up and down by default, sideways with `TabPreset.SLIDE_X`. `mount` renders panels with the page, on first show or only while shown. |
+| [TabB](#tabb) | `@marthvon/gibbing-headless-ui-svelte/TabB` | Tabs whose panels cross-fade in place. Same tabs and `mount` options as TabA. |
+| [TabHeader](#tabheader) | `@marthvon/gibbing-headless-ui-svelte/extensions/TabHeader` | The tab list TabA and TabB draw by default: a row of tab buttons, or a column when the tabs are `vertical`. Import it to give it other props through `header`, or read its contract to write your own header. |
 | [TextEditor](#texteditor) | `@marthvon/gibbing-headless-ui-svelte/TextEditor` | A markdown editor (CodeMirror) with a formatting toolbar, live styling, a character counter and insertable snippets such as `{{first_name}}`. |
 | [TextboxA](#textboxa) | `@marthvon/gibbing-headless-ui-svelte/TextboxA` | A filled text field with the label below it; becomes a textarea when `height` is above 3.25. |
 | [TextboxB](#textboxb) | `@marthvon/gibbing-headless-ui-svelte/TextboxB` | An outlined text field whose label sits inside until focus or input, then floats onto the top border. A line under it is always reserved for the error so the layout never jumps. |
 | [TextboxC](#textboxc) | `@marthvon/gibbing-headless-ui-svelte/TextboxC` | The same outlined field as TextboxB, but the label always sits on the border and a placeholder is allowed. |
+| [TimePickerA](#timepickera) | `@marthvon/gibbing-headless-ui-svelte/TimePickerA` | A clock face for picking a time. Click or drag on the face to set the hours, then the minutes (and seconds when `format` has them); a hand points at the value. |
+| [TimePickerB](#timepickerb) | `@marthvon/gibbing-headless-ui-svelte/TimePickerB` | A text box that opens scroll wheels in a DropdownB popover, one wheel per part of `format`. Scrolling a wheel selects the number that stops under the fixed bar in the middle, with no click needed. The box can also be typed into in the `format` pattern; keystrokes that cannot lead to a real time are refused. |
+| [Toast](#toast) | `@marthvon/gibbing-headless-ui-svelte/Toast` | Renders the toasts of a ToastQueue. The queue holds every toast pushed to it, decides which are on screen together and which wait, and runs each one's timer; Toast only draws what the queue lets through. |
 | [Toggle](#toggle) | `@marthvon/gibbing-headless-ui-svelte/Toggle` | An on/off switch backed by a checkbox. |
+| [ToggleField](#togglefield) | `@marthvon/gibbing-headless-ui-svelte/ToggleField` | A Toggle with text or your own content on its left, its right or both, which can change with the toggle's state. You render the toggle yourself when you want it inside a Tooltip. |
 | [Tooltip](#tooltip) | `@marthvon/gibbing-headless-ui-svelte/Tooltip` | Wraps a trigger and shows a small popup beside it on hover and keyboard focus. |
-| [UploadPanel](#uploadpanel) | `@marthvon/gibbing-headless-ui-svelte/UploadPanel` | A drop zone / file picker with an upload queue, progress bars, retry, and a Clear finished button. You provide the transport. |
+| [UploadPanel](#uploadpanel) | `@marthvon/gibbing-headless-ui-svelte/UploadPanel` | A drop zone / file picker with an upload queue, progress bars and retry. You provide the transport. |
 
 ## Helper modules
 
-- `@marthvon/gibbing-headless-ui-svelte/presets.client`: `DropdownPreset` (TOP, BOTTOM, LEFT, RIGHT), `DropdownAnchor`, `PanelPreset` (TOP, BOTTOM, LEFT, RIGHT), `CardPreset` and `Interact` (HOVER, CLICK, HOVER_N_CLICK).
+- `@marthvon/gibbing-headless-ui-svelte/presets.client`: `DropdownPreset` (TOP, BOTTOM, LEFT, RIGHT), `DropdownAnchor`, `PanelPreset` (TOP, BOTTOM, LEFT, RIGHT), `CardPreset` and `Interact` (HOVER, CLICK, HOVER_N_CLICK), `ModalPreset` and `ToastPreset` (TOP_LEFT, TOP_MIDDLE, TOP_RIGHT, CENTER_LEFT, CENTER_RIGHT, BOTTOM_LEFT, BOTTOM_MIDDLE, BOTTOM_RIGHT; ModalPreset also CENTER), `TabPreset` (SLIDE_Y, SLIDE_X), `DisclosurePreset` (TOP, BOTTOM, LEFT, RIGHT), `RadioPreset` (DOT, FILL, CIRCLE_CHECK, CIRCLE_X, SQUARE_CHECK, SQUARE_X), `RadioLayout` (COLUMN, ROW, TWO_COLUMNS, TWO_ROWS), `RadioFrame` (PLAIN, BORDERED), `SpinnerPreset` (CHASE, RING).
 - `@marthvon/gibbing-headless-ui-svelte/sorts`: `Sort`, `SortDirection` and `headerSort(sorts, key, direction, mode?)`, which returns the next sort list when a SortHeading arrow is clicked (clicking the active direction removes that sort).
 - `@marthvon/gibbing-headless-ui-svelte/filters`: `FilterSize` and the presets `SEARCH_SIZE`, `FILTER_SIZE`, `WIDE_SIZE`, `CLEAR_SIZE` for FilterRow's `sizes`.
 - `@marthvon/gibbing-headless-ui-svelte/phone`: `DIAL_COUNTRIES`, `DialCountry`, `joinPhone`, `splitPhone`, `digitsOnly` and `phoneIssue(stored)` (returns an error message or null) for PhoneField values.
@@ -223,6 +291,128 @@ import CardB from "@marthvon/gibbing-headless-ui-svelte/CardB";
 </CardB>
 ```
 
+## ClearAction
+
+A ready-made clear (×) button for a Textbox's `action` slot. It empties the field, keeps focus in it and hides itself while the field is empty.
+
+```ts
+import ClearAction from "@marthvon/gibbing-headless-ui-svelte/extensions/ClearAction";
+```
+
+**Stylesheet:** `textbox.action.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `target` **(required)** | `string` |  |
+| `clear` **(required)** | `() => void` |  |
+| `className` | `string \| undefined` |  |
+
+### Notes
+
+- Spread the textbox's action object onto it: `action={(control) => <ClearAction {...control} />}` (Svelte: `{#snippet action(control)}<ClearAction {...control} />{/snippet}`).
+- Clearing fires an `input` event, so `onChange` / `bind:value` see the empty value.
+- `className` adds classes to the button. For other markup write your own button and call `clear()`.
+
+### Example
+
+```svelte
+<TextboxB label="Search" mode="search">
+  {#snippet action(control)}<ClearAction {...control} />{/snippet}
+</TextboxB>
+```
+
+## Combobox
+
+A text box that filters a list as you type (autocomplete). Options are a fixed list filtered by label, or an async lookup such as an API call; you render the text box.
+
+```ts
+import Combobox from "@marthvon/gibbing-headless-ui-svelte/Combobox";
+```
+
+**Stylesheet:** `combobox.css`, `dropdown.b.css`, `spinner.css`, plus the stylesheet of the Textbox you pass as `field`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `label` **(required)** | `string` |  |
+| `options` **(required)** | `ComboSource<T>` |  |
+| `value` | `string` | `""` |
+| `formId` | `string \| undefined` |  |
+| `preset` | `DropdownBPreset` | `DropdownBPreset.BOTTOM` |
+| `delay` | `number` | `250` |
+| `minLength` | `number` | `0` |
+| `className` | `string \| undefined` |  |
+| `listClass` | `string \| undefined` |  |
+| `optionClass` | `string \| undefined` |  |
+| `field` **(required)** | `Snippet<[ComboInput]>` |  |
+| `option` | `Snippet<[T, boolean]> \| undefined` |  |
+| `loading` | `Snippet \| undefined` |  |
+| `empty` | `Snippet<[string]> \| undefined` |  |
+| `failure` | `Snippet<[unknown, () => void]> \| undefined` |  |
+| `onchange` | `((value: string, option: T) => void) \| undefined` |  |
+
+### Notes
+
+- `field` is required: spread the props it receives (`{...input}`) onto TextboxA/B/C or SearchField. They carry the label, the combobox ARIA attributes and the list anchor; typing, focus and keys are read from the wrapper, so SearchField with a ClearAction works too.
+- `options` is either `{ value, label }[]`, filtered by label, or `(query, signal) => options | Promise<options>`. Async lookups wait `delay` ms (default 250) after the last keystroke, and a newer query aborts the older request through `signal`.
+- `minLength` keeps the list closed until enough characters are typed. Picking an option fills the text box with its label and calls `onChange(value, option)`; `value` marks the selected option.
+- While a lookup runs, the current results stay visible and `loading` renders at the bottom of the list (default: "Loading" and a Spinner). `empty(query)` replaces "No matches"; `failure(error, retry)` replaces the error line, and only a custom `failure` adds a Retry.
+- `option(option, active)` renders each row. Arrow keys move through the list, Enter picks, Escape closes it without closing a surrounding dialog.
+- The list is a DropdownB anchored to the text box: it opens in the top layer, so no scroll container or dialog can clip it, matches the box's width, and flips to the other side when there is no room. `preset={DropdownBPreset.TOP}` opens it above.
+- Supports `bind:value`; the callback is `onchange`.
+
+### Example
+
+```svelte
+<Combobox label="Person" options={(query, signal) => api.people(query, { signal })} bind:value={person}>
+  {#snippet field(input)}<TextboxB {...input} />{/snippet}
+</Combobox>
+```
+
+## CursorPagination
+
+Previous / Next paging for cursor-based APIs, where the total page count is unknown. ResourceTable draws it by default when `cursor` is set.
+
+```ts
+import CursorPagination from "@marthvon/gibbing-headless-ui-svelte/extensions/CursorPagination";
+```
+
+**Stylesheet:** `pagination.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `page` **(required)** | `number` |  |
+| `hasNext` **(required)** | `boolean` |  |
+| `onpage` **(required)** | `(page: number) => void` |  |
+| `pageSize` | `number` | `10` |
+| `pageSizes` | `readonly number[]` | `PAGE_SIZES` |
+| `onpagesize` | `((size: number) => void) \| undefined` |  |
+| `label` | `string` | `"Pagination"` |
+| `className` | `string \| undefined` |  |
+| `sizeClass` | `string \| undefined` |  |
+| `buttonClass` | `string \| undefined` |  |
+| `sizeCaption` | `Content \| undefined` |  |
+| `previous` | `Content \| undefined` |  |
+| `next` | `Content \| undefined` |  |
+
+### Notes
+
+- `page` is the zero-based index of the page shown (keep a stack of cursors and use its depth); Previous is disabled on page 0 and Next while `hasNext` is false.
+- A page size select shows only when you pass the page size callback; `pageSizes` defaults to 10, 20, 50 and 100.
+- Its root is a `<nav>` named by `label` ("Pagination").
+- In ResourceTable spread the pager props onto it: `{#snippet pager(paging)}<CursorPagination {...paging} />{/snippet}`.
+
+### Example
+
+```svelte
+<CursorPagination page={cursors.length - 1} hasNext={!!response.nextCursor} onpage={(to) => (to < cursors.length - 1 ? back() : forward(response.nextCursor))} />
+```
+
 ## DatePicker
 
 An always-visible month calendar. Values are ISO dates (`YYYY-MM-DD`).
@@ -272,13 +462,13 @@ import DatePicker from "@marthvon/gibbing-headless-ui-svelte/DatePicker";
 
 ## DatePickerInput
 
-A text box that opens a DatePicker in a dropdown. Typing a valid `YYYY-MM-DD` also works; an impossible date reverts on blur.
+A text box that opens a DatePicker in a DropdownB popover. The box can also be typed into, in the pattern set by `format`; keystrokes that cannot lead to a real date are rejected.
 
 ```ts
 import DatePickerInput from "@marthvon/gibbing-headless-ui-svelte/DatePickerInput";
 ```
 
-**Stylesheet:** `datepicker.css`, `dropdown.css`, the stylesheet of the text box (`textbox.a.css` by default) and frontail utilities `modal.css` and `layouts.css`
+**Stylesheet:** `datepicker.css`, `dropdown.b.css` and the stylesheet of the Textbox you pass as `field`
 
 ### Props
 
@@ -287,19 +477,16 @@ import DatePickerInput from "@marthvon/gibbing-headless-ui-svelte/DatePickerInpu
 | `value` | `string \| undefined` |  |
 | `formId` | `string \| undefined` |  |
 | `label` | `string \| undefined` |  |
+| `format` | `string` | `"YYYY-MM-DD"` |
 | `locale` | `string \| undefined` |  |
-| `zIndex` | `number \| undefined` |  |
 | `className` | `string \| undefined` |  |
 | `headingClass` | `string \| undefined` |  |
 | `gridClass` | `string \| undefined` |  |
 | `cellClass` | `string \| undefined` |  |
 | `weekdayClass` | `string \| undefined` |  |
 | `pickerClass` | `string \| undefined` |  |
-| `modalClass` | `string \| undefined` |  |
-| `innerModalClass` | `string \| undefined` |  |
-| `preset` | `DropdownPreset` | `DropdownPreset.BOTTOM` |
-| `interact` | `Interact` | `Interact.CLICK` |
-| `clickOut` | `boolean` | `true` |
+| `menuClass` | `string \| undefined` |  |
+| `preset` | `DropdownBPreset` | `DropdownBPreset.BOTTOM` |
 | `oninput` | `((iso: string) => void) \| undefined` |  |
 | `onchange` | `((iso: string) => void) \| undefined` |  |
 | `prev` | `Snippet \| undefined` |  |
@@ -309,19 +496,19 @@ import DatePickerInput from "@marthvon/gibbing-headless-ui-svelte/DatePickerInpu
 | `day` | `Snippet<[DayCtx]> \| undefined` |  |
 | `dayMini` | `Snippet<[DayCtx]> \| undefined` |  |
 | `children` | `Snippet \| undefined` |  |
-| `field` | `Snippet<[DateInput]> \| undefined` |  |
+| `field` **(required)** | `Snippet<[DateInput]>` |  |
 | `ref` | `HTMLInputElement \| undefined` |  |
 
 ### Notes
 
-- The text box is TextboxA by default. Pass `field` to use any Textbox instead: spread the props it receives (`formId`, `label`, `value`, `maxLength`, `guard` and the input/blur handlers) onto it, exactly like PhoneField's `field`.
-- `preset={DropdownPreset.TOP}` opens the calendar above the box.
-- Values are ISO dates; `onChange` fires when a day is picked or a valid date is typed.
+- `field` is required: it renders the text box, so only the Textbox you choose ends up in your bundle. Spread the props it receives (`formId`, `label`, `value`, `maxLength`, `guard`, the popup ARIA attributes, the anchor `style` and the input/blur handlers) onto it, exactly like PhoneField's `field`.
+- The calendar opens when the box is focused or clicked and closes when a day is picked, on Escape, or when focus leaves the field. It sits in the top layer, anchored to the box, so no scroll container or dialog can clip it; `preset={DropdownBPreset.TOP}` opens it above, and it flips when there is no room. `menuClass` styles the popover.
+- `format` (default `"YYYY-MM-DD"`) is the pattern shown and typed in the box, built from `YYYY`, `MM` and `DD` and any separators, e.g. `"MM/DD/YYYY"` or `"DD.MM.YYYY"`. Separators are inserted as you type (typing `01011960` gives `01/01/1960`, and pastes are separated the same way); typing one yourself is ignored. A keystroke is refused unless the text can still become a real date: no month 13, no day 32, no 30 February, and no 29 February once a non-leap year is typed. Text left incomplete reverts on blur.
+- Values are ISO dates whatever the `format`; `onChange` fires when a day is picked or a valid date is typed.
 
 ### Example
 
 ```svelte
-<DatePickerInput label="Start date" formId="booking" value={start} onchange={(iso) => (start = iso)} />
 <DatePickerInput label="Due date" formId="task" value={due} onchange={(iso) => (due = iso)}>
   {#snippet field(input)}<TextboxB {...input} />{/snippet}
 </DatePickerInput>
@@ -367,6 +554,59 @@ import Digitbox from "@marthvon/gibbing-headless-ui-svelte/Digitbox";
 <form><Digitbox label="Code" formId="verify" name="code" digits={6} on:change={() => submit()} /></form>
 ```
 
+## Disclosure
+
+A section that collapses to zero height or width behind a clickable summary. Stack several for an accordion, or use a side preset for a collapsible sidebar.
+
+```ts
+import Disclosure from "@marthvon/gibbing-headless-ui-svelte/Disclosure";
+```
+
+**Stylesheet:** `disclosure.css`, plus frontail utilities `layouts.css` (for `with-navbar`) and `modal.css` (for `ghost-node`)
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `summary` **(required)** | `Content<[string, boolean]>` |  |
+| `id` | `string \| undefined` |  |
+| `open` | `boolean` | `false` |
+| `name` | `string \| undefined` |  |
+| `ontoggle` | `((open: boolean) => void) \| undefined` |  |
+| `mount` | `"always" \| "lazy" \| "shown"` | `"always"` |
+| `preset` | `DisclosurePreset` | `DisclosurePreset.BOTTOM` |
+| `className` | `string \| undefined` |  |
+| `mainClass` | `string \| undefined` |  |
+| `regionClass` | `string \| undefined` |  |
+| `bodyClass` | `string \| undefined` |  |
+| `chevron` | `Content \| undefined` |  |
+| `children` | `Snippet<[boolean]> \| undefined` |  |
+
+### Notes
+
+- It is a `with-navbar` grid: the summary sits in `main-content` and the collapsing region in the nav area that `preset` names. `DisclosurePreset.BOTTOM` (default) opens below the summary and `TOP` above it, animating height; `LEFT` and `RIGHT` open beside it, animating width.
+- The region resizes to 0 instead of sliding away, so whatever sits next to it moves as it opens and closes. Give the body a fixed size with `bodyClass` (e.g. `w-56`) if its own text should not reflow while it collapses.
+- The open state lives in a hidden checkbox, so it opens and closes without JavaScript, and any `<label for={id}>` on the page toggles it. Pass `id` to know the id in advance.
+- `summary` is a string, rendered as a full-width header with a turning chevron, or your own element, which receives the checkbox id and whether it is open; put a `<label for={id}>` in it. For a sidebar, put your page in `summary` and the toggle label wherever you like.
+- `open` sets the state from code and `onToggle` reports changes. For an accordion that keeps one section open at a time, give every section the same `name` (see the recipe): the switch becomes a radio in that group, so opening one closes the others without any state of yours, and clicking the open one closes it. `onToggle` still fires on both the opening and the closing section.
+- With `name`, a custom `summary` receives the id to target, which points at a hidden close radio while the section is open; always use the id it is given.
+- `chevron` replaces the arrow; a string keeps the turning wrapper.
+- `mount` decides when the content renders: `"always"` (default) with the page, `"lazy"` the first time the section opens and from then on, `"shown"` only while it is open, removed once the closing transition ends.
+- Disclosure never fetches and draws no loading or error state. Content that fetches when it mounts fetches on first open with `"lazy"` and on every open with `"shown"`; to fetch again on each open while staying mounted, read `open` from `children` and fetch when it turns true.
+- The callback is `ontoggle`, and `open` works with `bind:open`. Write the content as plain children, or as `{#snippet children(open)}…{/snippet}` to receive whether the section is open.
+
+### Example
+
+```svelte
+<Disclosure summary="Shipping">
+  <p class="pb-3 text-sm text-zinc-600">Orders ship within two working days.</p>
+</Disclosure>
+
+<Disclosure summary="Order history" mount="lazy">
+  <OrderHistory />
+</Disclosure>
+```
+
 ## Dropdown
 
 A trigger that opens your own menu markup. It holds no value; use Select for form values.
@@ -410,6 +650,56 @@ import Dropdown from "@marthvon/gibbing-headless-ui-svelte/Dropdown";
   {/snippet}
   <span class="field-box">Account</span>
 </Dropdown>
+```
+
+## DropdownB
+
+A trigger button that opens your own menu markup in a popover. The menu sits in the top layer, so a scrolling box or a dialog never clips it, and it stays attached to the trigger when the page or a box scrolls.
+
+```ts
+import DropdownB from "@marthvon/gibbing-headless-ui-svelte/DropdownB";
+```
+
+**Stylesheet:** `dropdown.b.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `preset` | `DropdownBPreset` | `DropdownBPreset.BOTTOM` |
+| `open` | `boolean` | `false` |
+| `ontoggle` | `((open: boolean) => void) \| undefined` |  |
+| `label` | `string \| undefined` |  |
+| `formId` | `string \| undefined` |  |
+| `stretch` | `boolean` | `false` |
+| `className` | `string \| undefined` |  |
+| `triggerClass` | `string \| undefined` |  |
+| `menuClass` | `string \| undefined` |  |
+| `menu` **(required)** | `Snippet<[() => void]>` |  |
+| `children` | `Snippet<[boolean]> \| undefined` |  |
+| `anchor` | `Snippet<[DropdownBAnchor]> \| undefined` |  |
+
+### Notes
+
+- `preset` picks the side (DropdownBPreset.BOTTOM, BOTTOM_END, TOP, TOP_END, LEFT, RIGHT); the menu flips to the other side when there is no room.
+- Click only: an outside click or Escape closes it, and opening another popover menu closes this one.
+- `menu` receives `close`; call it from an item to close the menu.
+- `label` is the trigger's aria-label; set it when the trigger shows only an icon.
+- `stretch` makes the menu at least as wide as the trigger.
+- Pass `anchor` instead of the trigger content to anchor the menu to your own control, such as a text box: it receives `{ menuId, open, style }`; put `style` on the control. Then there is no trigger button, the menu opens and closes only through `open`, and pressing inside it keeps focus on your control. Select, Combobox and DatePickerInput are built on DropdownB.
+- Positioning is CSS anchor positioning; browsers without it get a small script that places the menu and closes it on scroll.
+- The default slot is a snippet of `open` that renders the trigger's content.
+- `bind:open` controls it from code; `ontoggle` reports changes.
+
+### Example
+
+```svelte
+<DropdownB preset={DropdownBPreset.BOTTOM_END} label="More actions" menuClass="min-w-40">
+  {#snippet menu(close)}
+    {#each ["Rename", "Archive"] as item (item)}<button type="button" onclick={close} class="block w-full rounded-lg px-3 py-1.5 text-left hover:bg-zinc-100">{item}</button>{/each}
+  {/snippet}
+  {#snippet children()}<span aria-hidden="true">⋯</span>{/snippet}
+</DropdownB>
 ```
 
 ## DualSlider
@@ -547,7 +837,7 @@ import FileViewer from "@marthvon/gibbing-headless-ui-svelte/FileViewer";
 A search box plus filter controls that share one row and wrap behind a "More filters" toggle when space runs out.
 
 ```ts
-import FilterRow from "@marthvon/gibbing-headless-ui-svelte/FilterRow";
+import FilterRow from "@marthvon/gibbing-headless-ui-svelte/extensions/FilterRow";
 ```
 
 **Stylesheet:** `filter_row.css`, `field.css`, plus `select.css` for Selects in the row
@@ -668,6 +958,149 @@ import ImageCarousel from "@marthvon/gibbing-headless-ui-svelte/ImageCarousel";
 <div class="h-56"><ImageCarousel timeout={4} className="h-full" cursor_color="text-zinc-700" indicators={{ indicated_color: "bg-indigo-600", dormant_color: "bg-zinc-300" }} images={[["a", first], ["b", second]]} /></div>
 ```
 
+## Modal
+
+A dialog opened without JavaScript: a hidden checkbox holds the open state, and labels open and close it.
+
+```ts
+import Modal from "@marthvon/gibbing-headless-ui-svelte/Modal";
+```
+
+**Stylesheet:** `modal.css`, plus frontail utilities `modal.css` (for `ghost-node`)
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `id` | `string \| undefined` |  |
+| `open` | `boolean` | `false` |
+| `ontoggle` | `((open: boolean) => void) \| undefined` |  |
+| `mount` | `"always" \| "lazy" \| "shown"` | `"always"` |
+| `preset` | `ModalPreset` | `ModalPreset.CENTER` |
+| `zIndex` | `number \| undefined` |  |
+| `label` | `string \| undefined` |  |
+| `className` | `string \| undefined` |  |
+| `wrapperClass` | `string \| undefined` |  |
+| `backdropClass` | `string \| undefined` |  |
+| `modalClass` | `string \| undefined` |  |
+| `trigger` | `Content<[string]> \| undefined` |  |
+| `close` | `Content<[string]> \| undefined` |  |
+| `children` | `Snippet<[boolean]> \| undefined` |  |
+
+### Notes
+
+- `trigger` is a string, rendered as a button-styled label, or your own element, which receives the checkbox id; put a `<label for={id}>` in it. Without a trigger, open it from anywhere with `<label for={id}>` and your own `id`, or with `open`.
+- The backdrop, the ✕ and Escape close it. `close` takes a string or your own element (it receives the id); return nothing from it to drop the ✕.
+- `preset` (ModalPreset) places it: CENTER by default, or TOP_LEFT, TOP_MIDDLE, TOP_RIGHT, CENTER_LEFT, CENTER_RIGHT, BOTTOM_LEFT, BOTTOM_MIDDLE, BOTTOM_RIGHT.
+- Opening moves focus into the dialog and closing returns it to whatever opened it. The page behind stops scrolling while any modal is open.
+- While it is open, the dialog takes focus back when your content removes the element that had it (a Retry button swapped for a spinner, say), so Escape and Tab keep working; it never pulls focus back from something outside the dialog that the user moved to.
+- `open` opens or closes it from code and `onToggle` reports every change, for example to close it after a form submits.
+- `modalClass` styles the dialog box, `wrapperClass` the full-screen layer that positions it, and `backdropClass` the backdrop (e.g. `backdrop-blur-sm`; set `--tw-modal-tint` for its colour).
+- A dialog opened from inside another dialog already stacks above it; `zIndex` moves the whole dialog layer.
+- `mount` decides when the content renders: `"always"` (default) with the page, `"lazy"` the first time the dialog opens and from then on, `"shown"` only while it is open, removed once the closing fade ends. Modal never fetches; content that fetches when it mounts fetches on first open with `"lazy"` and on every open with `"shown"`.
+- The callback is `ontoggle`, and `open` works with `bind:open`. Write the content as plain children, or as `{#snippet children(open)}…{/snippet}` to receive whether the dialog is open.
+
+### Example
+
+```svelte
+<Modal id="delete-file" trigger="Delete file" label="Delete file">
+  <h2 class="text-lg font-semibold">Delete this file?</h2>
+  <div class="mt-6 flex justify-end gap-2">
+    <label for="delete-file" class="field-box cursor-pointer">Cancel</label>
+    <button type="button" class="field-box" onclick={remove}>Delete</button>
+  </div>
+</Modal>
+```
+
+## OffsetPaginationA
+
+Previous / "Page 3 of 12" / Next paging, with an optional page size select. ResourceTable's default pager.
+
+```ts
+import OffsetPaginationA from "@marthvon/gibbing-headless-ui-svelte/extensions/OffsetPaginationA";
+```
+
+**Stylesheet:** `pagination.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `page` **(required)** | `number` |  |
+| `pages` **(required)** | `number` |  |
+| `onpage` **(required)** | `(page: number) => void` |  |
+| `pageSize` | `number` | `10` |
+| `pageSizes` | `readonly number[]` | `PAGE_SIZES` |
+| `onpagesize` | `((size: number) => void) \| undefined` |  |
+| `label` | `string` | `"Pagination"` |
+| `className` | `string \| undefined` |  |
+| `sizeClass` | `string \| undefined` |  |
+| `buttonClass` | `string \| undefined` |  |
+| `sizeCaption` | `Content \| undefined` |  |
+| `previous` | `Content \| undefined` |  |
+| `next` | `Content \| undefined` |  |
+| `pageText` | `Snippet<[number, number]> \| undefined` |  |
+
+### Notes
+
+- `page` is zero-based and `pages` is the page count. `pageText` replaces the "Page 3 of 12" text and receives both.
+- A page size select shows only when you pass the page size callback; `pageSizes` defaults to 10, 20, 50 and 100.
+- Use OffsetPaginationB when the user should be able to type a page number.
+- In ResourceTable it is the default; pass `{#snippet pager(paging)}<OffsetPaginationA {...paging} buttonClass="px-4" />{/snippet}` to give it other props.
+
+### Example
+
+```svelte
+<OffsetPaginationA {page} {pages} onpage={(to) => (page = to)} pageSize={size} onpagesize={(next) => { size = next; page = 0; }} />
+```
+
+## OffsetPaginationB
+
+Paging where the page number is a field: the user types a page and presses Enter, or steps with the arrow keys. Previous and Next stay beside it.
+
+```ts
+import OffsetPaginationB from "@marthvon/gibbing-headless-ui-svelte/extensions/OffsetPaginationB";
+```
+
+**Stylesheet:** `pagination.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `page` **(required)** | `number` |  |
+| `pages` **(required)** | `number` |  |
+| `onpage` **(required)** | `(page: number) => void` |  |
+| `pageSize` | `number` | `10` |
+| `pageSizes` | `readonly number[]` | `PAGE_SIZES` |
+| `onpagesize` | `((size: number) => void) \| undefined` |  |
+| `label` | `string` | `"Pagination"` |
+| `className` | `string \| undefined` |  |
+| `sizeClass` | `string \| undefined` |  |
+| `buttonClass` | `string \| undefined` |  |
+| `inputClass` | `string \| undefined` |  |
+| `sizeCaption` | `Content \| undefined` |  |
+| `previous` | `Content \| undefined` |  |
+| `next` | `Content \| undefined` |  |
+| `pageCaption` | `Content \| undefined` |  |
+| `pageTotal` | `Snippet<[number]> \| undefined` |  |
+
+### Notes
+
+- Enter or leaving the field jumps to the typed page, clamped to 1…`pages`; Escape or an empty field restores the current page. Letters are dropped as they are typed.
+- ArrowUp and ArrowDown move one page at a time and report each step right away. Enter never submits a surrounding form.
+- `pageCaption` ("Page") and `pageTotal(pages)` ("of 12") replace the text around the field; `inputClass` styles the field.
+- A page size select shows only when you pass the page size callback.
+- In ResourceTable: `{#snippet pager(paging)}<OffsetPaginationB {...paging} />{/snippet}`.
+
+### Example
+
+```svelte
+<ResourceTable {columns} {rows} {page} {pages} {from} {to} {total} onpage={(to) => (page = to)}>
+  {#snippet pager(paging)}<OffsetPaginationB {...paging} />{/snippet}
+</ResourceTable>
+```
+
 ## Panel
 
 A drawer over your content that the user drags to resize, from the top, bottom, left or right.
@@ -711,29 +1144,31 @@ import Panel from "@marthvon/gibbing-headless-ui-svelte/Panel";
 
 ## PasswordField
 
-A password field: a thin wrapper that renders TextboxA, B or C (`variant`) with `secret` on, password autocomplete and a 64-character limit.
+A password field: wires a Textbox with `secret` on, password autocomplete, no spellcheck and a 64-character limit. You pass the Textbox (`field`) and, if you want one, the show/hide button (`action`).
 
 ```ts
 import PasswordField from "@marthvon/gibbing-headless-ui-svelte/PasswordField";
 ```
 
-**Stylesheet:** the chosen textbox's stylesheet (`textbox.a.css` or `textbox.b.css`) plus `textbox.reveal.css`
+**Stylesheet:** the chosen textbox's stylesheet (`textbox.a.css` or `textbox.b.css`) plus `textbox.action.css` when you pass an `action`
 
 ### Props
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `variant` | `"a" \| "b" \| "c"` | `"a"` |
 | `label` **(required)** | `string` |  |
 | `value` | `string` | `""` |
 | `revealed` | `boolean` | `false` |
 | `maxLength` | `number` | `64` |
 | `autocomplete` | `"current-password" \| "new-password"` | `"current-password"` |
 | `onchange` | `((value: string) => void) \| undefined` |  |
+| `field` **(required)** | `Snippet<[PasswordInput]>` |  |
 
 ### Notes
 
-- Everything else is passed to the textbox, so its props (`error`, `formId`, `showIcon`, `hideIcon`, `revealed`, `boxClass`, …) work here too.
+- `field` is required: spread the props it receives onto any Textbox (`{...input}`), exactly like DatePickerInput's `field`. Nothing is rendered by default, so only the Textbox you choose is bundled.
+- There is no show/hide button unless you pass one: `action` goes to the textbox, so pass RevealAction (or your own button) there.
+- Everything else is passed to the textbox, so its props (`error`, `formId`, `revealed`, `boxClass`, …) work here too.
 - Use `autoComplete="new-password"` (Svelte: `autocomplete`) on sign-up and change-password forms.
 - For a show/hide toggle on any other field, set `secret` on the textbox directly.
 - `onchange` receives the new value; `bind:revealed` tracks whether it is shown.
@@ -741,7 +1176,11 @@ import PasswordField from "@marthvon/gibbing-headless-ui-svelte/PasswordField";
 ### Example
 
 ```svelte
-<PasswordField variant="b" label="Password" formId="signup" autocomplete="new-password" value={password} error={issue} onchange={(value) => (password = value)} />
+{#snippet reveal(control)}<RevealAction {...control} />{/snippet}
+
+<PasswordField label="Password" formId="signup" autocomplete="new-password" value={password} error={issue} onchange={(value) => (password = value)} action={reveal}>
+  {#snippet field(input)}<TextboxB {...input} />{/snippet}
+</PasswordField>
 ```
 
 ## PhoneField
@@ -752,7 +1191,7 @@ A country dial-code picker with flags plus a number box. The value is digits onl
 import PhoneField from "@marthvon/gibbing-headless-ui-svelte/PhoneField";
 ```
 
-**Stylesheet:** `phone_field.css`, `field.css`, `select.css`, `dropdown.css`, plus the stylesheet of any Textbox passed as `field`
+**Stylesheet:** `phone_field.css`, `field.css`, `select.css`, `dropdown.b.css`, plus the stylesheet of any Textbox passed as `field`
 
 ### Props
 
@@ -762,12 +1201,11 @@ import PhoneField from "@marthvon/gibbing-headless-ui-svelte/PhoneField";
 | `value` | `string` | `""` |
 | `maxLength` | `number` | `16` |
 | `countries` | `readonly DialCountry[]` | `DIAL_COUNTRIES` |
-| `preset` | `DropdownPreset` | `DropdownPreset.TOP` |
+| `preset` | `DropdownBPreset` | `DropdownBPreset.TOP` |
 | `codeLabel` | `string \| undefined` |  |
 | `format` | `(country: DialCountry) => string` | `dialLabel` |
 | `formId` | `string \| undefined` |  |
 | `error` | `string \| null \| undefined` |  |
-| `zIndex` | `number \| undefined` |  |
 | `className` | `string \| undefined` |  |
 | `rowClass` | `string \| undefined` |  |
 | `dialClass` | `string \| undefined` |  |
@@ -787,7 +1225,7 @@ import PhoneField from "@marthvon/gibbing-headless-ui-svelte/PhoneField";
 
 - By default the number box is a plain rounded input with the label above and the error below.
 - Pass `field` to render the number box with any Textbox instead: spread the props it receives (`label`, `value`, `error`, `maxLength`, `mode`, autocomplete and the input/blur handlers) onto the textbox. The textbox then shows the label and error, and the country picker restyles itself to match TextboxA, B or C.
-- The country menu opens above by default; pass `preset={DropdownPreset.BOTTOM}` near the top of a page.
+- The country menu opens above by default; pass `preset={DropdownBPreset.BOTTOM}` near the top of a page (it also flips by itself when there is no room).
 - Validate with `phoneIssue(value)` from the `phone` module; `countries` limits or reorders the list.
 
 ### Example
@@ -831,6 +1269,139 @@ import QrCode from "@marthvon/gibbing-headless-ui-svelte/QrCode";
 <QrCode value="https://example.com/invite/42" label="Invite link" className="w-40" />
 ```
 
+## RadioGroup
+
+One choice from a set of options, drawn the same in every browser: the native radios stay hidden and a mark you pick (a dot, a fill, or a check or cross in a circle or square) shows the choice. Options sit in a row, a column or a grid two wide or two tall, plain or bordered; with letters inside the marks it builds quiz questions and bubble answer sheets.
+
+```ts
+import RadioGroup from "@marthvon/gibbing-headless-ui-svelte/RadioGroup";
+```
+
+**Stylesheet:** `radio_group.css`, `field.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `label` **(required)** | `string` |  |
+| `options` **(required)** | `readonly RadioOption[]` |  |
+| `value` | `string` | `""` |
+| `name` | `string \| undefined` |  |
+| `formId` | `string \| undefined` |  |
+| `preset` | `RadioPreset` | `RadioPreset.DOT` |
+| `layout` | `RadioLayout` | `RadioLayout.COLUMN` |
+| `frame` | `RadioFrame` | `RadioFrame.PLAIN` |
+| `labelled` | `boolean` | `true` |
+| `error` | `string \| null \| undefined` |  |
+| `disabled` | `boolean` | `false` |
+| `required` | `boolean` | `false` |
+| `className` | `string \| undefined` |  |
+| `groupClass` | `string \| undefined` |  |
+| `optionClass` | `string \| undefined` |  |
+| `caption` | `Snippet<[string, string]> \| undefined` |  |
+| `indicator` | `Snippet<[RadioOption, boolean]> \| undefined` |  |
+| `text` | `Snippet<[RadioOption, boolean]> \| undefined` |  |
+| `message` | `Snippet<[string, string]> \| undefined` |  |
+| `onchange` | `((value: string) => void) \| undefined` |  |
+
+### Notes
+
+- `options` are `{ value, label?, mark?, disabled? }`: `label` is the text beside the mark, `mark` is short text drawn inside it (a letter such as A). Screen readers name each option by its `label`, else its `mark`, else its `value`. An option without `label` shows only its mark, as on an answer sheet.
+- `preset` (RadioPreset) picks the mark: DOT (default), FILL (the whole mark shades in; suits letters), CIRCLE_CHECK, CIRCLE_X, SQUARE_CHECK, SQUARE_X. A letter inside the mark hides once a dot, check or cross covers it, and turns white on FILL.
+- `layout` (RadioLayout) places the options on a grid: COLUMN (default), ROW (one column per option), TWO_COLUMNS (two wide, as many rows as needed) or TWO_ROWS (two tall, filled row by row). The layouts are Tailwind utilities, so variants switch them: `groupClass="md:radio-row"`, or `"@lg:radio-two-columns"` inside an `@container`. For any other count set `--radio-columns` (`[--radio-columns:3]`, `md:[--radio-columns:4]`), which wins over every layout.
+- `frame` (RadioFrame) is PLAIN (default) or BORDERED, which draws each option as a box outlined in the accent colour once chosen. The group is as wide as its options: add `w-full` to `groupClass` to stretch it, and `gap-x-*` or `gap-y-*` there to change the spacing.
+- Size and colours are CSS variables, read from the group or any ancestor: `--radio-size` (1.25rem), `--radio-accent` (the chosen colour, zinc-900), `--radio-line` (the border before it is chosen), `--radio-hover` and `--radio-on` (the letter on FILL). For example `className="[--radio-accent:var(--color-indigo-600)]"`.
+- `label` names the group and shows above it; `labelled={false}` keeps it for screen readers only. `caption(label, id)` replaces that caption, and the group is labelled by `id`, so put it on your element: a question's full text, or a bare question number beside the marks with `className="flex-row items-center"`.
+- `text(option, checked)` replaces the text beside each mark with anything (a price and a description, a formula); one that renders nothing hides the text. `indicator(option, checked)` replaces the mark with your own element: mark it `aria-hidden`, and draw its focus ring through `optionClass` (e.g. `has-focus-visible:outline-2`), because the built-in ring belongs to `.radio-mark`.
+- The options are native radios sharing one `name`, so arrow keys, Tab, forms and `required` behave as usual. `error` marks the group invalid and shows the message, which `message(error, id)` replaces (keep `id` on it: the group is described by it). `disabled` locks every option; an option's own `disabled` locks only it.
+- `value` is bindable and `onchange` reports each pick. `caption`, `indicator`, `text` and `message` are snippets.
+
+### Example
+
+```svelte
+<RadioGroup label="1. Which planet is known as the Red Planet?" name="q1" bind:value={answer}
+  options={[{ value: "venus", mark: "A", label: "Venus" }, { value: "mars", mark: "B", label: "Mars" }]}
+  preset={RadioPreset.CIRCLE_CHECK} frame={RadioFrame.BORDERED} layout={RadioLayout.TWO_COLUMNS} />
+<RadioGroup label="Question 7" options={["A", "B", "C", "D"].map((letter) => ({ value: letter, mark: letter }))}
+  preset={RadioPreset.FILL} layout={RadioLayout.ROW} className="flex-row items-center gap-3">
+  {#snippet caption(_, id)}<span {id}>7</span>{/snippet}
+</RadioGroup>
+```
+
+## Rating
+
+A row of `max` icons (stars by default) the user clicks or arrows through to pick a whole number. Read-only, it shows fractional values such as 3.6 by filling part of an icon.
+
+```ts
+import Rating from "@marthvon/gibbing-headless-ui-svelte/Rating";
+```
+
+**Stylesheet:** `rating.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `value` | `number` | `0` |
+| `max` | `number` | `5` |
+| `onchange` | `((value: number) => void) \| undefined` |  |
+| `formId` | `string \| undefined` |  |
+| `label` | `string` | `"Rating"` |
+| `name` | `string \| undefined` |  |
+| `itemLabel` | `(value: number, max: number) => string` | `(count, of) => `${count} of ${of}`` |
+| `readonly` | `boolean` | `false` |
+| `disabled` | `boolean` | `false` |
+| `required` | `boolean` | `false` |
+| `className` | `string \| undefined` |  |
+| `itemClass` | `string \| undefined` |  |
+| `icon` | `Snippet<[RatingIcon]> \| undefined` |  |
+
+### Notes
+
+- Every icon is a square as tall as the row: set the size with a height class on `className` (`h-8` by default), and the gap with a `gap-*` class.
+- `icon` replaces the star and receives `{ at, filled }`; RatingStar is the default, so import it only to pass it other props. A part-filled icon is drawn twice, once unfilled and once filled and clipped, so any icon of your own gets fractional fill for free.
+- It is a group of native radios (one per value) named by `label`, so arrow keys, Tab and forms work as with any radio group; `name` submits the value and `required` makes a choice mandatory. `itemLabel(value, max)` names each radio ("3 of 5").
+- Hovering previews a value. `disabled` locks it. Items carry `data-state` (`full`, `partial`, `empty`) for styling.
+- `value` is bindable; `onchange` reports each pick. `readonly` shows the value as an image named "Rating: 3.6 of 5".
+
+### Example
+
+```svelte
+<Rating label="Your rating" bind:value={stars} />
+<Rating label="Average" value={4.3} readonly className="h-5" />
+```
+
+## RatingStar
+
+The star Rating draws by default: a rounded five-point star in `currentColor`.
+
+```ts
+import RatingStar from "@marthvon/gibbing-headless-ui-svelte/extensions/RatingStar";
+```
+
+**Stylesheet:** `rating.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `filled` | `boolean` | `false` |
+| `className` | `string \| undefined` |  |
+
+### Notes
+
+- Rating colours each item through `data-state` (amber when full, zinc when empty), and the star takes that colour. Recolour it with a text colour class on `className`.
+- It carries `data-filled` when filled, for your own styling.
+- Spread the icon props onto it: `{#snippet icon(star)}<RatingStar {...star} className={star.filled ? "text-indigo-500" : undefined} />{/snippet}`.
+
+### Example
+
+```svelte
+<Rating label="Quality">
+  {#snippet icon(star)}<RatingStar {...star} className={star.filled ? "text-indigo-500" : undefined} />{/snippet}
+</Rating>
+```
+
 ## ResourceTable
 
 A data table with sorting, paging, selection, status pills and row actions. Below a container width it turns each row into a card.
@@ -839,7 +1410,7 @@ A data table with sorting, paging, selection, status pills and row actions. Belo
 import ResourceTable from "@marthvon/gibbing-headless-ui-svelte/ResourceTable";
 ```
 
-**Stylesheet:** `resource_table.css`, plus `sort_heading.css` when you render SortHeading
+**Stylesheet:** `resource_table.css`, `pagination.css`, plus `sort_heading.css` when you render SortHeading
 
 ### Props
 
@@ -883,7 +1454,6 @@ import ResourceTable from "@marthvon/gibbing-headless-ui-svelte/ResourceTable";
 | `actionsLabel` | `string` | `"Actions"` |
 | `selectPageLabel` | `string` | `"Select every row on this page"` |
 | `selectRowLabel` | `string` | `"Select this row"` |
-| `zIndex` | `number \| undefined` |  |
 | `className` | `string \| undefined` |  |
 | `scrollClass` | `string \| undefined` |  |
 | `tableClass` | `string \| undefined` |  |
@@ -910,6 +1480,7 @@ import ResourceTable from "@marthvon/gibbing-headless-ui-svelte/ResourceTable";
 | `previous` | `Content \| undefined` |  |
 | `next` | `Content \| undefined` |  |
 | `sortHeading` | `Snippet<[string, string]> \| undefined` |  |
+| `pager` | `Snippet<[PagerProps]> \| undefined` |  |
 
 ### Notes
 
@@ -917,8 +1488,10 @@ import ResourceTable from "@marthvon/gibbing-headless-ui-svelte/ResourceTable";
 - Fully controlled: pass `sorts`, `page`, `pages`, `from`, `to`, `total`, `pageSize` and `selected`, and update them in the callbacks. Do the sorting, filtering and slicing yourself.
 - `stackAt` is the container width in rem below which rows become cards (24 to 112 in steps of 8). The default is at least 80, so tables in narrow layouts stack; lower it to keep a table.
 - `actions(row)` returns `{ id, label, tone?, run }[]`. Add `menu` to show them behind a ⋯ button; without it they render as inline links, which suits one or two actions.
+- The ⋯ menu opens as a native popover in the top layer, anchored to its button with CSS anchor positioning: no scroll container, dialog or z-index can clip it, it flips above when there is no room below, follows its row while the table or page scrolls, and hides once the row scrolls out of view. Outside clicks and Escape close it.
 - `status(row)` adds a pill column; `busy` shows `loading`; no rows shows `empty`.
 - `fill` makes the table fill a fixed-height parent with a sticky header.
+- The pager is OffsetPaginationA, or CursorPagination when `cursor` is set (Previous / Next with `hasNext`, no page count or range). Pass `pager` to swap it, for example for OffsetPaginationB so the user can type a page number. It receives the page, the counts, both callbacks and the pager class and text props in one object: spread it onto any of the three. The page size select shows only when you pass the page size callback.
 
 ### Example
 
@@ -938,6 +1511,75 @@ import ResourceTable from "@marthvon/gibbing-headless-ui-svelte/ResourceTable";
 </ResourceTable>
 ```
 
+## RevealAction
+
+A ready-made show/hide (eye) button for a `secret` Textbox's `action` slot.
+
+```ts
+import RevealAction from "@marthvon/gibbing-headless-ui-svelte/extensions/RevealAction";
+```
+
+**Stylesheet:** `textbox.action.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `target` **(required)** | `string` |  |
+| `revealed` **(required)** | `boolean` |  |
+| `reveal` **(required)** | `() => void` |  |
+| `className` | `string \| undefined` |  |
+
+### Notes
+
+- Spread the textbox's action object onto it: `action={(control) => <RevealAction {...control} />}` (Svelte: `{#snippet action(control)}<RevealAction {...control} />{/snippet}`).
+- `className` adds classes to the button. For text such as Show / Hide, write your own button and call `reveal()`.
+
+### Example
+
+```svelte
+<TextboxB label="Password" secret>
+  {#snippet action(control)}<RevealAction {...control} />{/snippet}
+</TextboxB>
+```
+
+## SearchField
+
+A search box: wires a Textbox with `mode="search"` (search keyboard), no autocomplete or spellcheck, and Enter-to-search. You pass the Textbox (`field`) and, if you want one, the clear button (`action`).
+
+```ts
+import SearchField from "@marthvon/gibbing-headless-ui-svelte/SearchField";
+```
+
+**Stylesheet:** the chosen textbox's stylesheet (`textbox.a.css` or `textbox.b.css`) plus `textbox.action.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `label` **(required)** | `string` |  |
+| `value` | `string` | `""` |
+| `onchange` | `((value: string) => void) \| undefined` |  |
+| `onsearch` | `((value: string) => void) \| undefined` |  |
+| `field` **(required)** | `Snippet<[SearchInput]>` |  |
+
+### Notes
+
+- `field` is required: spread the props it receives onto any Textbox (`{...input}`), exactly like PasswordField's `field`.
+- There is no clear button unless you pass one: `action` goes to the textbox, so pass ClearAction (or your own button) there.
+- Everything else is passed to the textbox (`error`, `formId`, `boxClass`, …).
+- `onchange` receives each new value; `onsearch` receives the value when Enter is pressed.
+
+### Example
+
+```svelte
+{#snippet clear(control)}<ClearAction {...control} />{/snippet}
+
+<SearchField label="Search people" formId="people" value={query} onchange={(value) => (query = value)} onsearch={runSearch} action={clear}>
+  {#snippet field(input)}<TextboxA {...input} />{/snippet}
+</SearchField>
+```
+
 ## Select
 
 A labelled select with a custom menu, single or multiple, with an optional clear option and error line.
@@ -946,7 +1588,7 @@ A labelled select with a custom menu, single or multiple, with an optional clear
 import Select from "@marthvon/gibbing-headless-ui-svelte/Select";
 ```
 
-**Stylesheet:** `select.css`, `field.css`, `dropdown.css` and frontail utilities `modal.css` and `layouts.css`
+**Stylesheet:** `select.css`, `field.css`, `dropdown.b.css`
 
 ### Props
 
@@ -963,15 +1605,10 @@ import Select from "@marthvon/gibbing-headless-ui-svelte/Select";
 | `labelled` | `boolean` | `true` |
 | `error` | `string \| null \| undefined` |  |
 | `formId` | `string \| undefined` |  |
-| `preset` | `DropdownPreset` | `DropdownPreset.BOTTOM` |
-| `interact` | `Interact` | `Interact.CLICK` |
+| `preset` | `DropdownBPreset` | `DropdownBPreset.BOTTOM` |
 | `style` | `string \| undefined` |  |
-| `zIndex` | `number \| undefined` |  |
 | `className` | `string \| undefined` |  |
-| `dropdownClass` | `string \| undefined` |  |
 | `triggerClass` | `string \| undefined` |  |
-| `wrapperClass` | `string \| undefined` |  |
-| `modalClass` | `string \| undefined` |  |
 | `menuClass` | `string \| undefined` |  |
 | `optionClass` | `string \| undefined` |  |
 | `caption` | `Snippet<[string]> \| undefined` |  |
@@ -988,12 +1625,167 @@ import Select from "@marthvon/gibbing-headless-ui-svelte/Select";
 - Single: `value` + `onChange`. Multiple: `multiple`, `values` + `onToggle(value)`, and `summary` for the closed text (e.g. "2 selected").
 - `clearable` adds a first option that sets the value to "" and shows `placeholder`.
 - `option` renders each option and the selected value; `chevron` replaces the arrow; `labelled={false}` hides the label and error.
-- `preset={DropdownPreset.TOP}` opens the menu above.
+- The trigger is a real button, so Tab reaches it and Enter or Space opens it. The menu is a DropdownB popover: it opens in the top layer, is at least as wide as the box, closes on an outside click or Escape, and flips when there is no room. `preset={DropdownBPreset.TOP}` opens it above.
 
 ### Example
 
 ```svelte
 <Select label="Fruit" options={[{ value: "apple", label: "Apple" }, { value: "pear", label: "Pear" }]} value={fruit} placeholder="Pick one" clearable onchange={(value) => (fruit = value)} />
+```
+
+## SelectA
+
+Select with TextboxA's look: a filled box with the label under it, sitting inside the box while nothing is picked; an error replaces the label.
+
+```ts
+import SelectA from "@marthvon/gibbing-headless-ui-svelte/SelectA";
+```
+
+**Stylesheet:** `select.a.css`, `select.css`, `dropdown.b.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `label` **(required)** | `string` |  |
+| `options` **(required)** | `readonly SelectOption[]` |  |
+| `value` | `string` | `""` |
+| `values` | `readonly string[]` | `[]` |
+| `multiple` | `boolean` | `false` |
+| `summary` | `string` | `""` |
+| `placeholder` | `string` | `"—"` |
+| `clearable` | `boolean` | `false` |
+| `error` | `string \| null \| undefined` |  |
+| `formId` | `string \| undefined` |  |
+| `preset` | `DropdownBPreset` | `DropdownBPreset.BOTTOM` |
+| `style` | `string \| undefined` |  |
+| `className` | `string \| undefined` |  |
+| `boxClass` | `string \| undefined` |  |
+| `menuClass` | `string \| undefined` |  |
+| `optionClass` | `string \| undefined` |  |
+| `labelClass` | `string \| undefined` |  |
+| `caption` | `Snippet<[string, boolean]> \| undefined` |  |
+| `trigger` | `Snippet<[SelectOption \| undefined, string]> \| undefined` |  |
+| `option` | `Snippet<[SelectOption]> \| undefined` |  |
+| `tick` | `Content<[boolean]> \| undefined` |  |
+| `chevron` | `Content \| undefined` |  |
+| `onchange` | `((value: string) => void) \| undefined` |  |
+| `ontoggle` | `((value: string) => void) \| undefined` |  |
+
+### Notes
+
+- Same props and behaviour as Select (`value`/`onChange`, `multiple`/`values`/`onToggle`/`summary`, `clearable`, `option`, `trigger`, `tick`, `chevron`, `preset`), minus `labelled`; `boxClass` styles the box like on the Textboxes.
+- `caption(text, invalid)` replaces the label line, which shows the error instead of the label when `error` is set.
+- Nothing is shown in the box while empty; `placeholder` only names the `clearable` option.
+- Supports `bind:value`.
+
+### Example
+
+```svelte
+<SelectA label="Fruit" options={fruits} bind:value={fruit} clearable />
+```
+
+## SelectB
+
+Select with TextboxB's look: an outlined box whose label floats onto the border once something is picked or the menu opens, with a reserved error line.
+
+```ts
+import SelectB from "@marthvon/gibbing-headless-ui-svelte/SelectB";
+```
+
+**Stylesheet:** `select.b.css`, `select.css`, `dropdown.b.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `label` **(required)** | `string` |  |
+| `options` **(required)** | `readonly SelectOption[]` |  |
+| `value` | `string` | `""` |
+| `values` | `readonly string[]` | `[]` |
+| `multiple` | `boolean` | `false` |
+| `summary` | `string` | `""` |
+| `placeholder` | `string` | `"—"` |
+| `clearable` | `boolean` | `false` |
+| `error` | `string \| null \| undefined` |  |
+| `formId` | `string \| undefined` |  |
+| `preset` | `DropdownBPreset` | `DropdownBPreset.BOTTOM` |
+| `style` | `string \| undefined` |  |
+| `className` | `string \| undefined` |  |
+| `boxClass` | `string \| undefined` |  |
+| `menuClass` | `string \| undefined` |  |
+| `optionClass` | `string \| undefined` |  |
+| `caption` | `Snippet<[string]> \| undefined` |  |
+| `message` | `Snippet<[string \| undefined, string]> \| undefined` |  |
+| `trigger` | `Snippet<[SelectOption \| undefined, string]> \| undefined` |  |
+| `option` | `Snippet<[SelectOption]> \| undefined` |  |
+| `tick` | `Content<[boolean]> \| undefined` |  |
+| `chevron` | `Content \| undefined` |  |
+| `onchange` | `((value: string) => void) \| undefined` |  |
+| `ontoggle` | `((value: string) => void) \| undefined` |  |
+
+### Notes
+
+- Same props and behaviour as Select, minus `labelled`; `boxClass` styles the box.
+- `caption(label)` replaces the floating label and `message(error, id)` the error line, exactly like TextboxB.
+- Nothing is shown in the box while empty; `placeholder` only names the `clearable` option. Use SelectC to show a placeholder.
+- Supports `bind:value`.
+
+### Example
+
+```svelte
+<SelectB label="Role" options={roles} bind:value={role} error={issue} />
+```
+
+## SelectC
+
+Select with TextboxC's look: the outlined SelectB box with the label always on the border, showing `placeholder` while nothing is picked.
+
+```ts
+import SelectC from "@marthvon/gibbing-headless-ui-svelte/SelectC";
+```
+
+**Stylesheet:** `select.b.css`, `select.css`, `dropdown.b.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `label` **(required)** | `string` |  |
+| `options` **(required)** | `readonly SelectOption[]` |  |
+| `value` | `string` | `""` |
+| `values` | `readonly string[]` | `[]` |
+| `multiple` | `boolean` | `false` |
+| `summary` | `string` | `""` |
+| `placeholder` | `string` | `"—"` |
+| `clearable` | `boolean` | `false` |
+| `error` | `string \| null \| undefined` |  |
+| `formId` | `string \| undefined` |  |
+| `preset` | `DropdownBPreset` | `DropdownBPreset.BOTTOM` |
+| `style` | `string \| undefined` |  |
+| `className` | `string \| undefined` |  |
+| `boxClass` | `string \| undefined` |  |
+| `menuClass` | `string \| undefined` |  |
+| `optionClass` | `string \| undefined` |  |
+| `caption` | `Snippet<[string]> \| undefined` |  |
+| `message` | `Snippet<[string \| undefined, string]> \| undefined` |  |
+| `trigger` | `Snippet<[SelectOption \| undefined, string]> \| undefined` |  |
+| `option` | `Snippet<[SelectOption]> \| undefined` |  |
+| `tick` | `Content<[boolean]> \| undefined` |  |
+| `chevron` | `Content \| undefined` |  |
+| `onchange` | `((value: string) => void) \| undefined` |  |
+| `ontoggle` | `((value: string) => void) \| undefined` |  |
+
+### Notes
+
+- Shares `select.b.css` with SelectB; same props as SelectB.
+- With `multiple`, the box shows `summary`, or `placeholder` while it is empty.
+- Supports `bind:value`.
+
+### Example
+
+```svelte
+<SelectC label="Country" options={countries} bind:value={country} placeholder="Choose a country" />
 ```
 
 ## Slider
@@ -1082,7 +1874,7 @@ import SmartGridView from "@marthvon/gibbing-headless-ui-svelte/SmartGridView";
 A column heading with ascending and descending arrows that shows its rank in a multi-column sort.
 
 ```ts
-import SortHeading from "@marthvon/gibbing-headless-ui-svelte/SortHeading";
+import SortHeading from "@marthvon/gibbing-headless-ui-svelte/extensions/SortHeading";
 ```
 
 **Stylesheet:** `sort_heading.css`
@@ -1116,6 +1908,380 @@ import SortHeading from "@marthvon/gibbing-headless-ui-svelte/SortHeading";
 
 ```svelte
 <th><SortHeading key="name" label="Name" {sorts} onsort={(key, direction) => (sorts = headerSort(sorts, key, direction))} /></th>
+```
+
+## Spinner
+
+An indeterminate loading spinner drawn in SVG.
+
+```ts
+import Spinner from "@marthvon/gibbing-headless-ui-svelte/Spinner";
+```
+
+**Stylesheet:** `spinner.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `preset` | `SpinnerPreset` | `SpinnerPreset.CHASE` |
+| `label` | `string` | `"Loading"` |
+| `className` | `string \| undefined` |  |
+
+### Notes
+
+- `preset` (SpinnerPreset): CHASE (default) stretches and shrinks its arc while it turns, so head and tail meet at a different spot every lap; RING turns a fixed arc with a gap.
+- It takes the text colour and is `size-8` by default, e.g. `className="size-5 text-zinc-500"`. Set `--spinner-stroke` (default 4.5) for a thinner or thicker line.
+- It renders `role="progressbar"` with `label` ("Loading") as its accessible name.
+
+### Example
+
+```svelte
+<Spinner preset={SpinnerPreset.RING} className="size-6 text-zinc-500" />
+```
+
+## SplitTabs
+
+Splits a list of tabs into side-by-side columns as its container widens: the leading tabs leave the tab list and each gets its own column, while the rest stay together. You pass TabA or TabB yourself through `group`, so every column is your tab component.
+
+```ts
+import SplitTabs from "@marthvon/gibbing-headless-ui-svelte/SplitTabs";
+```
+
+**Stylesheet:** `split_tabs.css`, plus the stylesheet of the tab component you render in `group` (`tabs.css`)
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `tabs` **(required)** | `readonly Tab[]` |  |
+| `active` | `string \| undefined` |  |
+| `onchange` | `((key: string) => void) \| undefined` |  |
+| `columnWidth` | `number` | `20` |
+| `maxPinned` | `number` | `Infinity` |
+| `className` | `string \| undefined` |  |
+| `columnClass` | `string \| undefined` |  |
+| `group` **(required)** | `Snippet<[TabGroup, boolean]>` |  |
+
+### Notes
+
+- `group(props, pinned)` renders one column: spread `props` (`tabs`, `active` and the change handler) onto TabA or TabB, and add any other props there (`label`, `preset`, `mount`, classes). `pinned` is true for a column holding a single pinned tab.
+- The container fits `floor(width / columnWidth)` columns (`columnWidth` in rem, default 20). With one column every tab stays in one group; with n columns the first n - 1 tabs are pinned and the rest share the last column; when every tab fits, every tab is pinned. `maxPinned` caps how many leave the group.
+- The width is measured on the wrapper itself (a container query run by a shared ResizeObserver), not the viewport, so it adapts inside sidebars and dialogs. CSS alone cannot choose which component a tab renders in, which is why this is measured rather than an `@container` rule.
+- The chosen tab is kept across layouts: if it gets pinned, the group shows its first tab, and it is chosen again when it returns to the group. A tab that moves between a column and the group mounts afresh, so its panel starts over and content that fetches when it mounts fetches again.
+- A pinned tab is the chosen tab of its own column, so its panel renders as soon as it appears, whatever `mount` says.
+- Supports `bind:active`; `onchange` reports changes.
+
+### Example
+
+```svelte
+<SplitTabs {tabs} columnWidth={18} bind:active>
+  {#snippet group(props, pinned)}<TabA {...props} label={pinned ? undefined : "Project"} />{/snippet}
+</SplitTabs>
+```
+
+## StepperA
+
+A step-by-step flow built on TabA: one step's panel shows at a time and slides to the next, sideways or (when `vertical`) up and down. You pass the header yourself, normally StepperHeader.
+
+```ts
+import StepperA from "@marthvon/gibbing-headless-ui-svelte/StepperA";
+```
+
+**Stylesheet:** `tabs.css`, plus `stepper.css` for StepperHeader
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `steps` **(required)** | `readonly Step[]` |  |
+| `active` | `string \| undefined` |  |
+| `onchange` | `((key: string) => void) \| undefined` |  |
+| `mount` | `"always" \| "lazy" \| "shown"` | `"always"` |
+| `vertical` | `boolean` | `false` |
+| `label` | `string \| undefined` |  |
+| `className` | `string \| undefined` |  |
+| `panelsClass` | `string \| undefined` |  |
+| `panelClass` | `string \| undefined` |  |
+| `header` **(required)** | `Snippet<[TabHeaderProps<Step>]>` |  |
+
+### Notes
+
+- `header` is required. It receives the same props as TabA's header, so StepperHeader, TabHeader or your own markup all work.
+- `steps` are TabA tabs with an optional `summary` (shown under the title by StepperHeader) and `done`: `{ key, label, summary?, done?, panel, disabled? }`.
+- Lock the steps the user has not reached with `disabled: true`; they cannot be clicked or reached with the arrow keys. Move forward from your own Next button by unlocking the next step and setting `active` to it.
+- `mount` works as in TabA: `"lazy"` renders a step's panel the first time it is shown, `"shown"` only while it is shown. A panel that fetches its own data then fetches when the user reaches its step, not with the page.
+- `vertical` puts the header beside the panels, slides panels up and down, and makes Up and Down the arrow keys. Steppers do not reflow on small screens: a horizontal header scrolls sideways with its scrollbar hidden.
+- Supports `bind:active`; `onchange` reports changes. Panels are snippets, as in TabA.
+
+### Example
+
+```svelte
+<StepperA label="Sign up" {steps} bind:active={step} mount="lazy">
+  {#snippet header(props)}<StepperHeader {...props} />{/snippet}
+</StepperA>
+```
+
+## StepperB
+
+StepperA built on TabB: the panels cross-fade instead of sliding.
+
+```ts
+import StepperB from "@marthvon/gibbing-headless-ui-svelte/StepperB";
+```
+
+**Stylesheet:** `tabs.css`, plus `stepper.css` for StepperHeader
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `steps` **(required)** | `readonly Step[]` |  |
+| `active` | `string \| undefined` |  |
+| `onchange` | `((key: string) => void) \| undefined` |  |
+| `mount` | `"always" \| "lazy" \| "shown"` | `"always"` |
+| `vertical` | `boolean` | `false` |
+| `label` | `string \| undefined` |  |
+| `className` | `string \| undefined` |  |
+| `panelsClass` | `string \| undefined` |  |
+| `panelClass` | `string \| undefined` |  |
+| `header` **(required)** | `Snippet<[TabHeaderProps<Step>]>` |  |
+
+### Notes
+
+- Everything else matches StepperA: `header` is required, `steps` take `summary` and `done`, `disabled` locks unreached steps, `mount` works as in TabB, and `vertical` puts the header beside the panels.
+- Supports `bind:active`; `onchange` reports changes.
+
+### Example
+
+```svelte
+<StepperB label="Checkout" vertical {steps} bind:active={step}>
+  {#snippet header(props)}<StepperHeader {...props} />{/snippet}
+</StepperB>
+```
+
+## StepperHeader
+
+A header for StepperA, StepperB and StepperZ: a numbered badge per step joined by lines, with the step's `label` as a title and its `summary` beneath. Pass it explicitly as the stepper's `header`.
+
+```ts
+import StepperHeader from "@marthvon/gibbing-headless-ui-svelte/extensions/StepperHeader";
+```
+
+**Stylesheet:** `stepper.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `tabs` **(required)** | `readonly Step[]` |  |
+| `index` **(required)** | `number` |  |
+| `listClass` | `string \| undefined` |  |
+| `tabClass` | `string \| undefined` |  |
+| `list` **(required)** | `TabListProps` |  |
+| `item` **(required)** | `(tab: Step, at: number) => TabItemProps` |  |
+| `badge` | `Snippet<[StepBadge]> \| undefined` |  |
+
+### Notes
+
+- Spread the header props onto it: `header={(props) => <StepperHeader {...props} />}` (Svelte: `{#snippet header(props)}<StepperHeader {...props} />{/snippet}`).
+- Each step is `current`, `complete` (any step before the current one, or one with `done: true`) or `upcoming` (later steps, or `done: false`). The state is set as `data-state` for styling; complete steps show a check instead of their number, and the line after a complete step is dark.
+- Horizontal (the default): badges sit in a row with the text centred under each. Every step is at least 8rem wide and the row scrolls sideways, scrollbar hidden, rather than shrinking. Vertical (when the stepper is `vertical`): badges form a column with the text to their right.
+- `badge({ step, at, state })` replaces what is inside the badge circle (the number or check), e.g. icons or letters. `listClass` and `tabClass` style the container and each step.
+
+### Example
+
+```svelte
+<StepperZ {steps}>
+  {#snippet header(props)}
+    <StepperHeader {...props}>
+      {#snippet badge({ at, state })}{state === "complete" ? "✓" : String.fromCharCode(65 + at)}{/snippet}
+    </StepperHeader>
+  {/snippet}
+</StepperZ>
+```
+
+## StepperZ
+
+Every step's section is stacked in one scrolling box. Clicking a step scrolls its section to the top of the box, and scrolling by hand moves the highlight to the section being read.
+
+```ts
+import StepperZ from "@marthvon/gibbing-headless-ui-svelte/StepperZ";
+```
+
+**Stylesheet:** `stepper.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `steps` **(required)** | `readonly Step[]` |  |
+| `active` | `string \| undefined` |  |
+| `onchange` | `((key: string) => void) \| undefined` |  |
+| `mount` | `"always" \| "lazy"` | `"always"` |
+| `vertical` | `boolean` | `false` |
+| `label` | `string \| undefined` |  |
+| `className` | `string \| undefined` |  |
+| `bodyClass` | `string \| undefined` |  |
+| `sectionClass` | `string \| undefined` |  |
+| `header` **(required)** | `Snippet<[TabHeaderProps<Step>]>` |  |
+
+### Notes
+
+- `header` is required, as on StepperA. Here its buttons form a navigation that marks the current step with `aria-current="step"` instead of tabs, and each one controls its section.
+- The box is `.stepper-z-body`, at most 28rem tall by default; set its height with `bodyClass` (e.g. `h-96 max-h-none`). With `vertical` the header stands beside the box, otherwise above it. `sectionClass` styles every section.
+- The highlight goes to the last section whose top has passed a quarter of the way down the box; once the box is scrolled to the end, the last section gets it, so a short final section can still be reached. Disabled sections are skipped.
+- After a click, or after you set `active`, the chosen section stays pinned to the top while content above it loads or changes size, and the highlight stays put, until the user scrolls the box themselves (wheel, touch, pointer or keys).
+- `mount` is `"always"` (default) or `"lazy"`, which renders a section's panel the first time the section scrolls into view or becomes the active step, and keeps it. Until then the section has `data-pending` and is at least `min-h-48` tall, so the sections after it do not all count as in view at once. A panel that fetches when it mounts then fetches as the user scrolls to it.
+- `disabled: true` makes a step unclickable and its section `inert` (dimmed by `stepper.css`) until you unlock it.
+- Supports `bind:active`; `onchange` fires on clicks and when scrolling moves the highlight.
+
+### Example
+
+```svelte
+<StepperZ label="Application" vertical bodyClass="h-96 max-h-none" {steps} bind:active={step} mount="lazy">
+  {#snippet header(props)}<StepperHeader {...props} />{/snippet}
+</StepperZ>
+```
+
+## TabA
+
+Tabs whose panels slide past each other: up and down by default, sideways with `TabPreset.SLIDE_X`. `mount` renders panels with the page, on first show or only while shown.
+
+```ts
+import TabA from "@marthvon/gibbing-headless-ui-svelte/TabA";
+```
+
+**Stylesheet:** `tabs.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `tabs` **(required)** | `readonly Tab[]` |  |
+| `active` | `string \| undefined` |  |
+| `onchange` | `((key: string) => void) \| undefined` |  |
+| `mount` | `"always" \| "lazy" \| "shown"` | `"always"` |
+| `preset` | `TabPreset` | `TabPreset.SLIDE_Y` |
+| `label` | `string \| undefined` |  |
+| `vertical` | `boolean` | `false` |
+| `className` | `string \| undefined` |  |
+| `listClass` | `string \| undefined` |  |
+| `tabClass` | `string \| undefined` |  |
+| `panelsClass` | `string \| undefined` |  |
+| `panelClass` | `string \| undefined` |  |
+| `header` | `Snippet<[TabHeaderProps]> \| undefined` |  |
+
+### Notes
+
+- `preset` (TabPreset): SLIDE_Y (default) slides panels vertically, SLIDE_X horizontally.
+- `tabs` is an array of `{ key, label, panel, disabled? }`. `label` is a string or your own content for the tab button, and `panel` is the panel's content; either one, written as a function, receives whether its tab is active.
+- Every mounted panel sits in the same grid cell, so the panels take the size of the largest.
+- `mount` decides when a panel renders: `"always"` (default) renders every panel with the page; `"lazy"` renders a panel the first time its tab is chosen and keeps it; `"shown"` renders only the chosen panel and removes the previous one once its slide-out ends, so its state starts over next time.
+- Tabs never fetch and draw no loading or error state. Put the fetch in the panel, such as a component that fetches when it mounts and shows its own spinner and Retry: it fetches once on first show with `"lazy"` and on every show with `"shown"`. To fetch again on each return while staying mounted, pass the panel's `active` argument to it and fetch when it turns true.
+- Left and Right (Up and Down when `vertical`), Home and End move between tabs, skipping disabled ones.
+- The tab list is the `header`, TabHeader by default, which applies `listClass` and `tabClass`. Pass `header` to draw it yourself or to give TabHeader other props: it receives `{ tabs, index, listClass, tabClass, list, item }`; see TabHeader.
+- `vertical` puts the tab list beside the panels (`tabs-vertical`) and sets `aria-orientation`.
+- `active` works with `bind:active`; `onchange` reports changes. A panel is a snippet passed in the `tabs` array: `{#snippet overview()}…{/snippet}`, or `{#snippet live(active)}…{/snippet}` to receive whether its tab is active.
+
+### Example
+
+```svelte
+{#snippet overview()}<p>Welcome back.</p>{/snippet}
+{#snippet activity()}<ActivityFeed />{/snippet}
+{#snippet live(active)}<LiveChart paused={!active} />{/snippet}
+<TabA bind:active mount="lazy" tabs={[
+  { key: "overview", label: "Overview", panel: overview },
+  { key: "activity", label: "Activity", panel: activity },
+  { key: "live", label: "Live", panel: live }
+]} />
+```
+
+## TabB
+
+Tabs whose panels cross-fade in place. Same tabs and `mount` options as TabA.
+
+```ts
+import TabB from "@marthvon/gibbing-headless-ui-svelte/TabB";
+```
+
+**Stylesheet:** `tabs.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `tabs` **(required)** | `readonly Tab[]` |  |
+| `active` | `string \| undefined` |  |
+| `onchange` | `((key: string) => void) \| undefined` |  |
+| `mount` | `"always" \| "lazy" \| "shown"` | `"always"` |
+| `label` | `string \| undefined` |  |
+| `vertical` | `boolean` | `false` |
+| `className` | `string \| undefined` |  |
+| `listClass` | `string \| undefined` |  |
+| `tabClass` | `string \| undefined` |  |
+| `panelsClass` | `string \| undefined` |  |
+| `panelClass` | `string \| undefined` |  |
+| `header` | `Snippet<[TabHeaderProps]> \| undefined` |  |
+
+### Notes
+
+- Panels fade by opacity, visibility and pointer-events instead of sliding; everything else matches TabA.
+- `tabs` is an array of `{ key, label, panel, disabled? }`. `label` is a string or your own content for the tab button, and `panel` is the panel's content; either one, written as a function, receives whether its tab is active.
+- Every mounted panel sits in the same grid cell, so the panels take the size of the largest.
+- `mount` decides when a panel renders: `"always"` (default) renders every panel with the page; `"lazy"` renders a panel the first time its tab is chosen and keeps it; `"shown"` renders only the chosen panel and removes the previous one once its fade-out ends, so its state starts over next time.
+- Tabs never fetch and draw no loading or error state. Put the fetch in the panel, such as a component that fetches when it mounts and shows its own spinner and Retry: it fetches once on first show with `"lazy"` and on every show with `"shown"`. To fetch again on each return while staying mounted, pass the panel's `active` argument to it and fetch when it turns true.
+- Left and Right (Up and Down when `vertical`), Home and End move between tabs, skipping disabled ones.
+- The tab list is the `header`, TabHeader by default, which applies `listClass` and `tabClass`. Pass `header` to draw it yourself or to give TabHeader other props: it receives `{ tabs, index, listClass, tabClass, list, item }`; see TabHeader.
+- `vertical` puts the tab list beside the panels (`tabs-vertical`) and sets `aria-orientation`.
+- `active` works with `bind:active`; `onchange` reports changes. A panel is a snippet passed in the `tabs` array: `{#snippet overview()}…{/snippet}`, or `{#snippet live(active)}…{/snippet}` to receive whether its tab is active.
+
+### Example
+
+```svelte
+{#snippet overview()}<p>Welcome back.</p>{/snippet}
+{#snippet activity()}<ActivityFeed />{/snippet}
+{#snippet live(active)}<LiveChart paused={!active} />{/snippet}
+<TabB bind:active mount="lazy" tabs={[
+  { key: "overview", label: "Overview", panel: overview },
+  { key: "activity", label: "Activity", panel: activity },
+  { key: "live", label: "Live", panel: live }
+]} />
+```
+
+## TabHeader
+
+The tab list TabA and TabB draw by default: a row of tab buttons, or a column when the tabs are `vertical`. Import it to give it other props through `header`, or read its contract to write your own header.
+
+```ts
+import TabHeader from "@marthvon/gibbing-headless-ui-svelte/extensions/TabHeader";
+```
+
+**Stylesheet:** `tabs.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `tabs` **(required)** | `readonly Tab[]` |  |
+| `index` **(required)** | `number` |  |
+| `listClass` | `string \| undefined` |  |
+| `tabClass` | `string \| undefined` |  |
+| `list` **(required)** | `TabListProps` |  |
+| `item` **(required)** | `(tab: Tab, at: number) => TabItemProps` |  |
+
+### Notes
+
+- Pass it through `header` to change its props: `header={(props) => <TabHeader {...props} tabClass="px-5" />}` (Svelte: `{#snippet header(props)}<TabHeader {...props} tabClass="px-5" />{/snippet}`).
+- A header of your own receives `{ tabs, index, listClass, tabClass, list, item }`: spread `list` on its container and `item(tab, at)` on each clickable element, and use `tabs` (each with its `label`) and `index` (the active position) for the content. The spread props carry the roles, ids, aria wiring, roving tabindex, `disabled` and the click and arrow-key handlers. The same contract drives StepperA, StepperB and StepperZ.
+- The arrow keys find the buttons by `role="tab"` anywhere inside the container, so wrappers and decorations between them are fine.
+
+### Example
+
+```svelte
+<TabA {tabs}>
+  {#snippet header(props)}<TabHeader {...props} listClass="justify-center" />{/snippet}
+</TabA>
 ```
 
 ## TextEditor
@@ -1199,7 +2365,7 @@ import TextboxA from "@marthvon/gibbing-headless-ui-svelte/TextboxA";
 | `value` | `string` | `""` |
 | `maxLength` | `number \| undefined` |  |
 | `mode` | `"text"\|"search"\|"none"\|"tel"\|"url"\|"email"\|"numeric"\|"decimal"` | `"text"` |
-| `guard` | `RegExp \| undefined` |  |
+| `guard` | `TextGuard \| undefined` |  |
 | `height` | `number` | `2.25` |
 | `wrap` | `boolean` | `false` |
 | `text_size` | `string` | `"text-base"` |
@@ -1211,21 +2377,20 @@ import TextboxA from "@marthvon/gibbing-headless-ui-svelte/TextboxA";
 | `error` | `string \| null \| undefined` |  |
 | `secret` | `boolean` | `false` |
 | `revealed` | `boolean` | `false` |
-| `showLabel` | `string` | `"Show password"` |
-| `hideLabel` | `string` | `"Hide password"` |
-| `showIcon` | `Content \| undefined` |  |
-| `hideIcon` | `Content \| undefined` |  |
-| `revealClass` | `string \| undefined` |  |
+| `onreveal` | `((revealed: boolean) => void) \| undefined` |  |
+| `action` | `Snippet<[TextboxAction]> \| undefined` |  |
 | `ref` | `HTMLInputElement \| HTMLTextAreaElement \| undefined` |  |
 
 **Events:** `on:blur`
 
 ### Notes
 
-- `guard` is a RegExp the whole value must match; keystrokes that break it are rejected (e.g. `/^\d{0,5}$/`).
+- `guard` is a RegExp, or any `{ test(value) }` object, the whole value must pass; keystrokes and pastes that break it are rejected (e.g. `/^\d{0,5}$/`).
 - `mode` sets the keyboard and input type (email, tel, numeric, decimal, …).
 - `height` is in rem; `wrap` lets long lines wrap.
-- `secret` makes it a password input with a show/hide button (needs `textbox.reveal.css`); `showIcon` / `hideIcon` take text or an icon, and `revealed` is the shown state (Svelte: `bind:revealed`; React: `revealed` + `onReveal`, or leave it uncontrolled).
+- `action` is a snippet (React: render function) for a button inside the right edge of the box. It receives `{ target, revealed, reveal, clear }`: `target` is the field id for `aria-controls`, `reveal()` toggles a `secret` field and `clear()` empties the field and fires `input`. Give the button the `textbox-action` class to position it (needs `textbox.action.css`); widen the reserved space with `--textbox-action-space` (e.g. `className="[--textbox-action-space:4rem]"`).
+- Nothing is rendered there unless you pass `action`. The ready-made buttons are separate imports: RevealAction (show/hide for `secret`) and ClearAction (empties the field; hidden while it is empty). Spread the object onto them: `action={(control) => <RevealAction {...control} />}` (Svelte: `{#snippet action(control)}<RevealAction {...control} />{/snippet}`).
+- `revealed` is the shown state of a `secret` field (Svelte: `bind:revealed` or `onreveal`; React: `revealed` + `onReveal`, or leave it uncontrolled).
 - Supports `bind:value`.
 
 ### Example
@@ -1254,7 +2419,7 @@ import TextboxB from "@marthvon/gibbing-headless-ui-svelte/TextboxB";
 | `formId` | `string \| undefined` |  |
 | `maxLength` | `number \| undefined` |  |
 | `mode` | `TextMode` | `"text"` |
-| `guard` | `RegExp \| undefined` |  |
+| `guard` | `TextGuard \| undefined` |  |
 | `height` | `number` | `2.75` |
 | `wrap` | `boolean` | `false` |
 | `className` | `string \| undefined` |  |
@@ -1262,11 +2427,8 @@ import TextboxB from "@marthvon/gibbing-headless-ui-svelte/TextboxB";
 | `ref` | `TextField \| undefined` |  |
 | `secret` | `boolean` | `false` |
 | `revealed` | `boolean` | `false` |
-| `showLabel` | `string` | `"Show password"` |
-| `hideLabel` | `string` | `"Hide password"` |
-| `showIcon` | `Content \| undefined` |  |
-| `hideIcon` | `Content \| undefined` |  |
-| `revealClass` | `string \| undefined` |  |
+| `onreveal` | `((revealed: boolean) => void) \| undefined` |  |
+| `action` | `Snippet<[TextboxAction]> \| undefined` |  |
 | `caption` | `Snippet<[string, string]> \| undefined` |  |
 | `message` | `Snippet<[string \| undefined, string]> \| undefined` |  |
 
@@ -1275,7 +2437,7 @@ import TextboxB from "@marthvon/gibbing-headless-ui-svelte/TextboxB";
 - The label and border-gap use the container background (`bg-inherit`); set `className` with a `bg-*` when the field sits on a coloured surface.
 - No placeholder: the label plays that role. Use TextboxC if you need one.
 - `caption` replaces the label and `message` the error line.
-- `secret` adds a password show/hide button, exactly as on TextboxA.
+- `secret`, `mode="search"` and `action` work exactly as on TextboxA.
 - Supports `bind:value`.
 
 ### Example
@@ -1304,7 +2466,7 @@ import TextboxC from "@marthvon/gibbing-headless-ui-svelte/TextboxC";
 | `formId` | `string \| undefined` |  |
 | `maxLength` | `number \| undefined` |  |
 | `mode` | `TextMode` | `"text"` |
-| `guard` | `RegExp \| undefined` |  |
+| `guard` | `TextGuard \| undefined` |  |
 | `height` | `number` | `2.75` |
 | `wrap` | `boolean` | `false` |
 | `className` | `string \| undefined` |  |
@@ -1312,24 +2474,153 @@ import TextboxC from "@marthvon/gibbing-headless-ui-svelte/TextboxC";
 | `ref` | `TextField \| undefined` |  |
 | `secret` | `boolean` | `false` |
 | `revealed` | `boolean` | `false` |
-| `showLabel` | `string` | `"Show password"` |
-| `hideLabel` | `string` | `"Hide password"` |
-| `showIcon` | `Content \| undefined` |  |
-| `hideIcon` | `Content \| undefined` |  |
-| `revealClass` | `string \| undefined` |  |
+| `onreveal` | `((revealed: boolean) => void) \| undefined` |  |
+| `action` | `Snippet<[TextboxAction]> \| undefined` |  |
 | `caption` | `Snippet<[string, string]> \| undefined` |  |
 | `message` | `Snippet<[string \| undefined, string]> \| undefined` |  |
 
 ### Notes
 
 - Shares `textbox.b.css` with TextboxB.
-- `secret` adds a password show/hide button, exactly as on TextboxA.
+- `secret`, `mode="search"` and `action` work exactly as on TextboxA.
 - Supports `bind:value`.
 
 ### Example
 
 ```svelte
 <TextboxC label="Address" formId="checkout" placeholder="Street, city, postcode" height={6} wrap bind:value={address} />
+```
+
+## TimePickerA
+
+A clock face for picking a time. Click or drag on the face to set the hours, then the minutes (and seconds when `format` has them); a hand points at the value.
+
+```ts
+import TimePickerA from "@marthvon/gibbing-headless-ui-svelte/TimePickerA";
+```
+
+**Stylesheet:** `time_picker.a.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `value` | `string \| undefined` |  |
+| `format` | `string` | `"HH:mm"` |
+| `minuteStep` | `TimeStep` | `1` |
+| `secondStep` | `TimeStep` | `1` |
+| `label` | `string \| undefined` |  |
+| `formId` | `string \| undefined` |  |
+| `className` | `string \| undefined` |  |
+| `headClass` | `string \| undefined` |  |
+| `faceClass` | `string \| undefined` |  |
+| `unitLabel` | `(unit: TimeUnit) => string` | `(unit) => UNIT_LABELS[unit]` |
+| `oninput` | `((time: string) => void) \| undefined` |  |
+| `onchange` | `((time: string) => void) \| undefined` |  |
+
+### Notes
+
+- `format` (default `"HH:mm"`) decides which faces exist, from its tokens: `HH` 24-hour, `hh` 12-hour, `mm` minutes, `ss` seconds, `A` or `a` for AM/PM in upper or lower case. `"hh:mm:ss A"` gives hours, minutes and seconds with an AM/PM switch; `"mm:ss"` has no hour face.
+- The angle of the click from the centre picks the value: twelve hour positions, or sixty minute and second positions (only every fifth is labelled; anywhere between works). In 24-hour formats an inner ring holds 13 to 23 and 00; click nearer the centre to reach it.
+- Releasing the pointer commits the value and moves on to the next face. The header shows every part; click one to go back to its face.
+- `minuteStep` and `secondStep` (`TimeStep`: 1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30 or 60; default 1) limit the minute and second faces to multiples of the step: the hand snaps to them, the labels show only reachable values, and small dots mark the steps between labels when not every step is labelled. Hours are never stepped. Any other number counts as 1.
+- The face is a slider for keyboards: arrows step by one (by the step on a stepped face), Page Up and Page Down by five (by the gap between labels on a stepped face), Enter moves to the next face. A `value` between steps is shown as it is; the next key press lands on a step.
+- Values are `"HH:mm"`, or `"HH:mm:ss"` when the format has seconds, in 24-hour time whatever the format; parts the format leaves out are 0. The header shows `--` until a value is set or picked.
+- `unitLabel(unit)` names the faces and the AM/PM group for screen readers (default Hours, Minutes, Seconds, AM or PM).
+- `onchange` fires on release, key presses and AM/PM clicks; `oninput` also fires while dragging. Without `value` it keeps its own time; with `value` it follows every change you make to it.
+
+### Example
+
+```svelte
+<TimePickerA label="Start" value={start} onchange={(time) => (start = time)} />
+<TimePickerA label="Alarm" format="hh:mm:ss A" value={alarm} onchange={(time) => (alarm = time)} />
+```
+
+## TimePickerB
+
+A text box that opens scroll wheels in a DropdownB popover, one wheel per part of `format`. Scrolling a wheel selects the number that stops under the fixed bar in the middle, with no click needed. The box can also be typed into in the `format` pattern; keystrokes that cannot lead to a real time are refused.
+
+```ts
+import TimePickerB from "@marthvon/gibbing-headless-ui-svelte/TimePickerB";
+```
+
+**Stylesheet:** `time_picker.b.css`, `dropdown.b.css` and the stylesheet of the Textbox you pass as `field`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `value` | `string \| undefined` |  |
+| `format` | `string` | `"HH:mm"` |
+| `minuteStep` | `TimeStep` | `1` |
+| `secondStep` | `TimeStep` | `1` |
+| `formId` | `string \| undefined` |  |
+| `label` | `string \| undefined` |  |
+| `preset` | `DropdownBPreset` | `DropdownBPreset.BOTTOM` |
+| `className` | `string \| undefined` |  |
+| `menuClass` | `string \| undefined` |  |
+| `wheelClass` | `string \| undefined` |  |
+| `optionClass` | `string \| undefined` |  |
+| `unitLabel` | `(unit: TimeUnit) => string` | `(unit) => UNIT_LABELS[unit]` |
+| `oninput` | `((time: string) => void) \| undefined` |  |
+| `onchange` | `((time: string) => void) \| undefined` |  |
+| `field` **(required)** | `Snippet<[TimeInput]>` |  |
+
+### Notes
+
+- `field` is required: it renders the text box, so only the Textbox you choose ends up in your bundle. Spread the props it receives onto it (`{...input}`), exactly like DatePickerInput's `field`.
+- `format` (default `"HH:mm"`) uses TimePickerA's tokens (`HH`, `hh`, `mm`, `ss`, `A`, `a`, and any separators) and sets both the wheels and the typed pattern; `"hh:mm A"` shows Hours, Minutes and AM/PM wheels.
+- The bar in the middle marks the selection: scroll a wheel, and the number that snaps under the bar is chosen and written into the box. Clicking a number scrolls it to the bar, which selects it. Each wheel has padding above and below, so the first and last numbers (00 and 23, 12 AM and 11 PM, :00 and :59) also reach the bar.
+- `minuteStep` and `secondStep` (`TimeStep`: 1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30 or 60; default 1) make the minute and second wheels list only multiples of the step (`minuteStep={15}` gives 00, 15, 30, 45), and typing refuses digits that cannot finish on a multiple. Hours are never stepped. A `value` between steps is shown as it is until the user picks or types another.
+- Typing follows the DatePickerInput rules: separators are inserted as you type, and keystrokes that cannot lead to a real time are refused (hour 24, minute 60, hour 00 in 12-hour formats). A lone digit that can only start a one-digit value is padded with a zero and the cursor moves on: `7` becomes `07:` in the hour, and `6` to `9` become `06` to `09` in the minute or second (only when the padded value is a multiple of the step). In the hour, `1` waits for a second digit, and so does `2` in 24-hour formats. A single `a` or `p` completes to AM or PM. The wheels follow valid text, and incomplete text reverts when focus leaves.
+- Values are `"HH:mm"`, or `"HH:mm:ss"` when the format has seconds, in 24-hour time whatever the format. The change handler fires once a wheel settles (150 ms after its last step) or when focus leaves with a new time; the input handler fires on every wheel step and every valid keystroke.
+- The menu opens when the box is focused or clicked, and closes on Escape or when focus leaves the field. `preset={DropdownBPreset.TOP}` opens it above; `menuClass`, `wheelClass` and `optionClass` style the popover, each wheel and each number. Each wheel is a listbox: arrow keys, Page Up, Page Down, Home and End scroll it.
+- Row height and the number of rows shown come from `--time-wheel-item` and `--time-wheel-rows` (keep it odd) on `.time-wheels`.
+
+### Example
+
+```svelte
+<TimePickerB label="Meeting" formId="event" format="hh:mm A" value={time} onchange={(value) => (time = value)}>
+  {#snippet field(input)}<TextboxB {...input} />{/snippet}
+</TimePickerB>
+```
+
+## Toast
+
+Renders the toasts of a ToastQueue. The queue holds every toast pushed to it, decides which are on screen together and which wait, and runs each one's timer; Toast only draws what the queue lets through.
+
+```ts
+import Toast from "@marthvon/gibbing-headless-ui-svelte/Toast";
+```
+
+**Stylesheet:** `toast.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `queue` **(required)** | `ToastQueue` |  |
+| `preset` | `ToastPreset` | `ToastPreset.BOTTOM_RIGHT` |
+| `label` | `string` | `"Notifications"` |
+| `className` | `string \| undefined` |  |
+| `toastClass` | `string \| undefined` |  |
+
+### Notes
+
+- Create one `new ToastQueue({ timeout, leave })` (default `timeout` 5000 ms; `leave` is the exit animation, 200 ms) in a module, render `<Toast queue={queue} />` once, and push from anywhere. The same module export works outside components.
+- `queue.push(content, options)` returns an id. `content` renders the toast and receives `{ id, data, dismiss }`; call `dismiss` from a close button. `queue.dismiss(id)` removes one from code, `queue.pop()` removes the oldest, `queue.clear()` removes all, and `queue.waiting` counts the ones not on screen yet.
+- `options.timeout` overrides the queue's default; `null` keeps the toast until it is dismissed. The clock starts only when the toast appears and pauses while it is hovered or focused. `options.signal` (an AbortSignal) dismisses it when aborted, e.g. when an upload finishes.
+- `options.mode` is `"stack"` (default) or `"overlay"`, and `options.stackable` (default true) says whether later toasts may join it. A stack toast appears at once when the newest toast on screen is stackable; otherwise it waits. An overlay always waits until the screen is clear, then shows alone. A toast that is not stackable holds every later toast until it leaves; a stackable overlay lets later stack toasts join it.
+- `preset` (ToastPreset) picks the corner; each toast sits in a `.toast` box (style it with `toastClass`) with `data-mode` set to its mode. Use `.toast-close` for the close button.
+- `content` is a snippet, so pass per-toast values through `options.data` and read `toast.data` in it.
+
+### Example
+
+```svelte
+{#snippet lost(toast: ToastControl)}<p>Connection lost</p><button type="button" class="toast-close" onclick={toast.dismiss}>✕</button>{/snippet}
+
+<button onclick={() => queue.push(lost, { mode: "overlay", stackable: false, timeout: null })}>Go offline</button>
+<Toast {queue} preset={ToastPreset.TOP_MIDDLE} />
 ```
 
 ## Toggle
@@ -1346,8 +2637,12 @@ import Toggle from "@marthvon/gibbing-headless-ui-svelte/Toggle";
 
 | Prop | Type | Default |
 | --- | --- | --- |
+| `id` | `string \| undefined` |  |
 | `formId` | `string \| undefined` |  |
 | `label` | `string \| undefined` |  |
+| `name` | `string \| undefined` |  |
+| `checked` | `boolean` | `false` |
+| `onchange` | `((event: Event & { currentTarget: HTMLInputElement }) => void) \| undefined` |  |
 | `className` | `string \| undefined` |  |
 | `trackClass` | `string \| undefined` |  |
 | `thumbClass` | `string \| undefined` |  |
@@ -1361,11 +2656,57 @@ import Toggle from "@marthvon/gibbing-headless-ui-svelte/Toggle";
 
 - Colour the on state with `trackClass="peer-checked:bg-indigo-600"`.
 - The checkbox's `value` is "true" or "false" after a change.
+- The checkbox is visually hidden but focusable, so Tab and Space work, and it is announced as a switch. `label` is its accessible name; leave it out when a `<label for={id}>` names it, as ToggleField's labels do.
+- `id` sets the checkbox id. `aria-describedby` goes to the checkbox, so a Tooltip's trigger can be spread on the Toggle.
+- `checked` sets where it starts and works with `bind:checked`. `onchange` receives the change event; the older `on:change` event still fires, with that event in `event.detail`.
 
 ### Example
 
 ```svelte
-<Toggle label="Notifications" formId="settings" on:change={(event) => (on = event.detail.currentTarget.checked)} />
+<Toggle label="Notifications" formId="settings" bind:checked={notify} />
+```
+
+## ToggleField
+
+A Toggle with text or your own content on its left, its right or both, which can change with the toggle's state. You render the toggle yourself when you want it inside a Tooltip.
+
+```ts
+import ToggleField from "@marthvon/gibbing-headless-ui-svelte/ToggleField";
+```
+
+**Stylesheet:** `toggle_field.css`, `toggle.css`, plus `tooltip.css` if you wrap the toggle in a Tooltip
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `id` | `string \| undefined` |  |
+| `checked` | `boolean` | `false` |
+| `onchange` | `((checked: boolean) => void) \| undefined` |  |
+| `left` | `Content<[checked: boolean, id: string]> \| undefined` |  |
+| `right` | `Content<[checked: boolean, id: string]> \| undefined` |  |
+| `className` | `string \| undefined` |  |
+| `children` | `Snippet<[ToggleControl]> \| undefined` |  |
+
+### Notes
+
+- `left` and `right` each take a string or your own content; set either or both. A string renders as a `<label>` for the toggle, so clicking the text flips it and screen readers read it as the toggle's name.
+- Your own content receives whether the toggle is on and the toggle's id, `(checked, id)`. Use it to change text, icons or styles with the state, and wrap it in `<label for={id}>` if clicking it should flip the toggle.
+- Without children it renders a plain Toggle. To put the Toggle inside a Tooltip, or to give it `name`, `label` or classes, render it yourself in the children function and spread the control it receives (`id`, `checked` and the change handler) onto it. The control's type is exported as `ToggleControl`.
+- Every side rendered as a label adds to the toggle's name, so `left="Off" right="On"` names it "Off On". When the sides show states rather than a name, render them as your own content with `aria-hidden` and give the Toggle a `label`.
+- `checked` works with `bind:checked`, and `onchange(checked)` reports changes. Write the toggle as `{#snippet children(toggle)}<Toggle {...toggle} />{/snippet}` inside the tag.
+
+### Example
+
+```svelte
+<ToggleField left="Email alerts" bind:checked={alerts}>
+  {#snippet right(on)}<span aria-hidden="true" class={on ? "text-emerald-700" : "text-zinc-400"}>{on ? "On" : "Off"}</span>{/snippet}
+  {#snippet children(toggle)}
+    <Tooltip content="At most one email a day">
+      {#snippet children(trigger)}<Toggle {...toggle} {...trigger} name="alerts" />{/snippet}
+    </Tooltip>
+  {/snippet}
+</ToggleField>
 ```
 
 ## Tooltip
@@ -1412,7 +2753,7 @@ import Tooltip from "@marthvon/gibbing-headless-ui-svelte/Tooltip";
 
 ## UploadPanel
 
-A drop zone / file picker with an upload queue, progress bars, retry, and a Clear finished button. You provide the transport.
+A drop zone / file picker with an upload queue, progress bars and retry. You provide the transport.
 
 ```ts
 import UploadPanel from "@marthvon/gibbing-headless-ui-svelte/UploadPanel";
@@ -1441,7 +2782,7 @@ import UploadPanel from "@marthvon/gibbing-headless-ui-svelte/UploadPanel";
 | `fillClass` | `string \| undefined` |  |
 | `drop` | `Snippet<[boolean]> \| undefined` |  |
 | `heading` | `Content \| undefined` |  |
-| `clear` | `Content<[() => void]> \| undefined` |  |
+| `clear` | `Snippet<[() => void]> \| undefined` |  |
 | `children` | `Snippet \| undefined` |  |
 | `name` | `Snippet<[Upload]> \| undefined` |  |
 | `tag` | `Snippet<[Upload]> \| undefined` |  |
@@ -1456,6 +2797,7 @@ import UploadPanel from "@marthvon/gibbing-headless-ui-svelte/UploadPanel";
 - `isDuplicate(error)` turns a thrown error into a "Duplicate" note instead of a failure.
 - Children render under the drop zone, e.g. a Select for the destination folder; `tag(upload)` renders next to each file in the queue.
 - `concurrency` caps parallel uploads; `onSettled` fires when the queue empties.
+- There is no clear button by default. Pass `clear` to add one: it receives `run()`, which removes finished, failed and duplicate rows, and renders in the queue header only while such rows exist (`upload-clear` styles a plain text button).
 - `bind:this` exposes `add(files)` to queue files from elsewhere.
 
 ### Example

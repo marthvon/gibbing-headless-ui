@@ -1,6 +1,6 @@
 {
   "name": "@marthvon/gibbing-headless-ui-svelte",
-  "version": "1.2.1",
+  "version": "2.0.0",
   "description": "Headless UI for Svelte 5+",
   "type": "module",
   "repository": {
@@ -19,7 +19,7 @@
     "@codemirror/commands": "^6.0.0",
     "@codemirror/state": "^6.0.0",
     "@codemirror/view": "^6.0.0",
-    "@marthvon/frontail": ">=0.8.1",
+    "@marthvon/frontail": ">=2.0.0",
     "markdown-it": "^14.0.0 || ^15.0.0",
     "qrcode-generator": "^2.0.0",
     "svelte": "^5.0.0"
@@ -37,6 +37,10 @@
       "svelte": "./src/CardB.svelte",
       "default": "./src/CardB.svelte"
     },
+    "./Combobox": {
+      "svelte": "./src/Combobox.svelte",
+      "default": "./src/Combobox.svelte"
+    },
     "./DatePicker": {
       "svelte": "./src/DatePicker.svelte",
       "default": "./src/DatePicker.svelte"
@@ -49,9 +53,17 @@
       "svelte": "./src/Digitbox.svelte",
       "default": "./src/Digitbox.svelte"
     },
+    "./Disclosure": {
+      "svelte": "./src/Disclosure.svelte",
+      "default": "./src/Disclosure.svelte"
+    },
     "./Dropdown": {
       "svelte": "./src/Dropdown.svelte",
       "default": "./src/Dropdown.svelte"
+    },
+    "./DropdownB": {
+      "svelte": "./src/DropdownB.svelte",
+      "default": "./src/DropdownB.svelte"
     },
     "./DualSlider": {
       "svelte": "./src/DualSlider.svelte",
@@ -65,10 +77,6 @@
       "svelte": "./src/FileViewer.svelte",
       "default": "./src/FileViewer.svelte"
     },
-    "./FilterRow": {
-      "svelte": "./src/FilterRow.svelte",
-      "default": "./src/FilterRow.svelte"
-    },
     "./GridView": {
       "svelte": "./src/GridView.svelte",
       "default": "./src/GridView.svelte"
@@ -76,6 +84,10 @@
     "./ImageCarousel": {
       "svelte": "./src/ImageCarousel.svelte",
       "default": "./src/ImageCarousel.svelte"
+    },
+    "./Modal": {
+      "svelte": "./src/Modal.svelte",
+      "default": "./src/Modal.svelte"
     },
     "./Panel": {
       "svelte": "./src/Panel.svelte",
@@ -93,13 +105,37 @@
       "svelte": "./src/QrCode.svelte",
       "default": "./src/QrCode.svelte"
     },
+    "./RadioGroup": {
+      "svelte": "./src/RadioGroup.svelte",
+      "default": "./src/RadioGroup.svelte"
+    },
+    "./Rating": {
+      "svelte": "./src/Rating.svelte",
+      "default": "./src/Rating.svelte"
+    },
     "./ResourceTable": {
       "svelte": "./src/ResourceTable.svelte",
       "default": "./src/ResourceTable.svelte"
     },
+    "./SearchField": {
+      "svelte": "./src/SearchField.svelte",
+      "default": "./src/SearchField.svelte"
+    },
     "./Select": {
       "svelte": "./src/Select.svelte",
       "default": "./src/Select.svelte"
+    },
+    "./SelectA": {
+      "svelte": "./src/SelectA.svelte",
+      "default": "./src/SelectA.svelte"
+    },
+    "./SelectB": {
+      "svelte": "./src/SelectB.svelte",
+      "default": "./src/SelectB.svelte"
+    },
+    "./SelectC": {
+      "svelte": "./src/SelectC.svelte",
+      "default": "./src/SelectC.svelte"
     },
     "./Slider": {
       "svelte": "./src/Slider.svelte",
@@ -109,9 +145,33 @@
       "svelte": "./src/SmartGridView.svelte",
       "default": "./src/SmartGridView.svelte"
     },
-    "./SortHeading": {
-      "svelte": "./src/SortHeading.svelte",
-      "default": "./src/SortHeading.svelte"
+    "./Spinner": {
+      "svelte": "./src/Spinner.svelte",
+      "default": "./src/Spinner.svelte"
+    },
+    "./SplitTabs": {
+      "svelte": "./src/SplitTabs.svelte",
+      "default": "./src/SplitTabs.svelte"
+    },
+    "./StepperA": {
+      "svelte": "./src/StepperA.svelte",
+      "default": "./src/StepperA.svelte"
+    },
+    "./StepperB": {
+      "svelte": "./src/StepperB.svelte",
+      "default": "./src/StepperB.svelte"
+    },
+    "./StepperZ": {
+      "svelte": "./src/StepperZ.svelte",
+      "default": "./src/StepperZ.svelte"
+    },
+    "./TabA": {
+      "svelte": "./src/TabA.svelte",
+      "default": "./src/TabA.svelte"
+    },
+    "./TabB": {
+      "svelte": "./src/TabB.svelte",
+      "default": "./src/TabB.svelte"
     },
     "./TextboxA": {
       "svelte": "./src/TextboxA.svelte",
@@ -125,13 +185,29 @@
       "svelte": "./src/TextboxC.svelte",
       "default": "./src/TextboxC.svelte"
     },
+    "./TimePickerA": {
+      "svelte": "./src/TimePickerA.svelte",
+      "default": "./src/TimePickerA.svelte"
+    },
+    "./TimePickerB": {
+      "svelte": "./src/TimePickerB.svelte",
+      "default": "./src/TimePickerB.svelte"
+    },
     "./TextEditor": {
       "svelte": "./src/TextEditor.svelte",
       "default": "./src/TextEditor.svelte"
     },
+    "./Toast": {
+      "svelte": "./src/Toast.svelte",
+      "default": "./src/Toast.svelte"
+    },
     "./Toggle": {
       "svelte": "./src/Toggle.svelte",
       "default": "./src/Toggle.svelte"
+    },
+    "./ToggleField": {
+      "svelte": "./src/ToggleField.svelte",
+      "default": "./src/ToggleField.svelte"
     },
     "./Tooltip": {
       "svelte": "./src/Tooltip.svelte",
@@ -140,6 +216,46 @@
     "./UploadPanel": {
       "svelte": "./src/UploadPanel.svelte",
       "default": "./src/UploadPanel.svelte"
+    },
+    "./extensions/ClearAction": {
+      "svelte": "./src/extensions/ClearAction.svelte",
+      "default": "./src/extensions/ClearAction.svelte"
+    },
+    "./extensions/CursorPagination": {
+      "svelte": "./src/extensions/CursorPagination.svelte",
+      "default": "./src/extensions/CursorPagination.svelte"
+    },
+    "./extensions/FilterRow": {
+      "svelte": "./src/extensions/FilterRow.svelte",
+      "default": "./src/extensions/FilterRow.svelte"
+    },
+    "./extensions/OffsetPaginationA": {
+      "svelte": "./src/extensions/OffsetPaginationA.svelte",
+      "default": "./src/extensions/OffsetPaginationA.svelte"
+    },
+    "./extensions/OffsetPaginationB": {
+      "svelte": "./src/extensions/OffsetPaginationB.svelte",
+      "default": "./src/extensions/OffsetPaginationB.svelte"
+    },
+    "./extensions/RatingStar": {
+      "svelte": "./src/extensions/RatingStar.svelte",
+      "default": "./src/extensions/RatingStar.svelte"
+    },
+    "./extensions/RevealAction": {
+      "svelte": "./src/extensions/RevealAction.svelte",
+      "default": "./src/extensions/RevealAction.svelte"
+    },
+    "./extensions/SortHeading": {
+      "svelte": "./src/extensions/SortHeading.svelte",
+      "default": "./src/extensions/SortHeading.svelte"
+    },
+    "./extensions/StepperHeader": {
+      "svelte": "./src/extensions/StepperHeader.svelte",
+      "default": "./src/extensions/StepperHeader.svelte"
+    },
+    "./extensions/TabHeader": {
+      "svelte": "./src/extensions/TabHeader.svelte",
+      "default": "./src/extensions/TabHeader.svelte"
     },
     "./utils": {
       "import": "./src/utils.ts",
