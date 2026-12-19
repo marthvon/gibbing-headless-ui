@@ -143,10 +143,10 @@
 <div bind:this={parentEl} class={ify("layers w-full h-full", className)}>
   <div class="layer w-full h-full"><slot /></div>
   <div draggable={false} bind:this={containerEl} class={ify("flex layer overflow-hidden transition-all border-slate-200", styles[0], modalClass)}>
-    <article draggable={false} class={ify("flex flex-col shrink w-full h-full select-none drag-none", side == "b" ? "pt-4" : (side == "t" && "pb-4"))}><slot name="modal" /></article>
+    <article draggable={false} class="flex flex-col grow basis-0 min-h-0 min-w-0 overflow-hidden select-none drag-none"><slot name="modal" /></article>
     <button type="button" aria-label="Resize panel" bind:this={draggableEl} draggable={false}
       on:dragstart={disable} on:mousedown={handleMouseDown} on:touchstart={handleTouchStart} on:click={(e) => e.preventDefault()}
-      class={ify("flex sticky touch-none gap-1 p-1 bg-slate-100 border-slate-400", styles[1], dragClass)}>
+      class={ify("flex shrink-0 touch-none gap-1 p-1 bg-slate-100 border-slate-400", styles[1], dragClass)}>
       {#if side == "l" || side == "r"}
         <svg class={ify("my-auto h-1/4", side == "r" && "-scale-x-100")} height="100%" width="12" preserveAspectRatio="none" viewBox="0 0 16 80">
           <line x1="4" y1="25" x2="4" y2="55" stroke="#64748b" stroke-width="4" stroke-linecap="round" />

@@ -10,7 +10,7 @@ export default function Card({ image, className, cardClass, interact=Interact.HO
 }) {
   const id = "--tw-flip-card-"+useId();
   return (<article className={ify("group layers w-full drop-shadow-2xl", className)}>
-    { (interact & Interact.CLICK) !== 0 && <input type="checkbox" id={"--tw-flip-card-"+id} className="peer ghost-node" /> }
+    { (interact & Interact.CLICK) !== 0 && <input type="checkbox" id={id} className="peer ghost-node" /> }
     <label htmlFor={id} className={ify(
       "layer backface-hidden transition-all h-full w-full",
       cardClass, (interact & Interact.HOVER) && "group-hover:flip-xform", (interact & Interact.CLICK) && "peer-checked:flip-xform cursor-pointer"

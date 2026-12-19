@@ -16,7 +16,7 @@
   <input type="checkbox" {id} class="peer ghost-node" />
   <div class="layer w-full h-full"><slot name="image" /></div>
   <label for={id} class={ify(
-    "layer w-full h-full transition-all to-transparent", cardClass, styles[0],
+    "layer w-full h-full transition-gradient to-transparent", cardClass, styles[0],
     from_color, (interact & Interact.HOVER) && "group-hover:bg-full", (interact & Interact.CLICK) && "peer-checked:bg-full cursor-pointer"
   )}></label>
   <label for={id} class={ify(

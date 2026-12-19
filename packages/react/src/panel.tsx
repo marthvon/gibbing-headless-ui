@@ -138,8 +138,8 @@ export default function Panel({
   return (<div ref={parent} className={ify("layers w-full h-full",className)}>
     <div className="layer w-full h-full">{ children }</div>
     <div draggable={false} onDragStart={disable} ref={container} className={ify("flex layer overflow-hidden transition-all border-slate-200",styles[0],modalClass)}>
-      <article draggable={false} onDragStart={disable} className={ify("flex flex-col shrink w-full h-full select-none drag-none", side=='b'?'pt-4':(side=='t'&&'pb-4'))}>{ modal }</article>
-      <div draggable={false} onDragStart={disable} onMouseDown={handleMouseDown} onTouchStart={handleTouchStart} ref={draggable} className={ify("flex sticky touch-none gap-1 p-1 bg-slate-100 border-slate-400",styles[1],dragClass)}>
+      <article draggable={false} onDragStart={disable} className="flex flex-col grow basis-0 min-h-0 min-w-0 overflow-hidden select-none drag-none">{ modal }</article>
+      <div draggable={false} onDragStart={disable} onMouseDown={handleMouseDown} onTouchStart={handleTouchStart} ref={draggable} className={ify("flex shrink-0 touch-none gap-1 p-1 bg-slate-100 border-slate-400",styles[1],dragClass)}>
         {(side=='l'||side=='r')? <svg className={ify("my-auto h-1/4",side=='r'&&'-scale-x-100')} height="100%" width="12" preserveAspectRatio="none" viewBox="0 0 16 80">
           <line x1="4" y1="25" x2="4" y2="55" stroke="#64748b" strokeWidth="4" strokeLinecap="round" />
           <line x1="12" y1="10" x2="12" y2="70" stroke="#64748b" strokeWidth="4" strokeLinecap="round" />

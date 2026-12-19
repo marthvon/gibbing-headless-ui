@@ -45,21 +45,21 @@ export default function FileViewer({
   frameClass, textClass, fallback, loading, failure, soundOnly, prev, next, children, onPrev, onNext, onError
 }: FileViewerProps) {
   const shown = kind ?? fileKind(name, type);
-  const [loaded, setLoaded] = useState(false);
-  const [problem, setProblem] = useState<FileError | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const loaded = loadedSrc === src;
+  const [failed, setFailed] = useState<{ src: string; error: FileError } | null>(null);
+  const problem = failed?.src === src ? failed.error : null;
   const [noPicture, setNoPicture] = useState(false);
   const [fetched, setFetched] = useState<string | null>(null);
   const latest = useRef(onError);
   latest.current = onError;
 
   function fail(error: FileError) {
-    setProblem(error);
+    setFailed({ src, error });
     latest.current?.(error);
   }
 
   useEffect(() => {
-    setLoaded(false);
-    setProblem(null);
     setNoPicture(false);
     setFetched(null);
     if ((shown !== "text" && shown !== "html") || content !== undefined) return;
@@ -86,7 +86,7 @@ export default function FileViewer({
     body = (
       <>
         {poster && !loaded ? <img src={poster} alt="" aria-hidden="true" className={ify("file-viewer-poster", posterClass)} /> : null}
-        {problem ? null : <img src={src} alt={name} className={ify("file-viewer-media", mediaClass)} onLoad={() => setLoaded(true)} onError={() => fail("image")} />}
+        {problem ? null : <img src={src} alt={name} className={ify("file-viewer-media", mediaClass)} onLoad={() => setLoadedSrc(src)} onError={() => fail("image")} />}
       </>
     );
   else if (shown === "video")

@@ -13,8 +13,10 @@ export function placePopover(event: Event, anchor: HTMLElement | null | undefine
   const box = menu.getBoundingClientRect();
   menu.style.top = `${at.bottom + box.height + 4 <= innerHeight ? at.bottom + 4 : Math.max(4, at.top - box.height - 4)}px`;
   menu.style.left = `${Math.max(4, align === "end" ? at.right - box.width : Math.min(at.left, innerWidth - box.width - 4))}px`;
-  const close = () => menu.hidePopover();
-  addEventListener("scroll", close, { capture: true, once: true });
+  const close = (scrolled: Event) => {
+    if (!(scrolled.target instanceof Node && menu.contains(scrolled.target))) menu.hidePopover();
+  };
+  addEventListener("scroll", close, { capture: true });
   menu.addEventListener("toggle", () => removeEventListener("scroll", close, { capture: true }), { once: true });
 }
 
