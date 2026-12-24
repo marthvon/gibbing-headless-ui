@@ -118,3 +118,33 @@ export enum RadioServerFrame {
   PLAIN="radio-plain",
   BORDERED="radio-bordered"
 }
+
+export enum CalendarServerPreset {
+  LEFT="calendar-align-left",
+  MIDDLE="calendar-align-middle",
+  RIGHT="calendar-align-right"
+}
+
+export enum CalendarServerLayout {
+  MONTH="calendar-layout-month",
+  WEEK="calendar-layout-week",
+  DAY="calendar-layout-day",
+  AUTO="calendar-layout-auto"
+}
+
+export enum CalendarServerNav {
+  AFTER="calendar-nav-after",
+  AROUND="calendar-nav-around",
+  BEFORE="calendar-nav-before"
+}
+
+export enum CalendarServerTransition {
+  SLIDE="calendar-slide",
+  FADE="calendar-fade",
+  NONE="calendar-cut"
+}
+
+export enum ActivityServerPreset {
+  TIMELINE="activity-timeline",
+  LIST="activity-list"
+}

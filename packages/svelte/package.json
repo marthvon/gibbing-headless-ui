@@ -25,9 +25,17 @@
     "svelte": "^5.0.0"
   },
   "exports": {
+    "./ActivityTimeline": {
+      "svelte": "./src/ActivityTimeline.svelte",
+      "default": "./src/ActivityTimeline.svelte"
+    },
     "./Breadcrumbs": {
       "svelte": "./src/Breadcrumbs.svelte",
       "default": "./src/Breadcrumbs.svelte"
+    },
+    "./Calendar": {
+      "svelte": "./src/Calendar.svelte",
+      "default": "./src/Calendar.svelte"
     },
     "./CardA": {
       "svelte": "./src/CardA.svelte",
@@ -217,6 +225,34 @@
       "svelte": "./src/UploadPanel.svelte",
       "default": "./src/UploadPanel.svelte"
     },
+    "./extensions/ActivityAvatar": {
+      "svelte": "./src/extensions/ActivityAvatar.svelte",
+      "default": "./src/extensions/ActivityAvatar.svelte"
+    },
+    "./extensions/ActivityEntry": {
+      "svelte": "./src/extensions/ActivityEntry.svelte",
+      "default": "./src/extensions/ActivityEntry.svelte"
+    },
+    "./extensions/ActivityMarker": {
+      "svelte": "./src/extensions/ActivityMarker.svelte",
+      "default": "./src/extensions/ActivityMarker.svelte"
+    },
+    "./extensions/ActivitySkeleton": {
+      "svelte": "./src/extensions/ActivitySkeleton.svelte",
+      "default": "./src/extensions/ActivitySkeleton.svelte"
+    },
+    "./extensions/ActivityTime": {
+      "svelte": "./src/extensions/ActivityTime.svelte",
+      "default": "./src/extensions/ActivityTime.svelte"
+    },
+    "./extensions/CalendarReminder": {
+      "svelte": "./src/extensions/CalendarReminder.svelte",
+      "default": "./src/extensions/CalendarReminder.svelte"
+    },
+    "./extensions/CalendarWheel": {
+      "svelte": "./src/extensions/CalendarWheel.svelte",
+      "default": "./src/extensions/CalendarWheel.svelte"
+    },
     "./extensions/ClearAction": {
       "svelte": "./src/extensions/ClearAction.svelte",
       "default": "./src/extensions/ClearAction.svelte"
@@ -273,9 +309,17 @@
       "import": "./src/_internal/sorts.ts",
       "types": "./src/_internal/sorts.ts"
     },
+    "./types/ActivityTimeline": {
+      "types": "./src/_internal/activity.ts",
+      "import": "./src/_internal/activity.ts"
+    },
+    "./types/Calendar": {
+      "types": "./src/_internal/calendar.ts",
+      "import": "./src/_internal/calendar.ts"
+    },
     "./types/DatePicker": {
-      "types": "./src/_internal/date_picker.ts",
-      "import": "./src/_internal/date_picker.ts"
+      "types": "./src/_internal/calendar.ts",
+      "import": "./src/_internal/calendar.ts"
     },
     "./presets.client": {
       "import": "./src/presets.client.ts"

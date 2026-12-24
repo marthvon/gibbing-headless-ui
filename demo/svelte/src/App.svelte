@@ -1,7 +1,15 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import Combobox, { type ComboOption } from "@marthvon/gibbing-headless-ui-svelte/Combobox";
+  import ActivityTimeline, { type ActivityData } from "@marthvon/gibbing-headless-ui-svelte/ActivityTimeline";
+  import ActivityAvatar from "@marthvon/gibbing-headless-ui-svelte/extensions/ActivityAvatar";
+  import ActivityEntry from "@marthvon/gibbing-headless-ui-svelte/extensions/ActivityEntry";
+  import ActivityMarker from "@marthvon/gibbing-headless-ui-svelte/extensions/ActivityMarker";
+  import ActivitySkeleton from "@marthvon/gibbing-headless-ui-svelte/extensions/ActivitySkeleton";
   import Breadcrumbs from "@marthvon/gibbing-headless-ui-svelte/Breadcrumbs";
+  import Calendar, {
+    type CalendarDay, type CalendarDayOptions, type CalendarReminderData, type CalendarWeekday, type WeekdayCtx
+  } from "@marthvon/gibbing-headless-ui-svelte/Calendar";
   import CardA from "@marthvon/gibbing-headless-ui-svelte/CardA";
   import CardB from "@marthvon/gibbing-headless-ui-svelte/CardB";
   import DatePicker from "@marthvon/gibbing-headless-ui-svelte/DatePicker";
@@ -22,6 +30,8 @@
   import OffsetPaginationB from "@marthvon/gibbing-headless-ui-svelte/extensions/OffsetPaginationB";
   import CursorPagination from "@marthvon/gibbing-headless-ui-svelte/extensions/CursorPagination";
   import RevealAction from "@marthvon/gibbing-headless-ui-svelte/extensions/RevealAction";
+  import CalendarReminder from "@marthvon/gibbing-headless-ui-svelte/extensions/CalendarReminder";
+  import CalendarWheel from "@marthvon/gibbing-headless-ui-svelte/extensions/CalendarWheel";
   import ClearAction from "@marthvon/gibbing-headless-ui-svelte/extensions/ClearAction";
   import PasswordField from "@marthvon/gibbing-headless-ui-svelte/PasswordField";
   import PhoneField from "@marthvon/gibbing-headless-ui-svelte/PhoneField";
@@ -59,8 +69,8 @@
   import { Z } from "@marthvon/gibbing-headless-ui-svelte/utils";
   import UploadPanel, { type Upload } from "@marthvon/gibbing-headless-ui-svelte/UploadPanel";
   import {
-    CardPreset, DisclosurePreset, DropdownBPreset, DropdownPreset, Interact, LoaderPreset, ModalPreset, PanelPreset, RadioFrame, RadioLayout, RadioPreset, SpinnerPreset,
-    TabPreset, ToastPreset, TooltipPreset
+    ActivityPreset, CalendarLayout, CalendarNav, CalendarPreset, CalendarTransition, CardPreset, DisclosurePreset, DropdownBPreset, DropdownPreset, Interact, LoaderPreset, ModalPreset, PanelPreset,
+    RadioFrame, RadioLayout, RadioPreset, SpinnerPreset, TabPreset, ToastPreset, TooltipPreset
   } from "@marthvon/gibbing-headless-ui-svelte/presets.client";
   import { FILTER_SIZE, WIDE_SIZE } from "@marthvon/gibbing-headless-ui-svelte/filters";
   import { headerSort, type Sort, type SortDirection } from "@marthvon/gibbing-headless-ui-svelte/sorts";
@@ -84,9 +94,142 @@
   const STANDINGS = [{ value: "active", label: "Active" }, { value: "away", label: "Away" }];
   const YEARS = [...new Set(PEOPLE.map((person) => person.joined.slice(0, 4)))].sort().map((year) => ({ value: year, label: year }));
   const FOLDERS = [{ value: "invoices", label: "Invoices" }, { value: "contracts", label: "Contracts" }, { value: "photos", label: "Photos" }];
+  const NOW = new Date();
+  const dayOf = (months: number, day: number) => {
+    const at = new Date(NOW.getFullYear(), NOW.getMonth() + months, day);
+    return `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, "0")}-${String(at.getDate()).padStart(2, "0")}`;
+  };
+  const AGENDA: Record<string, CalendarDayOptions> = {
+    [dayOf(-1, 28)]: { reminders: [{ label: "Month-end close", color: "var(--color-zinc-500)" }] },
+    [dayOf(0, 1)]: { reminders: [{ label: "Sprint planning", color: "var(--color-sky-500)" }] },
+    [dayOf(0, 6)]: { reminders: [{ label: "Dentist at 9:30", color: "var(--color-rose-500)" }] },
+    [dayOf(0, 12)]: { reminders: [{ label: "Release 2.1", color: "var(--color-emerald-500)" }, { label: "Retro", color: "var(--color-amber-500)" }] },
+    [dayOf(0, 17)]: { reminders: [{ label: "Royal Hobart Regatta (public holiday in southern Tasmania)" }] },
+    [dayOf(0, 20)]: { reminders: [
+      { label: "Standup", color: "var(--color-sky-500)" }, { label: "Lunch with Ada", color: "var(--color-amber-500)" },
+      { label: "Design review", color: "var(--color-indigo-500)" }, { label: "Gym", color: "var(--color-emerald-500)" }
+    ] },
+    [dayOf(0, 26)]: { reminders: [{ label: "Board meeting", color: "var(--color-indigo-500)" }] },
+    [dayOf(1, 1)]: { reminders: [{ label: "Quarterly report due", color: "var(--color-rose-500)" }] }
+  };
+  type Task = CalendarReminderData & { time?: string; done?: boolean };
+  const TASKS: Record<string, CalendarDayOptions<Task>> = {
+    [dayOf(0, 3)]: { reminders: [{ label: "Pay rent", time: "09:00", done: true, color: "var(--color-emerald-500)" }] },
+    [dayOf(0, 9)]: { reminders: [{ label: "Flight to Hobart", time: "07:40", color: "var(--color-sky-500)" }, { label: "Hotel check-in", time: "15:00", color: "var(--color-amber-500)" }] },
+    [dayOf(0, 14)]: { reminders: [{ label: "Quarterly planning with the whole product team", time: "10:00", color: "var(--color-indigo-500)" }] },
+    [dayOf(0, 22)]: { reminders: [
+      { label: "Dentist", time: "16:30", color: "var(--color-rose-500)" }, { label: "Call Ada", done: true, color: "var(--color-amber-500)" },
+      { label: "Groceries", color: "var(--color-emerald-500)" }, { label: "Gym", time: "18:00", color: "var(--color-sky-500)" }
+    ] },
+    [dayOf(0, 28)]: { reminders: [{ label: "Invoice due", color: "var(--color-rose-500)" }] },
+    [dayOf(1, 2)]: { reminders: [{ label: "Fly home", time: "19:10", color: "var(--color-sky-500)" }] }
+  };
+  const around = (days: number) => dayOf(0, NOW.getDate() + days);
+  const SCHEDULE: Record<string, CalendarDayOptions> = {
+    [around(-2)]: { reminders: [{ label: "Team offsite", color: "var(--color-indigo-500)" }, { label: "Flight to Hobart", start: "07:40", end: "09:10", color: "var(--color-sky-500)" }] },
+    [around(-1)]: { reminders: [
+      { label: "Standup", start: "09:00", end: "09:15", color: "var(--color-sky-500)" }, { label: "Design review", start: "13:00", end: "14:30", color: "var(--color-indigo-500)" },
+      { label: "1:1 with Ada", start: "14:00", end: "14:45", color: "var(--color-amber-500)" }
+    ] },
+    [around(0)]: { reminders: [
+      { label: "Ship week", color: "var(--color-emerald-500)" }, { label: "Standup", start: "09:00", end: "09:15", color: "var(--color-sky-500)" },
+      { label: "Focus time", start: "10:00", end: "12:00", color: "var(--color-zinc-500)" }, { label: "Lunch with Grace", start: "12:30", end: "13:30", color: "var(--color-amber-500)" },
+      { label: "Release 2.1", start: "15:00", end: "16:30", color: "var(--color-emerald-500)" }, { label: "Write the release notes", start: "15:30", end: "16:30", color: "var(--color-rose-500)" }
+    ] },
+    [around(1)]: { reminders: [{ label: "Dentist", start: "09:30", end: "10:15", color: "var(--color-rose-500)" }, { label: "Retro", start: "16:00", end: "17:00", color: "var(--color-amber-500)" }] },
+    [around(2)]: { reminders: [{ label: "Board meeting", start: "11:00", end: "12:30", color: "var(--color-indigo-500)" }, { label: "Gym", start: "18:00", color: "var(--color-emerald-500)" }] },
+    [around(4)]: { reminders: [{ label: "Quarterly report due", color: "var(--color-rose-500)" }] }
+  };
+  const SHORT_DAY = new Intl.DateTimeFormat(undefined, { weekday: "short" });
+  const clock24 = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
+  const CALENDAR_PRESETS: [CalendarPreset, string][] = [[CalendarPreset.LEFT, "LEFT"], [CalendarPreset.MIDDLE, "MIDDLE"], [CalendarPreset.RIGHT, "RIGHT"]];
+  const CALENDAR_LAYOUTS: [CalendarLayout, string][] = [[CalendarLayout.AUTO, "AUTO"], [CalendarLayout.MONTH, "MONTH"], [CalendarLayout.WEEK, "WEEK"], [CalendarLayout.DAY, "DAY"]];
+  const CALENDAR_NAVS: [CalendarNav, string][] = [[CalendarNav.AFTER, "AFTER"], [CalendarNav.AROUND, "AROUND"], [CalendarNav.BEFORE, "BEFORE"]];
+  const CALENDAR_TRANSITIONS: [CalendarTransition, string][] = [[CalendarTransition.SLIDE, "SLIDE"], [CalendarTransition.FADE, "FADE"], [CalendarTransition.NONE, "NONE"]];
+  const TIMELINE: Record<string, CalendarDayOptions> = {
+    ...SCHEDULE,
+    [around(1)]: { reminders: [
+      { label: "Dentist", start: "09:30", end: "10:15", color: "var(--color-rose-500)" },
+      { label: "Interview: senior frontend engineer, with design and product", start: "13:00", end: "13:30", color: "var(--color-violet-500)" },
+      { label: "Retro", start: "16:00", end: "17:00", color: "var(--color-amber-500)" }
+    ] }
+  };
+  const WEEK_STARTS: [CalendarWeekday | undefined, string][] = [[undefined, "LOCALE"], [0, "SUNDAY"], [1, "MONDAY"]];
+  const OUTSIDE_DAYS: [boolean, string][] = [[true, "SHOW"], [false, "HIDE"]];
+  const SUN_SAT: Record<number, string> = { 0: "text-red-500", 6: "text-sky-600" };
+  type WeekdayLook = {
+    dayClass?: (day: CalendarDay) => string | false;
+    dayTextClass?: (day: CalendarDay) => string | false | undefined;
+    weekdayTextClass?: (weekday: WeekdayCtx) => string | false | undefined;
+  };
+  const WEEKDAY_LOOKS: [string, WeekdayLook][] = [
+    ["PLAIN", {}],
+    ["GREY WEEKENDS", {
+      dayClass: (day) => day.weekend && "bg-zinc-50",
+      dayTextClass: (day) => day.weekend && "text-zinc-400",
+      weekdayTextClass: (weekday) => weekday.weekend && "text-zinc-400"
+    }],
+    ["SUN RED, SAT BLUE", { dayTextClass: (day) => SUN_SAT[day.weekday], weekdayTextClass: (weekday) => SUN_SAT[weekday.weekday] }]
+  ];
+  const describeDay = (day: CalendarDay) => `${day.iso}: weekday ${day.weekday}${day.weekend ? " (weekend)" : ""}, month ${day.month} of ${day.year}${day.inMonth ? "" : ", adjacent month"}`;
+  type ActivityKind = "comment" | "status" | "label" | "commit" | "assign" | "close";
+  type Activity = ActivityData & { kind: ActivityKind; actor: string; verb: string; target: string; after?: string; text?: string };
+  type Notice = ActivityData & { actor: string; text: string; unread?: boolean; avatar?: string };
+  const ACTORS = ["Ada Lovelace", "Alan Turing", "Grace Hopper", "Katherine Johnson", "Edsger Dijkstra", "Barbara Liskov"];
+  const ACTIVITY_KINDS: ActivityKind[] = ["comment", "status", "label", "commit", "assign", "close"];
+  const ACTIVITY_COLORS: Record<ActivityKind, string | undefined> = {
+    comment: undefined, status: "var(--color-indigo-500)", label: "var(--color-amber-500)", commit: "var(--color-zinc-500)", assign: "var(--color-sky-500)", close: "var(--color-emerald-500)"
+  };
+  const WORK_ITEMS = ["Checkout bug", "#128 Flaky upload test", "Release 2.1", "Dark mode", "Search ranking", "Onboarding emails"];
+  const REPLIES = [
+    "I can reproduce this in Safari 17 only; Chrome and Firefox are fine.",
+    "Pushed a fix behind a flag. Can someone check it on staging?",
+    "Looks good to me, let's ship it with the next release.",
+    "We should cover the empty state with a test before merging."
+  ];
+  const ACTIVITY_PRESETS: [ActivityPreset, string][] = [[ActivityPreset.TIMELINE, "TIMELINE"], [ActivityPreset.LIST, "LIST"]];
+  const FEED_PAGES = 5;
+  const FEED_SIZE = 8;
+  const minutesAgo = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000).toISOString();
+  const avatarOf = (from: string, to: string) => `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="40" height="40" fill="url(#g)"/><circle cx="20" cy="16" r="7" fill="#fff" fill-opacity=".85"/><path d="M6 40c1.5-8 7.5-12 14-12s12.5 4 14 12z" fill="#fff" fill-opacity=".85"/></svg>`
+  )}`;
+  const AVATARS: Record<string, string> = {
+    "Ada Lovelace": avatarOf("#818cf8", "#4338ca"), "Grace Hopper": avatarOf("#fb7185", "#be123c"), "Barbara Liskov": avatarOf("#34d399", "#047857")
+  };
+  function activityPage(page: number): Activity[] {
+    return Array.from({ length: FEED_SIZE }, (_, at) => {
+      const n = page * FEED_SIZE + at;
+      const kind = ACTIVITY_KINDS[n % ACTIVITY_KINDS.length];
+      const item: Activity = {
+        id: `activity-${n}`, at: minutesAgo(9 * n * n + 17 * n + 3), kind, actor: ACTORS[(n * 5) % ACTORS.length], verb: "closed",
+        target: WORK_ITEMS[(n * 7) % WORK_ITEMS.length], color: ACTIVITY_COLORS[kind]
+      };
+      if (kind === "comment") return { ...item, verb: "commented on", text: REPLIES[n % REPLIES.length] };
+      if (kind === "status") return { ...item, verb: "moved", after: "to In review" };
+      if (kind === "label") return { ...item, verb: "added the bug label to" };
+      if (kind === "commit") return { ...item, verb: `pushed ${2 + (n % 4)} commits to` };
+      if (kind === "assign") return { ...item, verb: `assigned ${ACTORS[(n * 5 + 2) % ACTORS.length]} to` };
+      return item;
+    });
+  }
+  const RECENT: ActivityData[] = [
+    { id: "recent-1", at: minutesAgo(2), label: "Nightly backup finished", color: "var(--color-emerald-500)" },
+    { id: "recent-2", at: minutesAgo(47), label: "Ada Lovelace signed in from a new device", color: "var(--color-amber-500)" },
+    { id: "recent-3", at: minutesAgo(60 * 5), label: "Invoice #1042 was paid", color: "var(--color-sky-500)" },
+    { id: "recent-4", at: minutesAgo(60 * 27), label: "The workspace plan changed from Starter to Team" },
+    { id: "recent-5", at: minutesAgo(60 * 51), label: "Grace Hopper invited Alan Turing and Katherine Johnson to the workspace", color: "var(--color-indigo-500)" },
+    { id: "recent-6", at: minutesAgo(60 * 24 * 12), label: "Workspace created" }
+  ];
+  const NOTICES: Notice[] = [
+    { id: "notice-1", at: minutesAgo(1), actor: "Grace Hopper", text: "mentioned you in the Release 2.1 notes", unread: true, avatar: AVATARS["Grace Hopper"] },
+    { id: "notice-2", at: minutesAgo(34), actor: "Alan Turing", text: "replied to your comment on Checkout bug", unread: true },
+    { id: "notice-3", at: minutesAgo(190), actor: "Katherine Johnson", text: "approved your expense report", avatar: "data:image/png;base64,broken" },
+    { id: "notice-4", at: minutesAgo(60 * 30), actor: "Barbara Liskov", text: "shared the Q3 roadmap with you", avatar: AVATARS["Barbara Liskov"] }
+  ];
   const LONG_GUIDE = "We send a confirmation link to this address, and it expires after 24 hours. If it doesn't arrive, check your spam folder or ask for a new one from the sign-in page.\n\nPersonal addresses work too, but a work address lets your team find and invite you. You can change it later in your account settings, and we will confirm the new address the same way.";
   const COMPONENTS = [
-    "Breadcrumbs", "CardA", "CardB", "Combobox", "DatePicker", "DatePickerInput", "Digitbox", "Disclosure", "DualSlider", "FieldGuide",
+    "ActivityTimeline", "Breadcrumbs", "Calendar", "CardA", "CardB", "Combobox", "DatePicker", "DatePickerInput", "Digitbox", "Disclosure", "DualSlider", "FieldGuide",
     "FileViewer", "FilterRow", "GridView", "ImageCarousel", "Modal", "Pagination", "Panel", "PasswordField", "PhoneField", "QrCode", "RadioGroup", "Rating", "ResourceTable", "SearchField",
     "Select & Dropdown", "Slider", "SmartGridView", "SortHeading", "Spinner", "SplitTabs", "StepperA", "StepperB", "StepperZ", "TabA", "TabB", "TextEditor", "TextboxA", "TextboxB", "TextboxC", "TimePickerA", "TimePickerB",
     "Toast", "Toggle", "ToggleField", "Tooltip", "UploadPanel"
@@ -130,6 +273,66 @@
   let fruits: string[] = ["banana"];
   let clearableFruit = "";
   let date = "";
+  let calendarPreset = CalendarPreset.LEFT;
+  let plannerPreset = CalendarPreset.LEFT;
+  let plannerNote = "";
+  const plannerDays = (day: CalendarDay): CalendarDayOptions<Task> | undefined => day.weekend
+    ? { reminders: TASKS[day.iso]?.reminders, onclick: () => (plannerNote = `${day.iso} is a weekend: closed, pick a weekday`) }
+    : TASKS[day.iso];
+  const pickPlanned = (iso: string) => {
+    date = iso;
+    plannerNote = `Picked ${iso}`;
+  };
+  let calendarNote = "click a day";
+  let calendarRange = "";
+  let overrideNote = "click a day";
+  let viewLayout = CalendarLayout.AUTO;
+  let viewNav = CalendarNav.AFTER;
+  let viewTransition = CalendarTransition.SLIDE;
+  let viewNote = "click a day";
+  let viewRange = "";
+  let birthday = "";
+  let weekStartPick: CalendarWeekday | undefined = undefined;
+  let outsidePick = true;
+  let lookName = "PLAIN";
+  let timelineNote = "click a reminder";
+  let feed: Activity[] = [];
+  let feedPage = 0;
+  let feedLoading = false;
+  let feedCalls = 0;
+  let feedError = "";
+  let failNext = false;
+  let feedPreset: ActivityPreset = ActivityPreset.TIMELINE;
+  let feedTimer: ReturnType<typeof setTimeout> | undefined;
+  $: feedHasNext = feedPage < FEED_PAGES;
+
+  function loadFeed() {
+    feedCalls += 1;
+    feedLoading = true;
+    feedError = "";
+    const page = feedPage;
+    const fail = failNext;
+    feedTimer = setTimeout(() => {
+      feedLoading = false;
+      if (fail) {
+        failNext = false;
+        feedError = "Could not load more activity.";
+        return;
+      }
+      feed = [...feed, ...activityPage(page)];
+      feedPage = page + 1;
+    }, 700);
+  }
+
+  function restartFeed() {
+    clearTimeout(feedTimer);
+    feed = [];
+    feedPage = 0;
+    feedLoading = false;
+    feedError = "";
+    feedCalls = 0;
+  }
+  $: look = WEEKDAY_LOOKS.find(([name]) => name === lookName)?.[1] ?? {};
   let clockTime = "09:30";
   let clockLong = "";
   let wheelTime = "14:45";
@@ -362,6 +565,15 @@
     <button type="button" class="select-option rounded-md" onclick={() => { picked = item; close(); }}>{item}</button>
   {/each}
 {/snippet}
+{#snippet activityIcon(kind: ActivityKind)}
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    {#if kind === "status"}<path d="M3 8h10M9 4l4 4-4 4" />
+    {:else if kind === "label"}<path d="M2.5 2.5h5l6 6-5 5-6-6z" /><circle cx="5.5" cy="5.5" r=".75" />
+    {:else if kind === "commit"}<circle cx="8" cy="8" r="2.75" /><path d="M1.5 8h3.75M10.75 8h3.75" />
+    {:else if kind === "assign"}<circle cx="8" cy="5.5" r="2.75" /><path d="M2.5 14c.6-2.8 2.9-4.5 5.5-4.5s4.9 1.7 5.5 4.5" />
+    {:else}<path d="M3 8.5l3 3 7-7" />{/if}
+  </svg>
+{/snippet}
 {#snippet tileShort()}<div class="h-16 rounded-lg bg-indigo-200"></div>{/snippet}
 {#snippet tileMedium()}<div class="h-24 rounded-lg bg-rose-200"></div>{/snippet}
 {#snippet tileTall()}<div class="h-32 rounded-lg bg-amber-200"></div>{/snippet}
@@ -446,6 +658,59 @@
     </nav>
   </header>
 
+  <section id="ActivityTimeline" data-component="ActivityTimeline" class="demo">
+    <h2 class="demo-title">ActivityTimeline</h2>
+    <figure class="variant"><figcaption>Lazy feed: onmore asks for the next page whenever the end comes within 200px of view, here a fake 700 ms request for 8 events, 5 pages in all · ActivitySkeleton fills the wait · footer shows a Retry when a page fails · end once hasNext is false · {feed.length} events, onmore called {feedCalls}×</figcaption>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div class="flex gap-1.5" role="group" aria-label="Activity preset">
+          {#each ACTIVITY_PRESETS as [value, name] (name)}
+            <button type="button" aria-pressed={feedPreset === value} onclick={() => (feedPreset = value)}
+              class="rounded-md border border-zinc-300 px-2.5 py-1 text-xs aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-white">{name}</button>
+          {/each}
+        </div>
+        <button type="button" aria-pressed={failNext} onclick={() => (failNext = !failNext)}
+          class="rounded-md border border-zinc-300 px-2.5 py-1 text-xs aria-pressed:border-red-700 aria-pressed:bg-red-700 aria-pressed:text-white">Fail the next page</button>
+        <button type="button" onclick={restartFeed} class="rounded-md border border-zinc-300 px-2.5 py-1 text-xs hover:bg-zinc-100">Start over</button>
+      </div>
+      <div class="h-96 overflow-y-auto rounded-xl border border-zinc-200 px-4">
+        <ActivityTimeline items={feed} preset={feedPreset} loading={feedLoading} hasNext={feedHasNext} onmore={loadFeed} end="You're all caught up"
+          className="text-sm [--activity-marker-size:1.75rem]">
+          {#snippet marker(item)}
+            {#if item.kind === "comment"}<ActivityAvatar name={item.actor} src={AVATARS[item.actor]} />
+            {:else}<ActivityMarker color={item.color}>{@render activityIcon(item.kind)}</ActivityMarker>{/if}
+          {/snippet}
+          {#snippet entry(item)}
+            {#snippet reply()}<p class="m-0">{item.text}</p>{/snippet}
+            <ActivityEntry at={item.at} body={item.text ? reply : undefined} bodyClass="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-zinc-700">
+              <b class="font-semibold">{item.actor}</b> {item.verb} <a href="#ActivityTimeline" class="font-medium text-indigo-700 hover:underline">{item.target}</a>{#if item.after}{" "}{item.after}{/if}
+            </ActivityEntry>
+          {/snippet}
+          {#snippet placeholder()}<ActivitySkeleton />{/snippet}
+          {#snippet footer({ loading, more })}
+            {#if feedError && !loading}
+              <div role="alert" class="mb-3 flex items-center justify-between gap-3 rounded-lg bg-red-50 px-3 py-2 text-red-800">
+                {feedError}
+                <button type="button" class="rounded-md border border-red-300 bg-white px-2.5 py-1 text-xs hover:bg-red-100" onclick={more}>Retry</button>
+              </div>
+            {/if}
+          {/snippet}
+        </ActivityTimeline>
+      </div>
+    </figure>
+    <div class="variants mt-6">
+      <figure class="variant"><figcaption>Defaults: items with label, color and at give dots, day headings and relative times that keep themselves current</figcaption>
+        <ActivityTimeline items={RECENT} className="text-sm" />
+      </figure>
+      <figure class="variant"><figcaption>LIST preset with group false: notifications whose ActivityAvatar shows an image, or initials when there is none or it fails to load · itemClass tints unread rows</figcaption>
+        <ActivityTimeline items={NOTICES} preset={ActivityPreset.LIST} group={false} label="Notifications" itemClass={(item) => item.unread && "bg-sky-50"}
+          className="text-sm [--activity-marker-size:2rem]">
+          {#snippet marker(item)}<ActivityAvatar name={item.actor} src={item.avatar} />{/snippet}
+          {#snippet entry(item)}<ActivityEntry at={item.at}><b class="font-semibold">{item.actor}</b> {item.text}</ActivityEntry>{/snippet}
+        </ActivityTimeline>
+      </figure>
+    </div>
+  </section>
+
   <section id="Breadcrumbs" data-component="Breadcrumbs" class="demo">
     <h2 class="demo-title">Breadcrumbs</h2>
     <div class="variants">
@@ -456,6 +721,122 @@
         <Breadcrumbs separator="/" homeIcon="⌂" crumbs={[{ label: "Home", href: "#", home: true }, { label: "Settings", href: "#" }, { label: "Billing", href: "#" }, { label: "Invoices" }]} />
       </figure>
     </div>
+  </section>
+
+  <section id="Calendar" data-component="Calendar" class="demo">
+    <h2 class="demo-title">Calendar</h2>
+    <div class="flex flex-col gap-6">
+      <figure class="variant"><figcaption>Full width: reminders are pills that end in an ellipsis · onview: {calendarRange} · onday: {calendarNote}</figcaption>
+        <div class="flex gap-1.5" role="group" aria-label="Number alignment">
+          {#each CALENDAR_PRESETS as [preset, name] (name)}
+            <button type="button" aria-pressed={calendarPreset === preset} onclick={() => (calendarPreset = preset)}
+              class="rounded-md border border-zinc-300 px-2.5 py-1 text-xs aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-white">{name}</button>
+          {/each}
+        </div>
+        <Calendar label="Agenda" days={AGENDA} preset={calendarPreset} onday={(day) => (calendarNote = describeDay(day))} onview={(view) => (calendarRange = `${view.from} to ${view.to}`)} />
+      </figure>
+      <figure class="variant"><figcaption>Drag the corner to resize: pills from 44rem, dots that open in place from 30rem, compact with tooltips below</figcaption>
+        <div class="max-w-full min-w-48 resize-x overflow-auto rounded-xl border border-dashed border-zinc-300 p-3" style="width: 38rem">
+          <Calendar label="Resizable agenda" days={AGENDA} />
+        </div>
+      </figure>
+    </div>
+    <div class="variants mt-6">
+      <figure class="variant"><figcaption>Compact: dots, hover one for its tooltip; monthTextClass colours the month</figcaption>
+        <Calendar label="Compact agenda" days={AGENDA} monthTextClass="text-red-500" />
+      </figure>
+      <figure class="variant"><figcaption>reminderMini: a bar instead of a dot when compact</figcaption>
+        <Calendar label="Agenda with bars" days={AGENDA}>
+          {#snippet reminderMini(item)}<span class="mx-px inline-block h-1 w-3 rounded-full align-top" style:background-color={item.color ?? "var(--color-violet-500)"}><span class="sr-only">{item.label}</span></span>{/snippet}
+        </Calendar>
+      </figure>
+      <figure class="variant"><figcaption>Days as a function; release day has its own onclick · {overrideNote}</figcaption>
+        <Calendar label="Release calendar" onday={(day) => (overrideNote = describeDay(day))}
+          days={(day) => day.iso === dayOf(0, 12) ? { reminders: AGENDA[day.iso].reminders, onclick: () => (overrideNote = "Release day: its own handler ran instead of onday") } : AGENDA[day.iso]} />
+      </figure>
+    </div>
+    <figure class="variant mt-6"><figcaption>Views: one Calendar that picks month, week or day by its width (AUTO: month from 44rem, week from 30rem, day below) or stays on one. It keeps its date and scroll between views, slides or fades between periods and only renders the period either side · month and year open CalendarWheel · opt-in Today, todayTextClass · drag the corner to resize · onview: {viewRange} · onday: {viewNote}</figcaption>
+      <div class="flex flex-wrap gap-x-4 gap-y-2">
+        <div class="flex gap-1.5" role="group" aria-label="Layout">
+          {#each CALENDAR_LAYOUTS as [value, name] (name)}
+            <button type="button" aria-pressed={viewLayout === value} onclick={() => (viewLayout = value)}
+              class="rounded-md border border-zinc-300 px-2.5 py-1 text-xs aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-white">{name}</button>
+          {/each}
+        </div>
+        <div class="flex gap-1.5" role="group" aria-label="Heading">
+          {#each CALENDAR_NAVS as [value, name] (name)}
+            <button type="button" aria-pressed={viewNav === value} onclick={() => (viewNav = value)}
+              class="rounded-md border border-zinc-300 px-2.5 py-1 text-xs aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-white">{name}</button>
+          {/each}
+        </div>
+        <div class="flex gap-1.5" role="group" aria-label="Transition">
+          {#each CALENDAR_TRANSITIONS as [value, name] (name)}
+            <button type="button" aria-pressed={viewTransition === value} onclick={() => (viewTransition = value)}
+              class="rounded-md border border-zinc-300 px-2.5 py-1 text-xs aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-white">{name}</button>
+          {/each}
+        </div>
+      </div>
+      <div class="max-w-full min-w-48 resize-x overflow-auto rounded-xl border border-dashed border-zinc-300 p-3" style="width: 56rem">
+        <Calendar label="Schedule" days={SCHEDULE} layout={viewLayout} nav={viewNav} transition={viewTransition} today="Today" todayTextClass="bg-red-500 text-white"
+          onday={(day) => (viewNote = describeDay(day))} onview={(range) => (viewRange = `${range.from} to ${range.to}`)}>
+          {#snippet monthPicker(picker)}<CalendarWheel {...picker} />{/snippet}
+          {#snippet yearPicker(picker)}<CalendarWheel {...picker} from={NOW.getFullYear() - 10} to={NOW.getFullYear() + 10} />{/snippet}
+        </Calendar>
+      </div>
+    </figure>
+    <figure class="variant mt-6"><figcaption>layout WEEK, heading AROUND, fading: dayHeading draws the column headings, reminder adds the start time, hourLabel counts 24 hours, startHour scrolls to 07:00</figcaption>
+      <Calendar label="Week planner" layout={CalendarLayout.WEEK} nav={CalendarNav.AROUND} transition={CalendarTransition.FADE} today="This week" days={SCHEDULE} hourLabel={clock24} startHour={7}>
+        {#snippet dayHeading(date)}
+          <span class="flex flex-col items-center leading-tight">
+            <span class={date.today ? "text-lg font-bold text-red-500" : "text-lg"}>{date.day}</span>
+            <span class="text-[0.625rem] uppercase opacity-60">{SHORT_DAY.format(date.date)}</span>
+          </span>
+        {/snippet}
+        {#snippet reminder(item)}<CalendarReminder label={item.start ? `${item.start} ${item.label}` : item.label} color={item.color} />{/snippet}
+      </Calendar>
+    </figure>
+    <div class="variants mt-6">
+      <figure class="variant"><figcaption>layout DAY, heading BEFORE: allDay text, the hours from noon</figcaption>
+        <Calendar label="Day planner" layout={CalendarLayout.DAY} nav={CalendarNav.BEFORE} today="Today" allDay="All day" startHour={12} days={SCHEDULE} />
+      </figure>
+      <figure class="variant"><figcaption>Compact month, heading BEFORE: month and year wheels</figcaption>
+        <Calendar label="Compact wheels" nav={CalendarNav.BEFORE} days={AGENDA}>
+          {#snippet monthPicker(picker)}<CalendarWheel {...picker} />{/snippet}
+          {#snippet yearPicker(picker)}<CalendarWheel {...picker} />{/snippet}
+        </Calendar>
+      </figure>
+    </div>
+    <figure class="variant mt-6"><figcaption>Weekdays: weekStart picks the first column (the locale's by default), outsideDays hides the other months' days, and nothing is grey unless you ask: dayClass styles each day's cell and its week and day columns, dayTextClass its number, weekdayTextClass the weekday names · drag the corner narrower for the week and day views</figcaption>
+      <div class="flex flex-wrap gap-x-4 gap-y-2">
+        <div class="flex gap-1.5" role="group" aria-label="Week starts">
+          {#each WEEK_STARTS as [value, name] (name)}
+            <button type="button" aria-pressed={weekStartPick === value} onclick={() => (weekStartPick = value)}
+              class="rounded-md border border-zinc-300 px-2.5 py-1 text-xs aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-white">{name}</button>
+          {/each}
+        </div>
+        <div class="flex gap-1.5" role="group" aria-label="Outside days">
+          {#each OUTSIDE_DAYS as [value, name] (name)}
+            <button type="button" aria-pressed={outsidePick === value} onclick={() => (outsidePick = value)}
+              class="rounded-md border border-zinc-300 px-2.5 py-1 text-xs aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-white">{name}</button>
+          {/each}
+        </div>
+        <div class="flex gap-1.5" role="group" aria-label="Weekday style">
+          {#each WEEKDAY_LOOKS as [name] (name)}
+            <button type="button" aria-pressed={lookName === name} onclick={() => (lookName = name)}
+              class="rounded-md border border-zinc-300 px-2.5 py-1 text-xs aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-white">{name}</button>
+          {/each}
+        </div>
+      </div>
+      <div class="max-w-full min-w-48 resize-x overflow-auto rounded-xl border border-dashed border-zinc-300 p-3" style="width: 48rem">
+        <Calendar label="Weekdays" days={AGENDA} layout={CalendarLayout.AUTO} weekStart={weekStartPick} outsideDays={outsidePick}
+          dayClass={look.dayClass} dayTextClass={look.dayTextClass} weekdayTextClass={look.weekdayTextClass} />
+      </div>
+    </figure>
+    <figure class="variant mt-6"><figcaption>Timeline: onreminder turns week and day reminders into buttons (click one, or Tab to it and press Enter) · hover or focus a reminder to grow it to fit its text · dayClass tints the weekend columns, weekStart Monday · {timelineNote}</figcaption>
+      <Calendar label="Timeline" layout={CalendarLayout.WEEK} weekStart={1} today="Today" days={TIMELINE}
+        dayClass={(day, part) => day.weekend && part !== "heading" && "bg-zinc-50"}
+        onreminder={(item, day) => (timelineNote = `${item.label}, ${day.iso}${item.start ? ` at ${item.start}` : ""}`)} />
+    </figure>
   </section>
 
   <section id="CardA" data-component="CardA" class="demo">
@@ -538,7 +919,39 @@
       <figure class="variant"><figcaption>Narrow: compact day labels</figcaption>
         <DatePicker label="Narrow" formId="demo-picker-mini" value={date} onchange={(iso) => (date = iso)} className="max-w-52" />
       </figure>
+      <figure class="variant"><figcaption>Month and year wheels (CalendarWheel), heading AROUND, fading{birthday ? ` · ${birthday}` : ""}</figcaption>
+        <DatePicker label="Birthday" formId="demo-picker-birthday" value={birthday} onchange={(iso) => (birthday = iso)} nav={CalendarNav.AROUND} transition={CalendarTransition.FADE}>
+          {#snippet monthPicker(picker)}<CalendarWheel {...picker} />{/snippet}
+          {#snippet yearPicker(picker)}<CalendarWheel {...picker} from={NOW.getFullYear() - 100} to={NOW.getFullYear()} />{/snippet}
+        </DatePicker>
+      </figure>
+      <figure class="variant"><figcaption>weekStart Monday, outsideDays off; dayTextClass and weekdayTextClass colour the weekend</figcaption>
+        <DatePicker label="Monday first" formId="demo-picker-monday" value={date} onchange={(iso) => (date = iso)} weekStart={1} outsideDays={false}
+          dayTextClass={(day) => day.weekend && "text-rose-500"} weekdayTextClass={(weekday) => weekday.weekend && "text-rose-500"} />
+      </figure>
     </div>
+    <figure class="variant mt-6"><figcaption>With reminders: typed tasks drawn through CalendarReminder, a different reminder when compact, weekends refused by their own onclick, monthTextClass, your own ‹ › and Today, and a footer · drag the corner to resize</figcaption>
+      <div class="flex gap-1.5" role="group" aria-label="Trip planner number alignment">
+        {#each CALENDAR_PRESETS as [preset, name] (name)}
+          <button type="button" aria-pressed={plannerPreset === preset} onclick={() => (plannerPreset = preset)}
+            class="rounded-md border border-zinc-300 px-2.5 py-1 text-xs aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-white">{name}</button>
+        {/each}
+      </div>
+      <div class="max-w-full min-w-48 resize-x overflow-auto rounded-xl border border-dashed border-zinc-300 p-3" style="width: 48rem">
+        <DatePicker label="Trip planner" formId="demo-picker-planner" value={date} onchange={pickPlanned} preset={plannerPreset}
+          monthTextClass="text-rose-500" today="Now" days={plannerDays}>
+          {#snippet prev()}<svg viewBox="0 0 20 20" class="size-4" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>{/snippet}
+          {#snippet next()}<svg viewBox="0 0 20 20" class="size-4" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>{/snippet}
+          {#snippet reminder(item: Task)}
+            <CalendarReminder label={item.time ? `${item.time} ${item.label}` : item.label} color={item.done ? "var(--color-zinc-400)" : item.color} className={item.done ? "line-through" : undefined} />
+          {/snippet}
+          {#snippet reminderMini(item: Task)}
+            <CalendarReminder label={item.done ? `Done: ${item.label}` : item.label} color={item.done ? "var(--color-zinc-400)" : item.color} />
+          {/snippet}
+          <p class="pt-2 text-xs text-zinc-500">{plannerNote || "Weekends are closed: clicking one runs its own onclick instead of picking it."}</p>
+        </DatePicker>
+      </div>
+    </figure>
   </section>
 
   <section id="DatePickerInput" data-component="DatePickerInput" class="demo">
@@ -557,6 +970,14 @@
       <figure class="variant"><figcaption>field = TextboxC, format MM/DD/YYYY, opens above</figcaption>
         <DatePickerInput label="End date" formId="demo-picker-input-c" format="MM/DD/YYYY" preset={DropdownBPreset.TOP} value={date} onchange={(iso) => (date = iso)}>
           {#snippet field(input)}<TextboxC {...input} placeholder="MM/DD/YYYY" />{/snippet}
+        </DatePickerInput>
+      </figure>
+      <figure class="variant"><figcaption>With reminders: dots with tooltips, weekends refused, monthTextClass{plannerNote ? ` · ${plannerNote}` : ""}</figcaption>
+        <DatePickerInput label="Travel date" formId="demo-picker-input-planner" value={date} onchange={pickPlanned} days={plannerDays} monthTextClass="text-rose-500">
+          {#snippet field(input)}<TextboxB {...input} />{/snippet}
+          {#snippet reminderMini(item: Task)}
+            <CalendarReminder label={item.time ? `${item.time} ${item.label}` : item.label} color={item.done ? "var(--color-zinc-400)" : item.color} />
+          {/snippet}
         </DatePickerInput>
       </figure>
     </div>

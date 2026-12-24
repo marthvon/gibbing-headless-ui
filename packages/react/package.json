@@ -26,9 +26,17 @@
     "react-dom": "^18.0.0"
   },
   "exports": {
+    "./activity_timeline": {
+      "import": "./dist/activity_timeline.js",
+      "types": "./types/activity_timeline.d.ts"
+    },
     "./breadcrumbs": {
       "import": "./dist/breadcrumbs.js",
       "types": "./types/breadcrumbs.d.ts"
+    },
+    "./calendar": {
+      "import": "./dist/calendar.js",
+      "types": "./types/calendar.d.ts"
     },
     "./card.a": {
       "import": "./dist/card.a.js",
@@ -218,6 +226,34 @@
       "import": "./dist/upload_panel.js",
       "types": "./types/upload_panel.d.ts"
     },
+    "./extensions/activity_avatar": {
+      "import": "./dist/extensions/activity_avatar.js",
+      "types": "./types/extensions/activity_avatar.d.ts"
+    },
+    "./extensions/activity_entry": {
+      "import": "./dist/extensions/activity_entry.js",
+      "types": "./types/extensions/activity_entry.d.ts"
+    },
+    "./extensions/activity_marker": {
+      "import": "./dist/extensions/activity_marker.js",
+      "types": "./types/extensions/activity_marker.d.ts"
+    },
+    "./extensions/activity_skeleton": {
+      "import": "./dist/extensions/activity_skeleton.js",
+      "types": "./types/extensions/activity_skeleton.d.ts"
+    },
+    "./extensions/activity_time": {
+      "import": "./dist/extensions/activity_time.js",
+      "types": "./types/extensions/activity_time.d.ts"
+    },
+    "./extensions/calendar_reminder": {
+      "import": "./dist/extensions/calendar_reminder.js",
+      "types": "./types/extensions/calendar_reminder.d.ts"
+    },
+    "./extensions/calendar_wheel": {
+      "import": "./dist/extensions/calendar_wheel.js",
+      "types": "./types/extensions/calendar_wheel.d.ts"
+    },
     "./extensions/clear_action": {
       "import": "./dist/extensions/clear_action.js",
       "types": "./types/extensions/clear_action.d.ts"
@@ -285,7 +321,7 @@
     "./AI_GUIDE.md": "./AI_GUIDE.md"
   },
   "scripts": {
-    "build": "npx tsc && cp src/presets.client.ts dist/ && rm -f dist/presets.client.js && echo 'export * from \"../dist/presets.client\";' > types/presets.client.d.ts && ../../min.sh dist && ../../nexify.sh dist",
+    "build": "npx tsc && cp src/presets.client.ts dist/ && rm -f dist/presets.client.js && echo 'export * from \"../dist/presets.client\";' > types/presets.client.d.ts && ../../min.sh dist && ../../nexify.sh dist && ../../nexify.sh dist/extensions",
     "prepublishOnly": "node ../../scripts/ai-guide.mjs --check"
   },
   "publishConfig": {

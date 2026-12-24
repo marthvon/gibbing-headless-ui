@@ -11,14 +11,14 @@ export const CONVENTIONS = {
   all: [
     "**Styles come from frontail.** Import `@marthvon/frontail/components/index.css` once, or import only the stylesheets each component lists under **Stylesheet**, including the ones it depends on. Without them the components render unstyled.",
     "**Import frontail's utilities too.** Many components rely on its utility stylesheets (`utilities/layouts.css`, `modal.css`, `3d.css`, `animate.css`, `layers.css`, plus `theme/keyframes.css`). Import them all once next to the component stylesheets.",
-    "**Class props are for containers only.** `className` styles the root and `xxxClass` props style named inner boxes. Text pieces are never styled by a class prop; replace them with a render prop / snippet instead.",
+    "**Class props are for containers only.** `className` styles the root and `xxxClass` props style named inner boxes. Text pieces are never styled by a class prop; replace them with a render prop / snippet instead. The exceptions are on Calendar, DatePicker and DatePickerInput: `monthTextClass` and `todayTextClass` colour the month name in the heading and today's date number, and `dayTextClass` and `weekdayTextClass` are functions that return a class for each date number and each weekday name.",
     "**`Content` props take a string or a render function.** Props typed `Content` (or `Content<[args]>`) accept a plain string, which keeps the default element and only changes its text, or a function / snippet, which replaces the element entirely and receives the listed arguments.",
     "**State is controlled by you.** Components report changes through callbacks and render what you pass back. Select, FilterRow, SortHeading and ResourceTable keep no copy of `value`, `values`, `query`, `sorts`, `page` or `selected`; update your state in the callback or nothing changes.",
     "**Ids.** `formId` prefixes generated ids so labels and error messages stay linked; every instance still gets a unique id, so repeating the same `label` is safe.",
-    "**Presets are const enums.** `DropdownPreset`, `DropdownBPreset`, `TooltipPreset`, `LoaderPreset`, `PanelPreset`, `CardPreset`, `ModalPreset`, `ToastPreset`, `TabPreset`, `DisclosurePreset`, `RadioPreset`, `RadioLayout`, `RadioFrame`, `SpinnerPreset` and `Interact` come from the `presets.client` module. Each preset is a set of class names, so pass the enum member, never a string you typed yourself or built by joining pieces: Tailwind only keeps classes it finds written out in full.",
+    "**Presets are const enums.** `DropdownPreset`, `DropdownBPreset`, `TooltipPreset`, `LoaderPreset`, `PanelPreset`, `CardPreset`, `CalendarPreset`, `CalendarLayout`, `CalendarNav`, `CalendarTransition`, `ModalPreset`, `ToastPreset`, `TabPreset`, `DisclosurePreset`, `RadioPreset`, `RadioLayout`, `RadioFrame`, `SpinnerPreset`, `ActivityPreset` and `Interact` come from the `presets.client` module. Each preset is a set of class names, so pass the enum member, never a string you typed yourself or built by joining pieces: Tailwind only keeps classes it finds written out in full.",
     "**Layering.** Toasts use `--z-toast` (70), dialogs `--z-modal` (60), popovers `--z-popover` (50), their click-out backdrops `--z-backdrop` (40) and sticky headers `--z-sticky` (2). The `Z` export from `utils` holds the same scale.",
-    "**`zIndex` for layers opened from other layers.** DropdownB, Select (and SelectA/B/C), Combobox, DatePickerInput, TimePickerB, PhoneField and ResourceTable's row menu open their menus as native popovers in the top layer, so they always stack above whatever opened them and take no `zIndex`. Dropdown, Tooltip, TextEditor and Modal take `zIndex`, which sets the popups, backdrops and dialogs of that component (and of everything rendered inside it) to that value. When a component opens from inside a dialog or another popup, pass the opener's z-index plus one, e.g. `zIndex={Z.modal + 1}` inside a dialog at `Z.modal`, and keep counting up for each deeper level, so the newest layer is always on top. Never put a dropdown inside a parent with `transform`, `filter`, `opacity` below 1 or its own `z-index`, because that parent traps the popover underneath later content.",
-    "**Containers do not fetch.** TabA, TabB, the steppers, Disclosure and Modal never load data and draw no loading or error states. They give your content only their own state (`active` for a tab or step, `open` for a Disclosure or Modal), and `mount` decides when the content exists: `\"always\"` (the default) with the page, `\"lazy\"` from the first time it is shown, or `\"shown\"` only while it is shown (kept until its closing transition ends). Put the fetch, its spinner and its Retry in your own content, such as a component that fetches when it mounts.",
+    "**`zIndex` for layers opened from other layers.** DropdownB, Select (and SelectA/B/C), Combobox, DatePickerInput, TimePickerB, CalendarWheel, PhoneField and ResourceTable's row menu open their menus as native popovers in the top layer, so they always stack above whatever opened them and take no `zIndex`. Dropdown, Tooltip, TextEditor and Modal take `zIndex`, which sets the popups, backdrops and dialogs of that component (and of everything rendered inside it) to that value. When a component opens from inside a dialog or another popup, pass the opener's z-index plus one, e.g. `zIndex={Z.modal + 1}` inside a dialog at `Z.modal`, and keep counting up for each deeper level, so the newest layer is always on top. Never put a dropdown inside a parent with `transform`, `filter`, `opacity` below 1 or its own `z-index`, because that parent traps the popover underneath later content.",
+    "**Containers do not fetch.** TabA, TabB, the steppers, Disclosure and Modal never load data and draw no loading or error states. They give your content only their own state (`active` for a tab or step, `open` for a Disclosure or Modal), and `mount` decides when the content exists: `\"always\"` (the default) with the page, `\"lazy\"` from the first time it is shown, or `\"shown\"` only while it is shown (kept until its closing transition ends). Put the fetch, its spinner and its Retry in your own content, such as a component that fetches when it mounts. Lists that load more as they scroll, ActivityTimeline and SmartGridView, only ask: they call you as their end comes near, and you fetch the page, set `loading` and pass the longer list back.",
     "**Optional peers.** TextEditor needs `@codemirror/commands`, `@codemirror/state`, `@codemirror/view` and `markdown-it`; QrCode needs `qrcode-generator`. Install them only if you use those components.",
   ],
   react: [
@@ -42,13 +42,15 @@ export const CHOOSING = [
   ["Long formatted text", "TextEditor: a markdown editor with a toolbar and insertable `{{variables}}`."],
   ["Pick from a list", "Select for a form value (single or `multiple`); SelectA, SelectB or SelectC when the form uses TextboxA, B or C, so the select matches them. Combobox when the list is long or comes from an API, so the user types to filter it. DropdownB for a free-form menu of your own markup (actions, account menu); it opens in the top layer, so no overflow container clips it. Dropdown when the menu must open on hover. Neither holds a value."],
   ["One choice from a few options, a quiz question or an answer sheet", "RadioGroup: every option stays in view. Pick the mark (a dot, a fill, or a check or cross in a circle or square), the grid (a row, a column, two wide or two tall) and plain or bordered options. Put a letter in each mark for multiple choice, or leave out the text for a bubble answer sheet. Use Select when the list is long."],
-  ["A date", "DatePickerInput for a form field that opens a calendar; DatePicker for an always-visible calendar."],
+  ["A date", "DatePickerInput for a form field that opens a calendar; DatePicker for an always-visible calendar that holds the picked date."],
+  ["A calendar, agenda or schedule", "Calendar: one component with a month, a week and a day view. The month fills its container as a mini month (dots for reminders) when narrow and a full month grid (reminder pills) when wide; the week and day views place timed reminders on an hour grid. `layout={CalendarLayout.AUTO}` shows the month, week or day by the calendar's width, by CSS alone, keeping the date between them. `days` marks dates with reminders and can give a date its own click handler; every other click reports the day's year, month, weekday and ISO date. `weekStart` picks the first day of the week, `outsideDays` hides other months' days and `dayClass` styles any date, weekends included, which look like other days by default. DatePicker and DatePickerInput are built on its month view and take the same `days`."],
   ["A time", "TimePickerB for a form field: type the time or scroll its wheels, which select as they stop under a fixed bar. TimePickerA for a clock face that is always visible, where clicking or dragging sets each part. Both take a `format` such as `HH:mm`, `hh:mm A` or `mm:ss`."],
   ["A number in a range", "Slider for one value, DualSlider for a min/max pair. Both snap to `step` and keep their labels a fixed width."],
   ["A star rating", "Rating: click or arrow through `max` stars, or show a fractional average with `readonly` (`readOnly` in React). Pass your own `icon` for hearts or anything else."],
   ["An on/off switch", "Toggle on its own; ToggleField when it needs text beside it (a name, or words that change with its state) or a Tooltip."],
   ["Help text under a field", "FieldGuide: clips long text to `limit` and shows See more / See less only when it overflows."],
   ["A list of records", "ResourceTable (sorting, paging, selection, row actions, stacks into cards on narrow screens). Put a FilterRow above it for search and filters, and render SortHeading in its `sortHeading` slot. Its pager is OffsetPaginationA (CursorPagination with `cursor`); pass OffsetPaginationB as `pager` to let users type a page number. The three pagers also work on their own, under a GridView for example."],
+  ["An activity feed, history, audit log or notification list", "ActivityTimeline: entries grouped under day headings that stick while they scroll (Today, Yesterday, then dates), on a line between markers (`ActivityPreset.TIMELINE`) or divided by rules (`ActivityPreset.LIST`). It asks for the next page through `onmore` (`onMore` in React) as its end scrolls near, never fetches, and never retries a failed page by itself. Fill each entry with ActivityEntry (your text and a relative time that keeps itself current), mark it with ActivityMarker (a dot or an icon) or ActivityAvatar, and pass ActivitySkeleton as `placeholder`."],
   ["Uploading files", "UploadPanel: drop zone, queue with progress, retry. You supply the actual `upload(file, progress)` function."],
   ["Previewing a file", "FileViewer: images, video, PDF, HTML, plain text, or a fallback card."],
   ["Images and media", "ImageCarousel (3D carousel with autoplay), GridView (masonry of your own tiles), SmartGridView (masonry that places tiles by aspect ratio and supports infinite scroll)."],
@@ -101,6 +103,37 @@ export function saved(name: string) {
     <p className="pb-3 text-sm text-zinc-600">{item.answer}</p>
   </Disclosure>
 ))}`],
+    ["Activity feed that loads as it scrolls", `const [items, setItems] = useState<Activity[]>([]);
+const [next, setNext] = useState<string | null>();
+const [loading, setLoading] = useState(false);
+const [error, setError] = useState("");
+
+const loadMore = async () => {
+  setLoading(true);
+  setError("");
+  try {
+    const page = await api.activity({ after: next });
+    setItems((list) => [...list, ...page.items]);
+    setNext(page.next);
+  } catch {
+    setError("Could not load more activity.");
+  } finally {
+    setLoading(false);
+  }
+};
+
+<div className="h-96 overflow-y-auto">
+  <ActivityTimeline
+    items={items}
+    loading={loading}
+    hasNext={next !== null}
+    onMore={loadMore}
+    end="You're all caught up"
+    entry={(item) => <ActivityEntry at={item.at}><b>{item.actor}</b> {item.action}</ActivityEntry>}
+    placeholder={<ActivitySkeleton />}
+    footer={({ more }) => error ? <p role="alert">{error} <button type="button" onClick={more}>Retry</button></p> : null}
+  />
+</div>`],
   ],
   svelte: [
     ["Searchable, sortable, paged table", `<FilterRow id="people-search" {query} oninput={(text) => (query = text)} clearable={!!query} onclear={() => (query = "")} placeholder="Search people" />
@@ -137,12 +170,42 @@ export function saved(name: string) {
     <p class="pb-3 text-sm text-zinc-600">{item.answer}</p>
   </Disclosure>
 {/each}`],
+    ["Activity feed that loads as it scrolls", `<script lang="ts">
+  let items: Activity[] = [];
+  let next: string | null | undefined = undefined;
+  let loading = false;
+  let error = "";
+
+  async function loadMore() {
+    loading = true;
+    error = "";
+    try {
+      const page = await api.activity({ after: next });
+      items = [...items, ...page.items];
+      next = page.next;
+    } catch {
+      error = "Could not load more activity.";
+    } finally {
+      loading = false;
+    }
+  }
+</script>
+
+<div class="h-96 overflow-y-auto">
+  <ActivityTimeline {items} {loading} hasNext={next !== null} onmore={loadMore} end="You're all caught up">
+    {#snippet entry(item)}<ActivityEntry at={item.at}><b>{item.actor}</b> {item.action}</ActivityEntry>{/snippet}
+    {#snippet placeholder()}<ActivitySkeleton />{/snippet}
+    {#snippet footer({ more })}
+      {#if error}<p role="alert">{error} <button type="button" onclick={more}>Retry</button></p>{/if}
+    {/snippet}
+  </ActivityTimeline>
+</div>`],
   ]
 };
 
 export const HELPERS = {
   react: [
-    { path: "presets.client", summary: "`DropdownPreset` (TOP, BOTTOM, LEFT, RIGHT), `DropdownAnchor`, `PanelPreset` (TOP, BOTTOM, LEFT, RIGHT), `CardPreset` and `Interact` (HOVER, CLICK, HOVER_N_CLICK), `ModalPreset` and `ToastPreset` (TOP_LEFT, TOP_MIDDLE, TOP_RIGHT, CENTER_LEFT, CENTER_RIGHT, BOTTOM_LEFT, BOTTOM_MIDDLE, BOTTOM_RIGHT; ModalPreset also CENTER), `TabPreset` (SLIDE_Y, SLIDE_X), `DisclosurePreset` (TOP, BOTTOM, LEFT, RIGHT), `RadioPreset` (DOT, FILL, CIRCLE_CHECK, CIRCLE_X, SQUARE_CHECK, SQUARE_X), `RadioLayout` (COLUMN, ROW, TWO_COLUMNS, TWO_ROWS), `RadioFrame` (PLAIN, BORDERED), `SpinnerPreset` (CHASE, RING). Use on client-rendered pages." },
+    { path: "presets.client", summary: "`DropdownPreset` (TOP, BOTTOM, LEFT, RIGHT), `DropdownAnchor`, `PanelPreset` (TOP, BOTTOM, LEFT, RIGHT), `CardPreset` and `Interact` (HOVER, CLICK, HOVER_N_CLICK), `CalendarPreset` (LEFT, MIDDLE, RIGHT), `CalendarLayout` (MONTH, WEEK, DAY, AUTO), `CalendarNav` (AFTER, AROUND, BEFORE), `CalendarTransition` (SLIDE, FADE, NONE), `ModalPreset` and `ToastPreset` (TOP_LEFT, TOP_MIDDLE, TOP_RIGHT, CENTER_LEFT, CENTER_RIGHT, BOTTOM_LEFT, BOTTOM_MIDDLE, BOTTOM_RIGHT; ModalPreset also CENTER), `TabPreset` (SLIDE_Y, SLIDE_X), `DisclosurePreset` (TOP, BOTTOM, LEFT, RIGHT), `RadioPreset` (DOT, FILL, CIRCLE_CHECK, CIRCLE_X, SQUARE_CHECK, SQUARE_X), `RadioLayout` (COLUMN, ROW, TWO_COLUMNS, TWO_ROWS), `RadioFrame` (PLAIN, BORDERED), `SpinnerPreset` (CHASE, RING), `ActivityPreset` (TIMELINE, LIST). Use on client-rendered pages." },
     { path: "presets.server", summary: "The same presets for server-rendered or statically generated pages." },
     { path: "sorts", summary: "`Sort`, `SortDirection` and `headerSort(sorts, key, direction, mode?)`, which returns the next sort list when a SortHeading arrow is clicked (clicking the active direction removes that sort)." },
     { path: "filters", summary: "`FilterSize` and the presets `SEARCH_SIZE`, `FILTER_SIZE`, `WIDE_SIZE`, `CLEAR_SIZE` for FilterRow's `sizes`." },
@@ -150,11 +213,13 @@ export const HELPERS = {
     { path: "utils", summary: "`ify(...classes)` joins truthy class names; `Content` is the string-or-render-function prop type." },
   ],
   svelte: [
-    { path: "presets.client", summary: "`DropdownPreset` (TOP, BOTTOM, LEFT, RIGHT), `DropdownAnchor`, `PanelPreset` (TOP, BOTTOM, LEFT, RIGHT), `CardPreset` and `Interact` (HOVER, CLICK, HOVER_N_CLICK), `ModalPreset` and `ToastPreset` (TOP_LEFT, TOP_MIDDLE, TOP_RIGHT, CENTER_LEFT, CENTER_RIGHT, BOTTOM_LEFT, BOTTOM_MIDDLE, BOTTOM_RIGHT; ModalPreset also CENTER), `TabPreset` (SLIDE_Y, SLIDE_X), `DisclosurePreset` (TOP, BOTTOM, LEFT, RIGHT), `RadioPreset` (DOT, FILL, CIRCLE_CHECK, CIRCLE_X, SQUARE_CHECK, SQUARE_X), `RadioLayout` (COLUMN, ROW, TWO_COLUMNS, TWO_ROWS), `RadioFrame` (PLAIN, BORDERED), `SpinnerPreset` (CHASE, RING)." },
+    { path: "presets.client", summary: "`DropdownPreset` (TOP, BOTTOM, LEFT, RIGHT), `DropdownAnchor`, `PanelPreset` (TOP, BOTTOM, LEFT, RIGHT), `CardPreset` and `Interact` (HOVER, CLICK, HOVER_N_CLICK), `CalendarPreset` (LEFT, MIDDLE, RIGHT), `CalendarLayout` (MONTH, WEEK, DAY, AUTO), `CalendarNav` (AFTER, AROUND, BEFORE), `CalendarTransition` (SLIDE, FADE, NONE), `ModalPreset` and `ToastPreset` (TOP_LEFT, TOP_MIDDLE, TOP_RIGHT, CENTER_LEFT, CENTER_RIGHT, BOTTOM_LEFT, BOTTOM_MIDDLE, BOTTOM_RIGHT; ModalPreset also CENTER), `TabPreset` (SLIDE_Y, SLIDE_X), `DisclosurePreset` (TOP, BOTTOM, LEFT, RIGHT), `RadioPreset` (DOT, FILL, CIRCLE_CHECK, CIRCLE_X, SQUARE_CHECK, SQUARE_X), `RadioLayout` (COLUMN, ROW, TWO_COLUMNS, TWO_ROWS), `RadioFrame` (PLAIN, BORDERED), `SpinnerPreset` (CHASE, RING), `ActivityPreset` (TIMELINE, LIST)." },
     { path: "sorts", summary: "`Sort`, `SortDirection` and `headerSort(sorts, key, direction, mode?)`, which returns the next sort list when a SortHeading arrow is clicked (clicking the active direction removes that sort)." },
     { path: "filters", summary: "`FilterSize` and the presets `SEARCH_SIZE`, `FILTER_SIZE`, `WIDE_SIZE`, `CLEAR_SIZE` for FilterRow's `sizes`." },
     { path: "phone", summary: "`DIAL_COUNTRIES`, `DialCountry`, `joinPhone`, `splitPhone`, `digitsOnly` and `phoneIssue(stored)` (returns an error message or null) for PhoneField values." },
-    { path: "types/DatePicker", summary: "`DayCtx`, `WeekdayCtx` and `HeadingCtx`, the arguments of DatePicker's `day`, `weekday` and `heading` snippets." },
+    { path: "types/Calendar", summary: "`CalendarDay` (also named `DayCtx`), `WeekdayCtx` and `HeadingCtx`, the arguments of the `day`, `dayHeading`, `weekday` and `heading` snippets and of `onday`; `CalendarDays`, `CalendarDayOptions` and `CalendarReminderData`, the shape of `days`; `CalendarRange`, the argument of `onview`; `CalendarPickerProps`, the argument of `monthPicker` and `yearPicker`; `CalendarViewKind` (`\"month\"`, `\"week\"` or `\"day\"`), the `kind` in `HeadingCtx`; `CalendarWeekday` (0 to 6, 0 is Sunday), the type of `weekStart`; `CalendarDayPart` (`\"cell\"`, `\"heading\"`, `\"allday\"` or `\"column\"`), the box `dayClass` is asked about. Calendar, DatePicker and DatePickerInput also export them from their own modules." },
+    { path: "types/DatePicker", summary: "The same types as `types/Calendar`." },
+    { path: "types/ActivityTimeline", summary: "`ActivityData` (`{ id, at?, label?, color? }`, the fields ActivityTimeline reads from each item; extend it with your own), `ActivityGroup`, the argument of the `heading` snippet, and `ActivityFooterCtx`, the argument of `footer`. ActivityTimeline also exports them from its own module." },
     { path: "utils", summary: "`ify(...classes)` joins truthy class names; `Content` is the string-or-snippet prop type." },
   ]
 };
@@ -163,6 +228,174 @@ const css = (...files) => files.map((file) => `\`${file}\``).join(", ");
 
 export const COMPONENTS = [
   {
+    name: "ActivityAvatar", react: "extensions/activity_avatar", svelte: "extensions/ActivityAvatar",
+    summary: "A round picture of a person for an ActivityTimeline marker that shows their initials when there is no picture or it fails to load.",
+    css: css("activity_timeline.css"),
+    notes: {
+      all: [
+        "It takes `name`, `src` and `className` and fills the marker column (`--activity-marker-size`). The initials are the first letters of the first and last words of `name`.",
+        "It is hidden from screen readers and its picture has empty alt text, so write the person's name in the entry's text. `name` shows as a tooltip on hover.",
+      ],
+    },
+    example: {
+      react: `<ActivityTimeline items={activity} marker={(item) => <ActivityAvatar name={item.actor} src={item.avatar} />} />`,
+      svelte: `<ActivityTimeline items={activity}>
+  {#snippet marker(item)}<ActivityAvatar name={item.actor} src={item.avatar} />{/snippet}
+</ActivityTimeline>`
+    }
+  },
+  {
+    name: "ActivityEntry", react: "extensions/activity_entry", svelte: "extensions/ActivityEntry",
+    summary: "What ActivityTimeline shows for each item by default: your text and how long ago it happened on one line, with an optional body below.",
+    css: css("activity_timeline.css"),
+    notes: {
+      all: [
+        "Its children are the text. `at` (a `Date`, a timestamp or an ISO string) is written by ActivityTime, which also receives `locale` and `format`; leave `at` out for no time.",
+        "`body` goes below the line in a box styled by `bodyClass`, for a comment, a quote or a preview.",
+        "The text and the time share a line from 32rem of list width, the time at its end; narrower, the time wraps below the text.",
+      ],
+      react: ["`body` is a node. Nothing is drawn for `null`, `false` or an empty string, so `body={item.comment && <p>{item.comment}</p>}` works."],
+      svelte: ["`body` is a snippet declared inside the ActivityEntry tag; the rest of the tag's content is the text."],
+    },
+    example: {
+      react: `<ActivityTimeline
+  items={activity}
+  entry={(item) => (
+    <ActivityEntry at={item.at} bodyClass="rounded-lg bg-zinc-50 px-3 py-2" body={item.comment && <p>{item.comment}</p>}>
+      <b>{item.actor}</b> commented on <a href={item.href}>{item.target}</a>
+    </ActivityEntry>
+  )}
+/>`,
+      svelte: `<ActivityTimeline items={activity}>
+  {#snippet entry(item)}
+    <ActivityEntry at={item.at} bodyClass="rounded-lg bg-zinc-50 px-3 py-2">
+      <b>{item.actor}</b> commented on <a href={item.href}>{item.target}</a>
+      {#snippet body()}<p>{item.comment}</p>{/snippet}
+    </ActivityEntry>
+  {/snippet}
+</ActivityTimeline>`
+    }
+  },
+  {
+    name: "ActivityMarker", react: "extensions/activity_marker", svelte: "extensions/ActivityMarker",
+    summary: "A dot on ActivityTimeline's line, or a tinted circle around an icon you pass as its children.",
+    css: css("activity_timeline.css"),
+    notes: {
+      all: [
+        "`color` takes any CSS colour and sets `--activity-marker-color`; without it the dot is a muted shade of the text colour.",
+        "With children it fills the marker column (`--activity-marker-size`), tints its background with the colour and gives its content the colour itself. An `svg` inside takes three fifths of the circle, so draw icons with `currentColor`.",
+        "It is hidden from screen readers, so the entry's text must say what happened.",
+      ],
+    },
+    example: {
+      react: `<ActivityTimeline
+  items={activity}
+  marker={(item) => item.kind === "release"
+    ? <ActivityMarker color="var(--color-emerald-600)"><RocketIcon /></ActivityMarker>
+    : <ActivityMarker color={item.color} />}
+/>`,
+      svelte: `<ActivityTimeline items={activity}>
+  {#snippet marker(item)}
+    {#if item.kind === "release"}
+      <ActivityMarker color="var(--color-emerald-600)"><RocketIcon /></ActivityMarker>
+    {:else}
+      <ActivityMarker color={item.color} />
+    {/if}
+  {/snippet}
+</ActivityTimeline>`
+    }
+  },
+  {
+    name: "ActivitySkeleton", react: "extensions/activity_skeleton", svelte: "extensions/ActivitySkeleton",
+    summary: "Grey rows in ActivityTimeline's layout that pulse while the next page loads. Pass it as `placeholder`.",
+    css: css("activity_timeline.css"),
+    notes: {
+      all: [
+        "`rows` (3) sets how many rows it draws and `label` (\"Loading\") names it for screen readers; it has the `progressbar` role.",
+        "ActivityTimeline shows it only while `loading` is true. With the TIMELINE preset the line runs on into it, and with LIST a rule separates it from the last entry.",
+        "The pulse stops when the user prefers reduced motion.",
+      ],
+    },
+    example: {
+      react: `<ActivityTimeline items={items} loading={loading} onMore={loadMore} placeholder={<ActivitySkeleton rows={2} />} />`,
+      svelte: `<ActivityTimeline {items} {loading} onmore={loadMore}>
+  {#snippet placeholder()}<ActivitySkeleton rows={2} />{/snippet}
+</ActivityTimeline>`
+    }
+  },
+  {
+    name: "ActivityTime", react: "extensions/activity_time", svelte: "extensions/ActivityTime",
+    summary: "A `<time>` that writes how long ago a moment was (\"5 minutes ago\", \"yesterday\", \"Dec 14\") and keeps it current.",
+    css: css("activity_timeline.css"),
+    notes: {
+      all: [
+        "`at` takes a `Date`, a timestamp or an ISO string; an ISO date without a time is local midnight, and an invalid date draws nothing. `datetime` holds the ISO value and the tooltip shows the full date and time.",
+        "The words come from `Intl.RelativeTimeFormat` in `locale`: now, then minutes up to 45, hours up to 22 and days up to a week, then the date, with the year when it is not this year. `format(date, now)` returns your own text instead.",
+        "Every ActivityTime on the page shares one clock that ticks every 30 seconds. Rendered on the server it writes the server's time and corrects itself once the page runs.",
+        "ActivityEntry draws it for its `at`. Use it on its own anywhere else, such as in a table cell.",
+      ],
+    },
+    example: {
+      react: `<p>Edited <ActivityTime at={note.editedAt} /></p>`,
+      svelte: `<p>Edited <ActivityTime at={note.editedAt} /></p>`
+    }
+  },
+  {
+    name: "ActivityTimeline", react: "activity_timeline", svelte: "ActivityTimeline",
+    summary: "An activity feed or notification list: entries grouped under day headings that stick while they scroll, on a line between markers or divided by rules, that asks for the next page as its end scrolls near.",
+    css: css("activity_timeline.css"),
+    notes: {
+      all: [
+        "`items` renders in the order you give it, usually newest first. Each item needs an `id`, unique in the list, and may carry `at` (a `Date`, a timestamp or an ISO string; a date alone, `YYYY-MM-DD`, is local midnight), `label` and `color`, which the default entry and marker show. Extra fields are kept and reach your `entry` and `marker`.",
+        "Neighbouring items for which `group(item)` returns the same key share a heading. By default the key is the local day of `at`, and the heading reads \"Today\", \"Yesterday\" or \"Tomorrow\" in the locale's words, otherwise the weekday and date, with the year when it is not this year; the headings change at midnight. Any other key, such as `\"Pinned\"` or a month name, is the heading's text. An empty key, an item without `at`, or `group={false}` gives no heading, and `label` then names the list for screen readers. `heading` replaces the heading's content and receives the group: `{ id, key, label, date, items, start }`.",
+        "It never fetches. With the load callback set and `hasNext` true (the default), it calls the callback whenever the end of the list comes within `threshold` (200) pixels of view, so the first page loads by itself when the list starts empty, and pages keep loading until the list fills its box. It never calls it while `loading` is true, and after each call it waits for `items` to change, in length or in its first or last item, before calling again. Set `loading` while a page loads and `hasNext={false}` after the last one.",
+        "A page that fails or adds nothing is not requested again by itself, so a failing API is never called in a loop: the list asks again when its end scrolls out of view and back, or when you call `more()`. `footer` renders last and receives `{ loading, ended, more }`; put your error message and a Retry button that calls `more` there. Replacing the list for a new filter or search counts as a change, so loading carries on; only a list that is empty again after a load that added nothing, such as one emptied while its first page was loading, waits for `more()` or a fresh mount (`key` in React, `{#key}` in Svelte).",
+        "It sets no height and no overflow. To scroll inside a box, give it or a box around it a height and `overflow-y: auto` (e.g. `h-96 overflow-y-auto`); otherwise the page scrolls and the list loads as the window reaches its end. The day headings stick to the top of whichever scrolls: `--activity-sticky-top` moves them below a fixed header, and `--activity-surface` (`Canvas`) fills them, so set it to the background behind the list.",
+        "`preset` is `ActivityPreset.TIMELINE` (the default: a line joins the markers and runs on into `placeholder` while a page loads) or `ActivityPreset.LIST` (a rule between entries, for notifications).",
+        "Without `entry` an item shows its `label` and how long ago `at` was (ActivityEntry); without `marker`, a dot in its `color` (ActivityMarker). Build your own `entry` and `marker` from ActivityEntry, ActivityTime, ActivityMarker and ActivityAvatar to keep the layout, and pass ActivitySkeleton as `placeholder`, which shows only while `loading`.",
+        "`end` shows below the last item once nothing more will load (`hasNext` false, or no load callback), and `empty` instead when the list ended with no items. Both are `Content`.",
+        "`groupClass`, `headingClass` and `listClass` style each group's section, its heading box and its list. `itemClass` styles each entry's box and takes a class or a function of the item, e.g. one that returns `\"bg-sky-50\"` for unread items.",
+        "Each group is a `<section>` holding an ordered list named by its heading, and the root carries `aria-busy` while `loading`. Markers and avatars are hidden from screen readers, so name the person and what happened in the entry's text. Keyboard users load more by tabbing to the last link or button in the list. In a scroll box whose entries hold nothing focusable, give the box `tabindex=\"0\"` and a name so it can be scrolled with the keyboard in Safari.",
+        "Each entry's text and time share a line from 32rem of list width, the time at the end; narrower, the time wraps below the text.",
+        "Variables: `--activity-marker-size` (1.5rem, the marker column; the first line of text centres on it), `--activity-column-gap`, `--activity-gap` (between entries), `--activity-group-gap`, `--activity-rail` and `--activity-rail-width` (the line), `--activity-divider` (the rules), `--activity-sticky-top` and `--activity-surface`.",
+        "Headings and relative times follow the clock and time zone of whatever renders them, so a server-rendered list can disagree with the browser near midnight or across time zones. The times correct themselves once the page runs; for headings, render the list in the browser or return day keys computed in one time zone from `group`.",
+      ],
+      react: [
+        "The load callback is `onMore`. `entry={(item, index) => …}` (the index is the item's place in `items`), `marker={(item) => …}`, `heading={(group) => …}` and `footer={({ loading, ended, more }) => …}` are render props, and `placeholder` is a node, e.g. `placeholder={<ActivitySkeleton />}`. ActivityTimeline is generic over the item type, so extra fields are typed in them.",
+      ],
+      svelte: [
+        "The load callback is `onmore`. The `entry` snippet receives the item and its place in `items`, `marker` the item, `heading` the group and `footer` `{ loading, ended, more }`; `placeholder` takes no arguments, e.g. `{#snippet placeholder()}<ActivitySkeleton />{/snippet}`. ActivityTimeline is generic over the item type, so extra fields are typed in the snippets.",
+      ],
+    },
+    example: {
+      react: `<div className="h-96 overflow-y-auto">
+  <ActivityTimeline
+    items={activity}
+    loading={loading}
+    hasNext={next !== null}
+    onMore={loadMore}
+    end="You're all caught up"
+    marker={(item) => <ActivityAvatar name={item.actor} src={item.avatar} />}
+    entry={(item) => (
+      <ActivityEntry at={item.at}>
+        <b>{item.actor}</b> commented on <a href={item.href}>{item.target}</a>
+      </ActivityEntry>
+    )}
+    placeholder={<ActivitySkeleton />}
+  />
+</div>`,
+      svelte: `<div class="h-96 overflow-y-auto">
+  <ActivityTimeline items={activity} {loading} hasNext={next !== null} onmore={loadMore} end="You're all caught up">
+    {#snippet marker(item)}<ActivityAvatar name={item.actor} src={item.avatar} />{/snippet}
+    {#snippet entry(item)}
+      <ActivityEntry at={item.at}><b>{item.actor}</b> commented on <a href={item.href}>{item.target}</a></ActivityEntry>
+    {/snippet}
+    {#snippet placeholder()}<ActivitySkeleton />{/snippet}
+  </ActivityTimeline>
+</div>`
+    }
+  },
+  {
     name: "Breadcrumbs", react: "breadcrumbs", svelte: "Breadcrumbs",
     summary: "A trail of links to the current page. The last crumb is the current page and is not a link.",
     css: css("breadcrumbs.css"),
@@ -170,6 +403,121 @@ export const COMPONENTS = [
     example: {
       react: `<Breadcrumbs separator="/" crumbs={[{ label: "Home", href: "/", home: true }, { label: "Clients", href: "/clients" }, { label: "Ada Lovelace" }]} />`,
       svelte: `<Breadcrumbs separator="/" crumbs={[{ label: "Home", href: "/", home: true }, { label: "Clients", href: "/clients" }, { label: "Ada Lovelace" }]} />`
+    }
+  },
+  {
+    name: "Calendar", react: "calendar", svelte: "Calendar",
+    summary: "A calendar with a month, a week and a day view that adapts to the width of its container, from a mini month to a full month grid or an hourly schedule, with reminders on any date and a click handler per date. Dates are ISO strings (`YYYY-MM-DD`).",
+    css: css("calendar.css"),
+    notes: {
+      all: [
+        "`layout` picks the view: `CalendarLayout.MONTH` (the default), `CalendarLayout.WEEK`, `CalendarLayout.DAY`, or `CalendarLayout.AUTO`, which renders all three and lets CSS show the month from 44rem, the week from 30rem to 44rem and the day below 30rem. One component holds one date for every view, so a move in one view shows in the others and resizing never loses it; the week and day views also share their scroll position. MONTH, WEEK and DAY render only their own view.",
+        "Every size follows the calendar's own width through a container query, not the screen and not JavaScript, so the markup is the same at every size. Below 30rem the month is a mini month: one-letter weekdays, centred numbers, dimmed days of other months, reminders as dots. From 30rem it is a full month grid: lines and \"1 Jan\" on the first of each month. Each week row of the full grid is at least `--calendar-row` (5.5rem) tall; the rows share one height, which grows to fit the day with the most reminders and stretches when you give the calendar more height.",
+        "The week and day views have an all-day row and an hour grid that scrolls, plus a row of day headings in the week view. A reminder with `start` (and `end`, both `\"HH:mm\"`; one hour long without `end`) sits on the hour grid at that time, side by side with the reminders it overlaps; a reminder without `start` goes in the all-day row. The grid first scrolls to just above `startHour` (8). `hourLabel(hour)` writes the hour labels (the locale's, such as \"9 AM\", by default) and `allDay` the all-day row's label. `--calendar-hour` (3rem) is the height of an hour, `--calendar-time-height` (30rem) the height of the grid and `--calendar-gutter` the width of the hour labels. The week's day headings are buttons that pick the day; `dayHeading` replaces their content.",
+        "Each view has its own heading: a title, ‹ and ›, which move by a month, a week or a day, and a Today button only when you pass `today` (its content, e.g. `today=\"Today\"`). Below 15rem Today hides. `nav` arranges them: `CalendarNav.AFTER` (the default: the title, then ‹ Today ›), `CalendarNav.AROUND` (‹ title › Today, the title centred) or `CalendarNav.BEFORE` (‹ Today ›, then the title). They are in the page in the order you see them, so Tab goes through them, and the month and year pickers in the title, from left to right. The title is the month and year, or the date and weekday in the day view; `heading` replaces it.",
+        "`monthPicker` and `yearPicker` turn the month and the year in the title into your own control. Each receives `value` (the month, 1 to 12, or the year), `text` (as the title writes it), `unit`, `locale`, `className` (keep it to keep the title's look and `monthTextClass`) and a callback that moves the view to another month or year, keeping the day. Pass CalendarWheel for a scroll wheel like TimePickerB's; leave them out and the title stays plain text.",
+        "`transition` animates a move: `CalendarTransition.SLIDE` (the default), `CalendarTransition.FADE` or `CalendarTransition.NONE`. Each view renders only the period before the shown one, the shown one and the one after, never a whole year, so a step of one period animates and a jump (Today, a picked year) switches at once. Reduced motion turns the animation off.",
+        "`preset` places the day numbers, weekday names and reminders of the full month grid: `CalendarPreset.LEFT` (the default), `CalendarPreset.MIDDLE` or `CalendarPreset.RIGHT`. The mini month always centres them. The `--calendar-align` variable (`start`, `center` or `end`) overrides the preset from CSS.",
+        "`days` marks dates, either as an object keyed by ISO date or as a function that receives each `CalendarDay` and returns that date's options or `undefined`. The options are `reminders`, a list of `{ label, color?, start?, end? }` (extra fields are kept and reach your `reminder` render function), and a click handler for that date alone, which runs instead of the general one.",
+        "No colour is built in: the month name has none, today's number is only bold and weekends look like every other day. Pass text classes such as `monthTextClass=\"text-red-500\"` and `todayTextClass=\"text-red-500\"` (or `\"bg-red-500 text-white\"` for a filled circle) to colour them. `monthTextClass` is ignored when you replace the title with `heading`, and `todayTextClass` where you replace the date with `day` or `dayHeading`.",
+        "To style dates by their weekday or anything else in `CalendarDay`, pass functions that return a class, or `undefined`, `null` or `false` for none. `dayClass(day, part)` styles the date's box: the month cell (`\"cell\"`), the week view's day heading (`\"heading\"`), and the all-day cell (`\"allday\"`) and hour column (`\"column\"`) of the week and day views, so `dayClass={(day) => day.weekend && \"bg-zinc-50\"}` tints weekends in every view and `part` lets you skip one. `dayTextClass(day)` styles each date number (ignored where `day` or `dayHeading` replace the date) and `weekdayTextClass(weekday)` each weekday name, in the month's header and the week's headings; it receives a `WeekdayCtx`, whose `weekday` is 0 for Sunday like `CalendarDay`'s. Every other day of the month view keeps its `data-weekend`, `data-today`, `data-selected` and `data-outside` attributes for CSS too.",
+        "A `CalendarDay` holds `iso`, `date`, `year`, `month` (1 to 12), `day`, `weekday` (0 is Sunday), `inMonth`, `today`, `weekend` and `selected`.",
+        "The default reminder is CalendarReminder, one element whose look changes with the width alone. In the month view: from 44rem a pill that ends in an ellipsis; from 30rem to 44rem a dot that opens in place into a pill with the whole label when hovered, without moving the dot; below 30rem a dot that shows its label as a tooltip when hovered, with at most three dots per day drawn and the rest left to screen readers. In the week and day views it is a pill that fills its time, its label wrapping.",
+        "`reminder` replaces the reminder in every view and at every width. `reminderMini` draws a different reminder in the mini month only; without it the full one is used at every width. `day` and `dayMini` do the same for the month view's date. Both versions are in the page and CSS shows one, so nothing re-renders on resize.",
+        "`selected` marks one ISO date and moves the view to it. Calendar holds no value of its own: DatePicker picks dates with it.",
+        "The week starts on the locale's first day unless `weekStart` names one: 0 for Sunday, 1 for Monday, up to 6 for Saturday. It sets the month's columns and the week view's days. The weekend days come from the locale; `locale` defaults to the browser's. Where the browser has no week data the week starts on Sunday and the weekend is Saturday and Sunday.",
+        "`outsideDays={false}` leaves other months' days out of the month view: their cells stay, empty, so the columns hold, and a week with no day of the month is dropped, so a month takes four to six rows. The range reported on each move then starts and ends with the month's own days.",
+        "A reminder in the week and day views that is clipped by its time or its lane grows to fit its whole label while it is hovered or focused, keeping its width and drawn above its neighbours on `--calendar-surface`; an all-day reminder wraps instead of ending in an ellipsis.",
+        "Month reminders render inside each day's button, so a custom reminder must not contain links or buttons. Each day reads its full date to screen readers, and today carries `aria-current=\"date\"`. Each title is also announced when it changes, and each day of the hour grid is a group named by its date whose reminders read their time first.",
+        "Colour variables, each with a default taken from the text colour or the system colours: `--calendar-selected` and `--calendar-selected-text`, `--calendar-line`, `--calendar-focus`, `--calendar-dot` (dot size), `--calendar-tooltip` and `--calendar-tooltip-text`, and `--calendar-surface` and `--calendar-surface-text` behind an opened dot or a grown reminder. A reminder's `color` sets its dot or pill.",
+      ],
+      react: [
+        "The per-date click handler is `onClick` in the options, e.g. `{ reminders: [...], onClick: () => openRelease() }`. Every other click, on a month day or a week heading, calls `onDay(day)` with the `CalendarDay` and shows that day.",
+        "`onView(range)` reports `{ iso, year, month, day, from, to }` when the calendar mounts and whenever the shown date or the rendered dates change. `iso` and its parts are the shown date; `from` and `to` are the first and last ISO dates rendered in any view, the periods either side included, so fetch reminders for that range there and the next step already has them.",
+        "The pickers' callback is `onPick`, so `monthPicker={(picker) => <CalendarWheel {...picker} />}` wires a wheel.",
+        "`onReminder(reminder, day)` makes each reminder of the week and day views, timed or all-day, a button that calls it with the reminder and its `CalendarDay`. Without it they are not interactive. Month reminders stay inside the day's button and never call it.",
+        "Render props receive the item and its day: `reminder={(item, day) => …}`, `day={(day) => …}`. Calendar is generic over the reminder type, so extra fields on reminders are typed in `reminder`.",
+      ],
+      svelte: [
+        "The per-date click handler is `onclick` in the options, e.g. `{ reminders: [...], onclick: () => openRelease() }`. Every other click, on a month day or a week heading, calls `onday(day)` with the `CalendarDay` and shows that day.",
+        "`onview(range)` reports `{ iso, year, month, day, from, to }` when the calendar mounts and whenever the shown date or the rendered dates change. `iso` and its parts are the shown date; `from` and `to` are the first and last ISO dates rendered in any view, the periods either side included, so fetch reminders for that range there and the next step already has them.",
+        "The pickers' callback is `onpick`, so `{#snippet monthPicker(picker)}<CalendarWheel {...picker} />{/snippet}` wires a wheel.",
+        "`onreminder(reminder, day)` makes each reminder of the week and day views, timed or all-day, a button that calls it with the reminder and its `CalendarDay`. Without it they are not interactive. Month reminders stay inside the day's button and never call it.",
+        "Snippets receive the item and its day: `{#snippet reminder(item, day)}…{/snippet}`. Calendar is generic over the reminder type, so extra fields on reminders are typed in `reminder`.",
+      ],
+    },
+    example: {
+      react: `<Calendar
+  layout={CalendarLayout.AUTO}
+  today="Today"
+  monthTextClass="text-red-500"
+  todayTextClass="bg-red-500 text-white"
+  days={{
+    "2026-01-01": { reminders: [{ label: "New Year's Day" }, { label: "Brunch", start: "10:30", end: "12:00", color: "var(--color-amber-500)" }] },
+    "2026-01-26": { reminders: [{ label: "Australia Day", color: "var(--color-sky-500)" }], onClick: () => openHoliday("australia-day") },
+  }}
+  onDay={(day) => openAgenda(day.iso)}
+  onView={(range) => loadReminders(range.from, range.to)}
+  monthPicker={(picker) => <CalendarWheel {...picker} />}
+  yearPicker={(picker) => <CalendarWheel {...picker} />}
+/>`,
+      svelte: `<Calendar
+  layout={CalendarLayout.AUTO}
+  today="Today"
+  monthTextClass="text-red-500"
+  todayTextClass="bg-red-500 text-white"
+  days={{
+    "2026-01-01": { reminders: [{ label: "New Year's Day" }, { label: "Brunch", start: "10:30", end: "12:00", color: "var(--color-amber-500)" }] },
+    "2026-01-26": { reminders: [{ label: "Australia Day", color: "var(--color-sky-500)" }], onclick: () => openHoliday("australia-day") },
+  }}
+  onday={(day) => openAgenda(day.iso)}
+  onview={(range) => loadReminders(range.from, range.to)}
+>
+  {#snippet monthPicker(picker)}<CalendarWheel {...picker} />{/snippet}
+  {#snippet yearPicker(picker)}<CalendarWheel {...picker} />{/snippet}
+</Calendar>`
+    }
+  },
+  {
+    name: "CalendarReminder", react: "extensions/calendar_reminder", svelte: "extensions/CalendarReminder",
+    summary: "The reminder Calendar draws by default: a pill with an ellipsis on a wide month, a dot that opens in place on hover at medium widths, a dot with a tooltip on a mini month, and a pill filling its time in the week and day views, from one element.",
+    css: css("calendar.css"),
+    notes: {
+      all: [
+        "It takes `label`, `color` (any CSS colour; the text colour by default) and `className`. The label stays in the page at every width, so screen readers read it even when only a dot shows.",
+        "Calendar uses it unless you pass `reminder`, so import it only to wrap it or pass it other props. Without `reminderMini`, the mini month uses the same reminder as the full grid.",
+      ],
+      react: ["Use it inside your own `reminder`: `reminder={(item) => <CalendarReminder label={item.label} color={item.done ? \"var(--color-zinc-400)\" : item.color} />}`."],
+      svelte: ["Use it inside your own `reminder`: `{#snippet reminder(item)}<CalendarReminder label={item.label} color={item.done ? \"var(--color-zinc-400)\" : item.color} />{/snippet}`."],
+    },
+    example: {
+      react: `<Calendar days={agenda} reminder={(item) => <CalendarReminder label={item.label} color={item.done ? "var(--color-zinc-400)" : item.color} />} />`,
+      svelte: `<Calendar days={agenda}>
+  {#snippet reminder(item)}<CalendarReminder label={item.label} color={item.done ? "var(--color-zinc-400)" : item.color} />{/snippet}
+</Calendar>`
+    }
+  },
+  {
+    name: "CalendarWheel", react: "extensions/calendar_wheel", svelte: "extensions/CalendarWheel",
+    summary: "A month or year picker for Calendar's title: the month or the year opens a scroll wheel like TimePickerB's in a DropdownB popover.",
+    css: css("calendar.css", "time_picker.b.css", "dropdown.b.css"),
+    notes: {
+      all: [
+        "Pass it as Calendar's `monthPicker` or `yearPicker` (DatePicker and DatePickerInput pass those on) and spread the props it receives. It writes the month or the year as the title did and opens a wheel of the twelve months or of the years; the view moves, keeping the day, once the wheel stops on a value.",
+        "The year wheel spans 100 years either side of this year; `from` and `to` set the first and last year, e.g. `from={1926} to={2026}` for a birthday. The shown year is always included.",
+        "`label` names the wheel for screen readers (\"Month\" or \"Year\" by default), `preset` places the popover (`DropdownBPreset.BOTTOM` by default), and `menuClass`, `wheelClass` and `optionClass` style the popover, the wheel and each option. The wheel scrolls with the pointer, a click on a value, or the arrow keys, Page Up and Down, Home and End.",
+        "The popover sits in the top layer, so the calendar never clips it. Calendar does not import it: without a picker the title is plain text and neither DropdownB nor the wheel ends up in your bundle.",
+      ],
+    },
+    example: {
+      react: `<Calendar
+  monthPicker={(picker) => <CalendarWheel {...picker} />}
+  yearPicker={(picker) => <CalendarWheel {...picker} from={1926} to={2026} />}
+/>`,
+      svelte: `<Calendar>
+  {#snippet monthPicker(picker)}<CalendarWheel {...picker} />{/snippet}
+  {#snippet yearPicker(picker)}<CalendarWheel {...picker} from={1926} to={2026} />{/snippet}
+</Calendar>`
     }
   },
   {
@@ -262,9 +610,18 @@ export const COMPONENTS = [
   },
   {
     name: "DatePicker", react: "date_picker", svelte: "DatePicker",
-    summary: "An always-visible month calendar. Values are ISO dates (`YYYY-MM-DD`).",
-    css: css("datepicker.css"),
-    notes: { all: ["`locale` sets month and weekday names, e.g. `fr-FR`.", "Below 240px wide it switches to compact day labels; `dayMini` customises those.", "`day`, `weekday` and `heading` receive `DayCtx`, `WeekdayCtx` and `HeadingCtx` and replace those cells.", "`onChange` fires when a day is picked."] },
+    summary: "An always-visible Calendar that holds the picked date. Values are ISO dates (`YYYY-MM-DD`).",
+    css: css("datepicker.css", "calendar.css"),
+    notes: {
+      all: [
+        "It draws a Calendar's month view and passes on `locale`, `preset`, `nav`, `transition`, `weekStart`, `outsideDays`, `days`, `monthTextClass`, `todayTextClass`, `dayClass`, `dayTextClass`, `weekdayTextClass`, the class props and the render props (`heading`, `monthPicker`, `yearPicker`, `weekday`, `day`, `dayMini`, `reminder`, `reminderMini`, `prev`, `next`, `today`), so it switches between the mini month and the full grid by its own width just as Calendar does. See Calendar for the layouts, reminders and `CalendarDay`.",
+        "The heading has a Today button only when you pass `today`. Pass CalendarWheel as `monthPicker` and `yearPicker` to let people jump to a month or a year, such as a birth year.",
+        "`locale` sets the month and weekday names and the first day of the week, e.g. `fr-FR`.",
+        "A date whose `days` options carry its own click handler runs that handler and is not picked. Use it to refuse dates such as weekends or booked days and say why.",
+      ],
+      react: ["`onChange(iso)` fires when a day is picked. Without `value` it keeps its own selection."],
+      svelte: ["`onchange(iso)` fires when a day is picked. Without `value` it keeps its own selection."],
+    },
     example: {
       react: `<DatePicker label="Due date" formId="task" value={due} onChange={setDue} />`,
       svelte: `<DatePicker label="Due date" formId="task" value={due} onchange={(iso) => (due = iso)} />`
@@ -273,12 +630,13 @@ export const COMPONENTS = [
   {
     name: "DatePickerInput", react: "date_picker_input", svelte: "DatePickerInput",
     summary: "A text box that opens a DatePicker in a DropdownB popover. The box can also be typed into, in the pattern set by `format`; keystrokes that cannot lead to a real date are rejected.",
-    css: css("datepicker.css", "dropdown.b.css") + " and the stylesheet of the Textbox you pass as `field`",
+    css: css("datepicker.css", "calendar.css", "dropdown.b.css") + " and the stylesheet of the Textbox you pass as `field`",
     notes: { all: [
       "`field` is required: it renders the text box, so only the Textbox you choose ends up in your bundle. Spread the props it receives (`formId`, `label`, `value`, `maxLength`, `guard`, the popup ARIA attributes, the anchor `style` and the input/blur handlers) onto it, exactly like PhoneField's `field`.",
       "The calendar opens when the box is focused or clicked and closes when a day is picked, on Escape, or when focus leaves the field. It sits in the top layer, anchored to the box, so no scroll container or dialog can clip it; `preset={DropdownBPreset.TOP}` opens it above, and it flips when there is no room. `menuClass` styles the popover.",
       "`format` (default `\"YYYY-MM-DD\"`) is the pattern shown and typed in the box, built from `YYYY`, `MM` and `DD` and any separators, e.g. `\"MM/DD/YYYY\"` or `\"DD.MM.YYYY\"`. Separators are inserted as you type (typing `01011960` gives `01/01/1960`, and pastes are separated the same way); typing one yourself is ignored. A keystroke is refused unless the text can still become a real date: no month 13, no day 32, no 30 February, and no 29 February once a non-leap year is typed. Text left incomplete reverts on blur.",
       "Values are ISO dates whatever the `format`; `onChange` fires when a day is picked or a valid date is typed.",
+      "The popup is narrower than 30rem, so its calendar is the mini month, with reminders from `days` as dots. `calendarPreset` is the calendar's `preset`, because `preset` places the popover. `days`, `nav`, `transition`, `weekStart`, `outsideDays`, `monthTextClass`, `todayTextClass`, `dayClass`, `dayTextClass`, `weekdayTextClass`, `monthPicker`, `yearPicker`, `reminder`, `reminderMini`, `today` and the other render props reach the calendar unchanged; see Calendar.",
     ] },
     example: {
       react: `<DatePickerInput label="Due date" formId="task" value={due} onChange={setDue} field={(input) => <TextboxB {...input} />} />`,

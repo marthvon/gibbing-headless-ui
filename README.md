@@ -51,7 +51,10 @@ Some components share stylesheets, so import these alongside their own:
 - `filter_row.css` needs `field.css`, plus `select.css` for Selects placed in the row
 - `phone_field.css` needs `field.css`, `select.css` and `dropdown.b.css`, plus the stylesheet of any Textbox you pass as its `field`
 - Textboxes given an `action` (RevealAction, ClearAction or your own `textbox-action` button) need `textbox.action.css` next to the textbox's own stylesheet
-- DatePickerInput needs `datepicker.css` and `dropdown.b.css`, plus the stylesheet of the Textbox you pass as its `field`
+- DatePicker needs `datepicker.css` and `calendar.css`
+- DatePickerInput needs `datepicker.css`, `calendar.css` and `dropdown.b.css`, plus the stylesheet of the Textbox you pass as its `field`
+- CalendarWheel needs `calendar.css`, `time_picker.b.css` and `dropdown.b.css`
+- ActivityTimeline and its extensions (ActivityEntry, ActivityTime, ActivityMarker, ActivityAvatar, ActivitySkeleton) all use `activity_timeline.css`
 - TimePickerB needs `time_picker.b.css` and `dropdown.b.css`, plus the stylesheet of the Textbox you pass as its `field`
 - `resource_table.css` needs `pagination.css` for its pager, and `sort_heading.css` if you render SortHeading in its `sortHeading` slot
 - `text_editor.css` needs `field.css`
@@ -63,7 +66,7 @@ Some components share stylesheets, so import these alongside their own:
 - `toggle_field.css` needs `toggle.css`, plus `tooltip.css` when the toggle sits in a Tooltip
 - Textbox B and Textbox C both use `textbox.b.css`
 - Toasts, dialogs, popovers, backdrops and sticky headers use frontail's z-index scale (`--z-toast`, `--z-modal`, `--z-popover`, `--z-backdrop`, `--z-sticky` and so on). Import `utilities/layers.css` to use the same `z-*` utilities in your app; see frontail's README for the rules
-- DropdownB, Select (A, B, C), Combobox, DatePickerInput, TimePickerB, PhoneField and ResourceTable's row menu open their menus as native popovers in the top layer, so they stack above whatever opened them and take no `zIndex`
+- DropdownB, Select (A, B, C), Combobox, DatePickerInput, TimePickerB, CalendarWheel, PhoneField and ResourceTable's row menu open their menus as native popovers in the top layer, so they stack above whatever opened them and take no `zIndex`
 - Dropdown, Tooltip, TextEditor and Modal take a `zIndex` prop for their popups, backdrops and dialogs. When one opens from inside a dialog or another popup, pass the opener's z-index plus one (`Z` from `utils` holds the default scale), so stacked layers always open in the right order
 
 TextEditor is built on CodeMirror and markdown-it, and QrCode on qrcode-generator. They are optional peer dependencies, so install them only for the components you use:
@@ -137,7 +140,8 @@ The above focuses on inlining the class name styles and avoids talwind compilati
 - FileViewer
 - QrCode
 - UploadPanel
-- DatePicker
+- Calendar (month, week and day views in one component that fits its container: a mini month with reminder dots when narrow, a full month grid with reminder pills when wide, and week and day views that place timed reminders on an hour grid; `CalendarLayout.AUTO` picks the view by width with CSS alone and keeps the date; numbers left, centred or right with `CalendarPreset`; the heading arranged by `CalendarNav`; periods slide or fade with `CalendarTransition`; reminders and a click handler per date through `days`; the week starts on any day with `weekStart`, other months' days hide with `outsideDays`, and `dayClass`, `dayTextClass` and `weekdayTextClass` style dates by weekday or anything else; week and day reminders grow to fit their label on hover and become buttons with `onreminder`; CalendarReminder is the default reminder, and CalendarWheel turns the month and year into scroll wheels)
+- DatePicker (a Calendar that holds the picked date)
 - DatePickerInput
 - TimePickerA (a clock face: click or drag to set hours, minutes and seconds; `minuteStep` and `secondStep` snap to intervals such as 5 or 15)
 - TimePickerB (a text box with scroll wheels that select under a fixed bar; `minuteStep` and `secondStep` limit the wheels and typing to intervals)
@@ -147,6 +151,7 @@ The above focuses on inlining the class name styles and avoids talwind compilati
 - SplitTabs (shows leading tabs as side-by-side columns when the container is wide enough)
 - Disclosure (accordion sections and collapsible sidebars; `mount` can wait to render content until a section opens)
 - Spinner
+- ActivityTimeline (an activity feed or notification list: entries grouped under sticky day headings such as Today and Yesterday, on a line between markers or divided by rules with `ActivityPreset`; it asks for the next page through `onmore` as its end scrolls near, in a scroll box or the page, never fetches and never retries a failed page by itself; the extensions ActivityEntry, ActivityTime, ActivityMarker, ActivityAvatar and ActivitySkeleton fill each entry with text and a live relative time, a dot, an icon or an avatar, and draw the loading rows)
 
 # For AI assistants
 

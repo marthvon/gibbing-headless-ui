@@ -1,12 +1,15 @@
 "use client";
 
-import type { ChangeEvent, CSSProperties, FocusEvent, ForwardedRef, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
+import type { ChangeEvent, CSSProperties, FocusEvent, ForwardedRef, KeyboardEvent, ReactElement, ReactNode, RefAttributes, SyntheticEvent } from "react";
 import { forwardRef, useEffect, useMemo, useRef, useState } from "react";
-import DatePicker, { type DayCtx, type HeadingCtx, type WeekdayCtx } from "./date_picker";
+import DatePicker from "./date_picker";
+import type {
+  CalendarDay, CalendarDayPart, CalendarDays, CalendarPickerProps, CalendarReminderData, CalendarWeekday, HeadingCtx, WeekdayCtx
+} from "./_internal/calendar";
 import DropdownB from "./dropdown.b";
 import { completeDate, dateGuard, formatDate, parseDate } from "./_internal/date_format";
 import type { TextGuard } from "./_internal/textbox";
-import { DropdownBPreset } from "./presets.client";
+import { CalendarNav, CalendarPreset, CalendarTransition, DropdownBPreset } from "./presets.client";
 import { ify } from "./utils";
 
 export type DateInput = {
@@ -23,7 +26,7 @@ export type DateInput = {
   onBlur: () => void;
 };
 
-export type DatePickerInputProps = {
+export type DatePickerInputProps<R extends CalendarReminderData = CalendarReminderData> = {
   value?: string;
   formId?: string;
   label?: string;
@@ -31,29 +34,46 @@ export type DatePickerInputProps = {
   locale?: string;
   className?: string;
   headingClass?: string;
+  monthTextClass?: string;
+  todayTextClass?: string;
   gridClass?: string;
   cellClass?: string;
   weekdayClass?: string;
+  dayClass?: (day: CalendarDay, part: CalendarDayPart) => string | false | null | undefined;
+  dayTextClass?: (day: CalendarDay) => string | false | null | undefined;
+  weekdayTextClass?: (weekday: WeekdayCtx) => string | false | null | undefined;
   pickerClass?: string;
   menuClass?: string;
   preset?: DropdownBPreset;
+  calendarPreset?: CalendarPreset;
+  nav?: CalendarNav;
+  transition?: CalendarTransition;
+  weekStart?: CalendarWeekday;
+  outsideDays?: boolean;
+  days?: CalendarDays<R>;
   onInput?: (iso: string) => void;
   onChange?: (iso: string) => void;
   prev?: ReactNode;
   next?: ReactNode;
+  today?: ReactNode;
   heading?: (ctx: HeadingCtx) => ReactNode;
+  monthPicker?: (picker: CalendarPickerProps) => ReactNode;
+  yearPicker?: (picker: CalendarPickerProps) => ReactNode;
   weekday?: (ctx: WeekdayCtx) => ReactNode;
-  day?: (ctx: DayCtx) => ReactNode;
-  dayMini?: (ctx: DayCtx) => ReactNode;
+  day?: (day: CalendarDay) => ReactNode;
+  dayMini?: (day: CalendarDay) => ReactNode;
+  reminder?: (reminder: R, day: CalendarDay) => ReactNode;
+  reminderMini?: (reminder: R, day: CalendarDay) => ReactNode;
   children?: ReactNode;
   field: (input: DateInput) => ReactNode;
 };
 
-const DatePickerInput = forwardRef<HTMLInputElement, DatePickerInputProps>(function DatePickerInput({
-  value, formId, label, format = "YYYY-MM-DD", locale, className, headingClass, gridClass, cellClass, weekdayClass,
-  pickerClass, menuClass, preset = DropdownBPreset.BOTTOM,
-  onInput, onChange, prev, next, heading, weekday, day, dayMini, children, field
-}: DatePickerInputProps, ref: ForwardedRef<HTMLInputElement>) {
+const DatePickerInput = forwardRef(function DatePickerInput<R extends CalendarReminderData = CalendarReminderData>({
+  value, formId, label, format = "YYYY-MM-DD", locale, className, headingClass, monthTextClass, todayTextClass, gridClass, cellClass, weekdayClass, dayClass, dayTextClass,
+  weekdayTextClass, pickerClass, menuClass, preset = DropdownBPreset.BOTTOM, calendarPreset = CalendarPreset.LEFT, nav = CalendarNav.AFTER,
+  transition = CalendarTransition.SLIDE, weekStart, outsideDays = true, days,
+  onInput, onChange, prev = "‹", next = "›", today, heading, monthPicker, yearPicker, weekday, day, dayMini, reminder, reminderMini, children, field
+}: DatePickerInputProps<R>, ref: ForwardedRef<HTMLInputElement>) {
   const root = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState(value ?? "");
@@ -113,9 +133,11 @@ const DatePickerInput = forwardRef<HTMLInputElement, DatePickerInputProps>(funct
           onBlur: leave
         })}
         menu={() => (
-          <DatePicker ref={ref} value={selected} formId={formId} label={label} locale={locale} className={ify("datepicker-popup", pickerClass)}
-            headingClass={headingClass} gridClass={gridClass} cellClass={cellClass} weekdayClass={weekdayClass}
-            prev={prev} next={next} heading={heading} weekday={weekday} day={day} dayMini={dayMini}
+          <DatePicker ref={ref} value={selected} formId={formId} label={label} locale={locale} preset={calendarPreset} className={ify("datepicker-popup", pickerClass)}
+            nav={nav} transition={transition} weekStart={weekStart} outsideDays={outsideDays} headingClass={headingClass} monthTextClass={monthTextClass}
+            todayTextClass={todayTextClass} gridClass={gridClass} cellClass={cellClass} weekdayClass={weekdayClass} dayClass={dayClass} dayTextClass={dayTextClass}
+            weekdayTextClass={weekdayTextClass} days={days}
+            prev={prev} next={next} today={today} heading={heading} monthPicker={monthPicker} yearPicker={yearPicker} weekday={weekday} day={day} dayMini={dayMini} reminder={reminder} reminderMini={reminderMini}
             onInput={(iso) => { setSelected(iso); onInput?.(iso); }}
             onChange={(iso) => { setSelected(iso); onChange?.(iso); setOpen(false); }}>
             {children}
@@ -123,6 +145,6 @@ const DatePickerInput = forwardRef<HTMLInputElement, DatePickerInputProps>(funct
         )} />
     </div>
   );
-});
+}) as (<R extends CalendarReminderData = CalendarReminderData>(props: DatePickerInputProps<R> & RefAttributes<HTMLInputElement>) => ReactElement | null) & { displayName?: string };
 DatePickerInput.displayName = "DatePickerInput";
 export default DatePickerInput;

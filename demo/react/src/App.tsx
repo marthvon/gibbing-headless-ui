@@ -1,6 +1,14 @@
 import { useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Combobox, { type ComboOption } from "@marthvon/gibbing-headless-ui/combobox";
+import ActivityTimeline, { type ActivityData } from "@marthvon/gibbing-headless-ui/activity_timeline";
+import ActivityAvatar from "@marthvon/gibbing-headless-ui/extensions/activity_avatar";
+import ActivityEntry from "@marthvon/gibbing-headless-ui/extensions/activity_entry";
+import ActivityMarker from "@marthvon/gibbing-headless-ui/extensions/activity_marker";
+import ActivitySkeleton from "@marthvon/gibbing-headless-ui/extensions/activity_skeleton";
 import Breadcrumbs from "@marthvon/gibbing-headless-ui/breadcrumbs";
+import Calendar, {
+  type CalendarDay, type CalendarDayOptions, type CalendarDays, type CalendarReminderData, type CalendarWeekday, type WeekdayCtx
+} from "@marthvon/gibbing-headless-ui/calendar";
 import CardA from "@marthvon/gibbing-headless-ui/card.a";
 import CardB from "@marthvon/gibbing-headless-ui/card.b";
 import DatePicker from "@marthvon/gibbing-headless-ui/date_picker";
@@ -21,6 +29,8 @@ import OffsetPaginationA from "@marthvon/gibbing-headless-ui/extensions/offset_p
 import OffsetPaginationB from "@marthvon/gibbing-headless-ui/extensions/offset_pagination.b";
 import CursorPagination from "@marthvon/gibbing-headless-ui/extensions/cursor_pagination";
 import RevealAction from "@marthvon/gibbing-headless-ui/extensions/reveal_action";
+import CalendarReminder from "@marthvon/gibbing-headless-ui/extensions/calendar_reminder";
+import CalendarWheel from "@marthvon/gibbing-headless-ui/extensions/calendar_wheel";
 import ClearAction from "@marthvon/gibbing-headless-ui/extensions/clear_action";
 import PasswordField from "@marthvon/gibbing-headless-ui/password_field";
 import PhoneField from "@marthvon/gibbing-headless-ui/phone_field";
@@ -58,8 +68,8 @@ import Tooltip from "@marthvon/gibbing-headless-ui/tooltip";
 import { Z } from "@marthvon/gibbing-headless-ui/utils";
 import UploadPanel from "@marthvon/gibbing-headless-ui/upload_panel";
 import {
-  CardPreset, DisclosurePreset, DropdownBPreset, DropdownPreset, Interact, LoaderPreset, ModalPreset, PanelPreset, RadioFrame, RadioLayout, RadioPreset, SpinnerPreset,
-  TabPreset, ToastPreset, TooltipPreset
+  ActivityPreset, CalendarLayout, CalendarNav, CalendarPreset, CalendarTransition, CardPreset, DisclosurePreset, DropdownBPreset, DropdownPreset, Interact, LoaderPreset, ModalPreset, PanelPreset,
+  RadioFrame, RadioLayout, RadioPreset, SpinnerPreset, TabPreset, ToastPreset, TooltipPreset
 } from "@marthvon/gibbing-headless-ui/presets.client";
 import { FILTER_SIZE, WIDE_SIZE } from "@marthvon/gibbing-headless-ui/filters";
 import { headerSort, type Sort } from "@marthvon/gibbing-headless-ui/sorts";
@@ -84,13 +94,156 @@ const ROLES: Option[] = [...new Set(PEOPLE.map((person) => person.role))].map((r
 const STANDINGS: Option[] = [{ value: "active", label: "Active" }, { value: "away", label: "Away" }];
 const YEARS: Option[] = [...new Set(PEOPLE.map((person) => person.joined.slice(0, 4)))].sort().map((year) => ({ value: year, label: year }));
 const FOLDERS: Option[] = [{ value: "invoices", label: "Invoices" }, { value: "contracts", label: "Contracts" }, { value: "photos", label: "Photos" }];
+const NOW = new Date();
+const dayOf = (months: number, day: number) => {
+  const at = new Date(NOW.getFullYear(), NOW.getMonth() + months, day);
+  return `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, "0")}-${String(at.getDate()).padStart(2, "0")}`;
+};
+const AGENDA: Record<string, CalendarDayOptions> = {
+  [dayOf(-1, 28)]: { reminders: [{ label: "Month-end close", color: "var(--color-zinc-500)" }] },
+  [dayOf(0, 1)]: { reminders: [{ label: "Sprint planning", color: "var(--color-sky-500)" }] },
+  [dayOf(0, 6)]: { reminders: [{ label: "Dentist at 9:30", color: "var(--color-rose-500)" }] },
+  [dayOf(0, 12)]: { reminders: [{ label: "Release 2.1", color: "var(--color-emerald-500)" }, { label: "Retro", color: "var(--color-amber-500)" }] },
+  [dayOf(0, 17)]: { reminders: [{ label: "Royal Hobart Regatta (public holiday in southern Tasmania)" }] },
+  [dayOf(0, 20)]: { reminders: [
+    { label: "Standup", color: "var(--color-sky-500)" }, { label: "Lunch with Ada", color: "var(--color-amber-500)" },
+    { label: "Design review", color: "var(--color-indigo-500)" }, { label: "Gym", color: "var(--color-emerald-500)" }
+  ] },
+  [dayOf(0, 26)]: { reminders: [{ label: "Board meeting", color: "var(--color-indigo-500)" }] },
+  [dayOf(1, 1)]: { reminders: [{ label: "Quarterly report due", color: "var(--color-rose-500)" }] }
+};
+type Task = CalendarReminderData & { time?: string; done?: boolean };
+const TASKS: Record<string, CalendarDayOptions<Task>> = {
+  [dayOf(0, 3)]: { reminders: [{ label: "Pay rent", time: "09:00", done: true, color: "var(--color-emerald-500)" }] },
+  [dayOf(0, 9)]: { reminders: [{ label: "Flight to Hobart", time: "07:40", color: "var(--color-sky-500)" }, { label: "Hotel check-in", time: "15:00", color: "var(--color-amber-500)" }] },
+  [dayOf(0, 14)]: { reminders: [{ label: "Quarterly planning with the whole product team", time: "10:00", color: "var(--color-indigo-500)" }] },
+  [dayOf(0, 22)]: { reminders: [
+    { label: "Dentist", time: "16:30", color: "var(--color-rose-500)" }, { label: "Call Ada", done: true, color: "var(--color-amber-500)" },
+    { label: "Groceries", color: "var(--color-emerald-500)" }, { label: "Gym", time: "18:00", color: "var(--color-sky-500)" }
+  ] },
+  [dayOf(0, 28)]: { reminders: [{ label: "Invoice due", color: "var(--color-rose-500)" }] },
+  [dayOf(1, 2)]: { reminders: [{ label: "Fly home", time: "19:10", color: "var(--color-sky-500)" }] }
+};
+const taskLabel = (item: Task) => (item.time ? `${item.time} ${item.label}` : item.label);
+const around = (days: number) => dayOf(0, NOW.getDate() + days);
+const SCHEDULE: Record<string, CalendarDayOptions> = {
+  [around(-2)]: { reminders: [{ label: "Team offsite", color: "var(--color-indigo-500)" }, { label: "Flight to Hobart", start: "07:40", end: "09:10", color: "var(--color-sky-500)" }] },
+  [around(-1)]: { reminders: [
+    { label: "Standup", start: "09:00", end: "09:15", color: "var(--color-sky-500)" }, { label: "Design review", start: "13:00", end: "14:30", color: "var(--color-indigo-500)" },
+    { label: "1:1 with Ada", start: "14:00", end: "14:45", color: "var(--color-amber-500)" }
+  ] },
+  [around(0)]: { reminders: [
+    { label: "Ship week", color: "var(--color-emerald-500)" }, { label: "Standup", start: "09:00", end: "09:15", color: "var(--color-sky-500)" },
+    { label: "Focus time", start: "10:00", end: "12:00", color: "var(--color-zinc-500)" }, { label: "Lunch with Grace", start: "12:30", end: "13:30", color: "var(--color-amber-500)" },
+    { label: "Release 2.1", start: "15:00", end: "16:30", color: "var(--color-emerald-500)" }, { label: "Write the release notes", start: "15:30", end: "16:30", color: "var(--color-rose-500)" }
+  ] },
+  [around(1)]: { reminders: [{ label: "Dentist", start: "09:30", end: "10:15", color: "var(--color-rose-500)" }, { label: "Retro", start: "16:00", end: "17:00", color: "var(--color-amber-500)" }] },
+  [around(2)]: { reminders: [{ label: "Board meeting", start: "11:00", end: "12:30", color: "var(--color-indigo-500)" }, { label: "Gym", start: "18:00", color: "var(--color-emerald-500)" }] },
+  [around(4)]: { reminders: [{ label: "Quarterly report due", color: "var(--color-rose-500)" }] }
+};
+const SHORT_DAY = new Intl.DateTimeFormat(undefined, { weekday: "short" });
+const clock24 = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
+const CALENDAR_PRESETS: [CalendarPreset, string][] = [[CalendarPreset.LEFT, "LEFT"], [CalendarPreset.MIDDLE, "MIDDLE"], [CalendarPreset.RIGHT, "RIGHT"]];
+const CALENDAR_LAYOUTS: [CalendarLayout, string][] = [[CalendarLayout.AUTO, "AUTO"], [CalendarLayout.MONTH, "MONTH"], [CalendarLayout.WEEK, "WEEK"], [CalendarLayout.DAY, "DAY"]];
+const CALENDAR_NAVS: [CalendarNav, string][] = [[CalendarNav.AFTER, "AFTER"], [CalendarNav.AROUND, "AROUND"], [CalendarNav.BEFORE, "BEFORE"]];
+const CALENDAR_TRANSITIONS: [CalendarTransition, string][] = [[CalendarTransition.SLIDE, "SLIDE"], [CalendarTransition.FADE, "FADE"], [CalendarTransition.NONE, "NONE"]];
+const TIMELINE: Record<string, CalendarDayOptions> = {
+  ...SCHEDULE,
+  [around(1)]: { reminders: [
+    { label: "Dentist", start: "09:30", end: "10:15", color: "var(--color-rose-500)" },
+    { label: "Interview: senior frontend engineer, with design and product", start: "13:00", end: "13:30", color: "var(--color-violet-500)" },
+    { label: "Retro", start: "16:00", end: "17:00", color: "var(--color-amber-500)" }
+  ] }
+};
+const WEEK_STARTS: [CalendarWeekday | undefined, string][] = [[undefined, "LOCALE"], [0, "SUNDAY"], [1, "MONDAY"]];
+const OUTSIDE_DAYS: [boolean, string][] = [[true, "SHOW"], [false, "HIDE"]];
+const SUN_SAT: Record<number, string> = { 0: "text-red-500", 6: "text-sky-600" };
+type WeekdayLook = {
+  dayClass?: (day: CalendarDay) => string | false;
+  dayTextClass?: (day: CalendarDay) => string | false | undefined;
+  weekdayTextClass?: (weekday: WeekdayCtx) => string | false | undefined;
+};
+const WEEKDAY_LOOKS: [string, WeekdayLook][] = [
+  ["PLAIN", {}],
+  ["GREY WEEKENDS", {
+    dayClass: (day) => day.weekend && "bg-zinc-50",
+    dayTextClass: (day) => day.weekend && "text-zinc-400",
+    weekdayTextClass: (weekday) => weekday.weekend && "text-zinc-400"
+  }],
+  ["SUN RED, SAT BLUE", { dayTextClass: (day) => SUN_SAT[day.weekday], weekdayTextClass: (weekday) => SUN_SAT[weekday.weekday] }]
+];
+const describeDay = (day: CalendarDay) => `${day.iso}: weekday ${day.weekday}${day.weekend ? " (weekend)" : ""}, month ${day.month} of ${day.year}${day.inMonth ? "" : ", adjacent month"}`;
+type ActivityKind = "comment" | "status" | "label" | "commit" | "assign" | "close";
+type Activity = ActivityData & { kind: ActivityKind; actor: string; verb: string; target: string; after?: string; text?: string };
+type Notice = ActivityData & { actor: string; text: string; unread?: boolean; avatar?: string };
+const ACTORS = ["Ada Lovelace", "Alan Turing", "Grace Hopper", "Katherine Johnson", "Edsger Dijkstra", "Barbara Liskov"];
+const ACTIVITY_KINDS: ActivityKind[] = ["comment", "status", "label", "commit", "assign", "close"];
+const ACTIVITY_COLORS: Record<ActivityKind, string | undefined> = {
+  comment: undefined, status: "var(--color-indigo-500)", label: "var(--color-amber-500)", commit: "var(--color-zinc-500)", assign: "var(--color-sky-500)", close: "var(--color-emerald-500)"
+};
+const WORK_ITEMS = ["Checkout bug", "#128 Flaky upload test", "Release 2.1", "Dark mode", "Search ranking", "Onboarding emails"];
+const REPLIES = [
+  "I can reproduce this in Safari 17 only; Chrome and Firefox are fine.",
+  "Pushed a fix behind a flag. Can someone check it on staging?",
+  "Looks good to me, let's ship it with the next release.",
+  "We should cover the empty state with a test before merging."
+];
+const ACTIVITY_PRESETS: [ActivityPreset, string][] = [[ActivityPreset.TIMELINE, "TIMELINE"], [ActivityPreset.LIST, "LIST"]];
+const FEED_PAGES = 5;
+const FEED_SIZE = 8;
+const minutesAgo = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000).toISOString();
+const avatarOf = (from: string, to: string) => `data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="40" height="40" fill="url(#g)"/><circle cx="20" cy="16" r="7" fill="#fff" fill-opacity=".85"/><path d="M6 40c1.5-8 7.5-12 14-12s12.5 4 14 12z" fill="#fff" fill-opacity=".85"/></svg>`
+)}`;
+const AVATARS: Record<string, string> = {
+  "Ada Lovelace": avatarOf("#818cf8", "#4338ca"), "Grace Hopper": avatarOf("#fb7185", "#be123c"), "Barbara Liskov": avatarOf("#34d399", "#047857")
+};
+function activityPage(page: number): Activity[] {
+  return Array.from({ length: FEED_SIZE }, (_, at) => {
+    const n = page * FEED_SIZE + at;
+    const kind = ACTIVITY_KINDS[n % ACTIVITY_KINDS.length];
+    const item: Activity = {
+      id: `activity-${n}`, at: minutesAgo(9 * n * n + 17 * n + 3), kind, actor: ACTORS[(n * 5) % ACTORS.length], verb: "closed",
+      target: WORK_ITEMS[(n * 7) % WORK_ITEMS.length], color: ACTIVITY_COLORS[kind]
+    };
+    if (kind === "comment") return { ...item, verb: "commented on", text: REPLIES[n % REPLIES.length] };
+    if (kind === "status") return { ...item, verb: "moved", after: "to In review" };
+    if (kind === "label") return { ...item, verb: "added the bug label to" };
+    if (kind === "commit") return { ...item, verb: `pushed ${2 + (n % 4)} commits to` };
+    if (kind === "assign") return { ...item, verb: `assigned ${ACTORS[(n * 5 + 2) % ACTORS.length]} to` };
+    return item;
+  });
+}
+const RECENT: ActivityData[] = [
+  { id: "recent-1", at: minutesAgo(2), label: "Nightly backup finished", color: "var(--color-emerald-500)" },
+  { id: "recent-2", at: minutesAgo(47), label: "Ada Lovelace signed in from a new device", color: "var(--color-amber-500)" },
+  { id: "recent-3", at: minutesAgo(60 * 5), label: "Invoice #1042 was paid", color: "var(--color-sky-500)" },
+  { id: "recent-4", at: minutesAgo(60 * 27), label: "The workspace plan changed from Starter to Team" },
+  { id: "recent-5", at: minutesAgo(60 * 51), label: "Grace Hopper invited Alan Turing and Katherine Johnson to the workspace", color: "var(--color-indigo-500)" },
+  { id: "recent-6", at: minutesAgo(60 * 24 * 12), label: "Workspace created" }
+];
+const NOTICES: Notice[] = [
+  { id: "notice-1", at: minutesAgo(1), actor: "Grace Hopper", text: "mentioned you in the Release 2.1 notes", unread: true, avatar: AVATARS["Grace Hopper"] },
+  { id: "notice-2", at: minutesAgo(34), actor: "Alan Turing", text: "replied to your comment on Checkout bug", unread: true },
+  { id: "notice-3", at: minutesAgo(190), actor: "Katherine Johnson", text: "approved your expense report", avatar: "data:image/png;base64,broken" },
+  { id: "notice-4", at: minutesAgo(60 * 30), actor: "Barbara Liskov", text: "shared the Q3 roadmap with you", avatar: AVATARS["Barbara Liskov"] }
+];
+const activityIcon = (kind: ActivityKind) => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+    {kind === "status" ? <path d="M3 8h10M9 4l4 4-4 4" />
+      : kind === "label" ? <><path d="M2.5 2.5h5l6 6-5 5-6-6z" /><circle cx="5.5" cy="5.5" r=".75" /></>
+      : kind === "commit" ? <><circle cx="8" cy="8" r="2.75" /><path d="M1.5 8h3.75M10.75 8h3.75" /></>
+      : kind === "assign" ? <><circle cx="8" cy="5.5" r="2.75" /><path d="M2.5 14c.6-2.8 2.9-4.5 5.5-4.5s4.9 1.7 5.5 4.5" /></>
+      : <path d="M3 8.5l3 3 7-7" />}
+  </svg>
+);
 const DOTS: Record<string, string> = { apple: "bg-red-500", banana: "bg-yellow-400", cherry: "bg-rose-700" };
 const SWATCHES = ["bg-indigo-200", "bg-rose-200", "bg-amber-200", "bg-emerald-200", "bg-sky-200", "bg-fuchsia-200"];
 const HEIGHTS = ["h-16", "h-24", "h-32"];
 const LONG_GUIDE = "We send a confirmation link to this address, and it expires after 24 hours. If it doesn't arrive, check your spam folder or ask for a new one from the sign-in page.\n\nPersonal addresses work too, but a work address lets your team find and invite you. You can change it later in your account settings, and we will confirm the new address the same way.";
 const REPO = "https://github.com/marthvon/gibbing-headless-ui";
 const COMPONENTS = [
-  "Breadcrumbs", "CardA", "CardB", "Combobox", "DatePicker", "DatePickerInput", "Digitbox", "Disclosure", "DualSlider", "FieldGuide",
+  "ActivityTimeline", "Breadcrumbs", "Calendar", "CardA", "CardB", "Combobox", "DatePicker", "DatePickerInput", "Digitbox", "Disclosure", "DualSlider", "FieldGuide",
   "FileViewer", "FilterRow", "GridView", "ImageCarousel", "Modal", "Pagination", "Panel", "PasswordField", "PhoneField", "QrCode", "RadioGroup", "Rating", "ResourceTable", "SearchField",
   "Select & Dropdown", "Slider", "SmartGridView", "SortHeading", "Spinner", "SplitTabs", "StepperA", "StepperB", "StepperZ", "TabA", "TabB", "TextEditor", "TextboxA", "TextboxB", "TextboxC", "TimePickerA", "TimePickerB",
   "Toast", "Toggle", "ToggleField", "Tooltip", "UploadPanel"
@@ -362,6 +515,65 @@ export default function App() {
   const [fruits, setFruits] = useState<string[]>(["banana"]);
   const [clearableFruit, setClearableFruit] = useState("");
   const [date, setDate] = useState("");
+  const [calendarPreset, setCalendarPreset] = useState(CalendarPreset.LEFT);
+  const [plannerPreset, setPlannerPreset] = useState(CalendarPreset.LEFT);
+  const [plannerNote, setPlannerNote] = useState("");
+  const [calendarNote, setCalendarNote] = useState("click a day");
+  const [calendarRange, setCalendarRange] = useState("");
+  const [overrideNote, setOverrideNote] = useState("click a day");
+  const [viewLayout, setViewLayout] = useState(CalendarLayout.AUTO);
+  const [viewNav, setViewNav] = useState(CalendarNav.AFTER);
+  const [viewTransition, setViewTransition] = useState(CalendarTransition.SLIDE);
+  const [viewNote, setViewNote] = useState("click a day");
+  const [viewRange, setViewRange] = useState("");
+  const [birthday, setBirthday] = useState("");
+  const [weekStartPick, setWeekStartPick] = useState<CalendarWeekday | undefined>(undefined);
+  const [outsidePick, setOutsidePick] = useState(true);
+  const [lookName, setLookName] = useState("PLAIN");
+  const [timelineNote, setTimelineNote] = useState("click a reminder");
+  const [feed, setFeed] = useState<Activity[]>([]);
+  const [feedPage, setFeedPage] = useState(0);
+  const [feedLoading, setFeedLoading] = useState(false);
+  const [feedCalls, setFeedCalls] = useState(0);
+  const [feedError, setFeedError] = useState("");
+  const [failNext, setFailNext] = useState(false);
+  const [feedPreset, setFeedPreset] = useState<ActivityPreset>(ActivityPreset.TIMELINE);
+  const feedTimer = useRef<ReturnType<typeof setTimeout>>();
+  const look = WEEKDAY_LOOKS.find(([name]) => name === lookName)?.[1] ?? {};
+
+  function loadFeed() {
+    setFeedCalls((calls) => calls + 1);
+    setFeedLoading(true);
+    setFeedError("");
+    const page = feedPage;
+    const fail = failNext;
+    feedTimer.current = setTimeout(() => {
+      setFeedLoading(false);
+      if (fail) {
+        setFailNext(false);
+        setFeedError("Could not load more activity.");
+        return;
+      }
+      setFeed((list) => [...list, ...activityPage(page)]);
+      setFeedPage(page + 1);
+    }, 700);
+  }
+
+  function restartFeed() {
+    clearTimeout(feedTimer.current);
+    setFeed([]);
+    setFeedPage(0);
+    setFeedLoading(false);
+    setFeedError("");
+    setFeedCalls(0);
+  }
+  const plannerDays: CalendarDays<Task> = (day) => day.weekend
+    ? { reminders: TASKS[day.iso]?.reminders, onClick: () => setPlannerNote(`${day.iso} is a weekend: closed, pick a weekday`) }
+    : TASKS[day.iso];
+  const pickPlanned = (iso: string) => {
+    setDate(iso);
+    setPlannerNote(`Picked ${iso}`);
+  };
   const [clockTime, setClockTime] = useState("09:30");
   const [clockLong, setClockLong] = useState("");
   const [wheelTime, setWheelTime] = useState("14:45");
@@ -455,6 +667,54 @@ export default function App() {
         </nav>
       </header>
 
+      <Demo name="ActivityTimeline">
+        <Variant caption={`Lazy feed: onMore asks for the next page whenever the end comes within 200px of view, here a fake 700 ms request for 8 events, 5 pages in all · ActivitySkeleton fills the wait · footer shows a Retry when a page fails · end once hasNext is false · ${feed.length} events, onMore called ${feedCalls}×`}>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div className="flex gap-1.5" role="group" aria-label="Activity preset">
+              {ACTIVITY_PRESETS.map(([value, name]) => (
+                <button key={name} type="button" aria-pressed={feedPreset === value} onClick={() => setFeedPreset(value)}
+                  className="rounded-md border border-zinc-300 px-2.5 py-1 text-xs aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-white">{name}</button>
+              ))}
+            </div>
+            <button type="button" aria-pressed={failNext} onClick={() => setFailNext((on) => !on)}
+              className="rounded-md border border-zinc-300 px-2.5 py-1 text-xs aria-pressed:border-red-700 aria-pressed:bg-red-700 aria-pressed:text-white">Fail the next page</button>
+            <button type="button" onClick={restartFeed} className="rounded-md border border-zinc-300 px-2.5 py-1 text-xs hover:bg-zinc-100">Start over</button>
+          </div>
+          <div className="h-96 overflow-y-auto rounded-xl border border-zinc-200 px-4">
+            <ActivityTimeline items={feed} preset={feedPreset} loading={feedLoading} hasNext={feedPage < FEED_PAGES} onMore={loadFeed} end="You're all caught up"
+              className="text-sm [--activity-marker-size:1.75rem]"
+              marker={(item) => item.kind === "comment"
+                ? <ActivityAvatar name={item.actor} src={AVATARS[item.actor]} />
+                : <ActivityMarker color={item.color}>{activityIcon(item.kind)}</ActivityMarker>}
+              entry={(item) => (
+                <ActivityEntry at={item.at} body={item.text ? <p className="m-0">{item.text}</p> : undefined} bodyClass="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-zinc-700">
+                  <b className="font-semibold">{item.actor}</b> {item.verb} <a href="#ActivityTimeline" className="font-medium text-indigo-700 hover:underline">{item.target}</a>{item.after ? ` ${item.after}` : null}
+                </ActivityEntry>
+              )}
+              placeholder={<ActivitySkeleton />}
+              footer={({ loading, more }) => feedError && !loading ? (
+                <div role="alert" className="mb-3 flex items-center justify-between gap-3 rounded-lg bg-red-50 px-3 py-2 text-red-800">
+                  {feedError}
+                  <button type="button" className="rounded-md border border-red-300 bg-white px-2.5 py-1 text-xs hover:bg-red-100" onClick={more}>Retry</button>
+                </div>
+              ) : null} />
+          </div>
+        </Variant>
+        <div className="mt-6">
+          <Variants>
+            <Variant caption="Defaults: items with label, color and at give dots, day headings and relative times that keep themselves current">
+              <ActivityTimeline items={RECENT} className="text-sm" />
+            </Variant>
+            <Variant caption="LIST preset with group false: notifications whose ActivityAvatar shows an image, or initials when there is none or it fails to load · itemClass tints unread rows">
+              <ActivityTimeline items={NOTICES} preset={ActivityPreset.LIST} group={false} label="Notifications" itemClass={(item) => item.unread && "bg-sky-50"}
+                className="text-sm [--activity-marker-size:2rem]"
+                marker={(item) => <ActivityAvatar name={item.actor} src={item.avatar} />}
+                entry={(item) => <ActivityEntry at={item.at}><b className="font-semibold">{item.actor}</b> {item.text}</ActivityEntry>} />
+            </Variant>
+          </Variants>
+        </div>
+      </Demo>
+
       <Demo name="Breadcrumbs">
         <Variants>
           <Variant caption="Default">
@@ -464,6 +724,118 @@ export default function App() {
             <Breadcrumbs separator="/" homeIcon="⌂" crumbs={[{ label: "Home", href: "#", home: true }, { label: "Settings", href: "#" }, { label: "Billing", href: "#" }, { label: "Invoices" }]} />
           </Variant>
         </Variants>
+      </Demo>
+
+      <Demo name="Calendar">
+        <div className="flex flex-col gap-6">
+          <Variant caption={`Full width: reminders are pills that end in an ellipsis · onView: ${calendarRange} · onDay: ${calendarNote}`}>
+            <div className="flex gap-1.5" role="group" aria-label="Number alignment">
+              {CALENDAR_PRESETS.map(([preset, name]) => (
+                <button key={name} type="button" aria-pressed={calendarPreset === preset} onClick={() => setCalendarPreset(preset)}
+                  className="rounded-md border border-zinc-300 px-2.5 py-1 text-xs aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-white">{name}</button>
+              ))}
+            </div>
+            <Calendar label="Agenda" days={AGENDA} preset={calendarPreset} onDay={(day) => setCalendarNote(describeDay(day))} onView={(view) => setCalendarRange(`${view.from} to ${view.to}`)} />
+          </Variant>
+          <Variant caption="Drag the corner to resize: pills from 44rem, dots that open in place from 30rem, compact with tooltips below">
+            <div className="max-w-full min-w-48 resize-x overflow-auto rounded-xl border border-dashed border-zinc-300 p-3" style={{ width: "38rem" }}>
+              <Calendar label="Resizable agenda" days={AGENDA} />
+            </div>
+          </Variant>
+        </div>
+        <div className="mt-6">
+          <Variants>
+            <Variant caption="Compact: dots, hover one for its tooltip; monthTextClass colours the month"><Calendar label="Compact agenda" days={AGENDA} monthTextClass="text-red-500" /></Variant>
+            <Variant caption="reminderMini: a bar instead of a dot when compact">
+              <Calendar label="Agenda with bars" days={AGENDA} reminderMini={(item) => (
+                <span className="mx-px inline-block h-1 w-3 rounded-full align-top" style={{ backgroundColor: item.color ?? "var(--color-violet-500)" }}><span className="sr-only">{item.label}</span></span>
+              )} />
+            </Variant>
+            <Variant caption={`Days as a function; release day has its own onClick · ${overrideNote}`}>
+              <Calendar label="Release calendar" onDay={(day) => setOverrideNote(describeDay(day))}
+                days={(day) => day.iso === dayOf(0, 12) ? { reminders: AGENDA[day.iso].reminders, onClick: () => setOverrideNote("Release day: its own handler ran instead of onDay") } : AGENDA[day.iso]} />
+            </Variant>
+          </Variants>
+        </div>
+        <Variant className="mt-6" caption={`Views: one Calendar that picks month, week or day by its width (AUTO: month from 44rem, week from 30rem, day below) or stays on one. It keeps its date and scroll between views, slides or fades between periods and only renders the period either side · month and year open CalendarWheel · opt-in Today, todayTextClass · drag the corner to resize · onView: ${viewRange} · onDay: ${viewNote}`}>
+          <div className="flex flex-wrap gap-x-4 gap-y-2">
+            <div className="flex gap-1.5" role="group" aria-label="Layout">
+              {CALENDAR_LAYOUTS.map(([value, name]) => (
+                <button key={name} type="button" aria-pressed={viewLayout === value} onClick={() => setViewLayout(value)}
+                  className="rounded-md border border-zinc-300 px-2.5 py-1 text-xs aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-white">{name}</button>
+              ))}
+            </div>
+            <div className="flex gap-1.5" role="group" aria-label="Heading">
+              {CALENDAR_NAVS.map(([value, name]) => (
+                <button key={name} type="button" aria-pressed={viewNav === value} onClick={() => setViewNav(value)}
+                  className="rounded-md border border-zinc-300 px-2.5 py-1 text-xs aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-white">{name}</button>
+              ))}
+            </div>
+            <div className="flex gap-1.5" role="group" aria-label="Transition">
+              {CALENDAR_TRANSITIONS.map(([value, name]) => (
+                <button key={name} type="button" aria-pressed={viewTransition === value} onClick={() => setViewTransition(value)}
+                  className="rounded-md border border-zinc-300 px-2.5 py-1 text-xs aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-white">{name}</button>
+              ))}
+            </div>
+          </div>
+          <div className="max-w-full min-w-48 resize-x overflow-auto rounded-xl border border-dashed border-zinc-300 p-3" style={{ width: "56rem" }}>
+            <Calendar label="Schedule" days={SCHEDULE} layout={viewLayout} nav={viewNav} transition={viewTransition} today="Today" todayTextClass="bg-red-500 text-white"
+              onDay={(day) => setViewNote(describeDay(day))} onView={(range) => setViewRange(`${range.from} to ${range.to}`)}
+              monthPicker={(picker) => <CalendarWheel {...picker} />}
+              yearPicker={(picker) => <CalendarWheel {...picker} from={NOW.getFullYear() - 10} to={NOW.getFullYear() + 10} />} />
+          </div>
+        </Variant>
+        <Variant className="mt-6" caption="layout WEEK, heading AROUND, fading: dayHeading draws the column headings, reminder adds the start time, hourLabel counts 24 hours, startHour scrolls to 07:00">
+          <Calendar label="Week planner" layout={CalendarLayout.WEEK} nav={CalendarNav.AROUND} transition={CalendarTransition.FADE} today="This week" days={SCHEDULE} hourLabel={clock24} startHour={7}
+            dayHeading={(date) => (
+              <span className="flex flex-col items-center leading-tight">
+                <span className={date.today ? "text-lg font-bold text-red-500" : "text-lg"}>{date.day}</span>
+                <span className="text-[0.625rem] uppercase opacity-60">{SHORT_DAY.format(date.date)}</span>
+              </span>
+            )}
+            reminder={(item) => <CalendarReminder label={item.start ? `${item.start} ${item.label}` : item.label} color={item.color} />} />
+        </Variant>
+        <div className="mt-6">
+          <Variants>
+            <Variant caption="layout DAY, heading BEFORE: allDay text, the hours from noon">
+              <Calendar label="Day planner" layout={CalendarLayout.DAY} nav={CalendarNav.BEFORE} today="Today" allDay="All day" startHour={12} days={SCHEDULE} />
+            </Variant>
+            <Variant caption="Compact month, heading BEFORE: month and year wheels">
+              <Calendar label="Compact wheels" nav={CalendarNav.BEFORE} days={AGENDA} monthPicker={(picker) => <CalendarWheel {...picker} />} yearPicker={(picker) => <CalendarWheel {...picker} />} />
+            </Variant>
+          </Variants>
+        </div>
+        <Variant className="mt-6" caption="Weekdays: weekStart picks the first column (the locale's by default), outsideDays hides the other months' days, and nothing is grey unless you ask: dayClass styles each day's cell and its week and day columns, dayTextClass its number, weekdayTextClass the weekday names · drag the corner narrower for the week and day views">
+          <div className="flex flex-wrap gap-x-4 gap-y-2">
+            <div className="flex gap-1.5" role="group" aria-label="Week starts">
+              {WEEK_STARTS.map(([value, name]) => (
+                <button key={name} type="button" aria-pressed={weekStartPick === value} onClick={() => setWeekStartPick(value)}
+                  className="rounded-md border border-zinc-300 px-2.5 py-1 text-xs aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-white">{name}</button>
+              ))}
+            </div>
+            <div className="flex gap-1.5" role="group" aria-label="Outside days">
+              {OUTSIDE_DAYS.map(([value, name]) => (
+                <button key={name} type="button" aria-pressed={outsidePick === value} onClick={() => setOutsidePick(value)}
+                  className="rounded-md border border-zinc-300 px-2.5 py-1 text-xs aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-white">{name}</button>
+              ))}
+            </div>
+            <div className="flex gap-1.5" role="group" aria-label="Weekday style">
+              {WEEKDAY_LOOKS.map(([name]) => (
+                <button key={name} type="button" aria-pressed={lookName === name} onClick={() => setLookName(name)}
+                  className="rounded-md border border-zinc-300 px-2.5 py-1 text-xs aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-white">{name}</button>
+              ))}
+            </div>
+          </div>
+          <div className="max-w-full min-w-48 resize-x overflow-auto rounded-xl border border-dashed border-zinc-300 p-3" style={{ width: "48rem" }}>
+            <Calendar label="Weekdays" days={AGENDA} layout={CalendarLayout.AUTO} weekStart={weekStartPick} outsideDays={outsidePick}
+              dayClass={look.dayClass} dayTextClass={look.dayTextClass} weekdayTextClass={look.weekdayTextClass} />
+          </div>
+        </Variant>
+        <Variant className="mt-6" caption={`Timeline: onReminder turns week and day reminders into buttons (click one, or Tab to it and press Enter) · hover or focus a reminder to grow it to fit its text · dayClass tints the weekend columns, weekStart Monday · ${timelineNote}`}>
+          <Calendar label="Timeline" layout={CalendarLayout.WEEK} weekStart={1} today="Today" days={TIMELINE}
+            dayClass={(day, part) => day.weekend && part !== "heading" && "bg-zinc-50"}
+            onReminder={(item, day) => setTimelineNote(`${item.label}, ${day.iso}${item.start ? ` at ${item.start}` : ""}`)} />
+        </Variant>
       </Demo>
 
       <Demo name="CardA">
@@ -523,7 +895,34 @@ export default function App() {
           <Variant caption="Default"><DatePicker label="Due date" formId="demo-picker" value={date} onChange={setDate} /></Variant>
           <Variant caption="French locale"><DatePicker label="Échéance" formId="demo-picker-fr" locale="fr-FR" value={date} onChange={setDate} /></Variant>
           <Variant caption="Narrow: compact day labels"><DatePicker label="Narrow" formId="demo-picker-mini" value={date} onChange={setDate} className="max-w-52" /></Variant>
+          <Variant caption={`Month and year wheels (CalendarWheel), heading AROUND, fading${birthday ? ` · ${birthday}` : ""}`}>
+            <DatePicker label="Birthday" formId="demo-picker-birthday" value={birthday} onChange={setBirthday} nav={CalendarNav.AROUND} transition={CalendarTransition.FADE}
+              monthPicker={(picker) => <CalendarWheel {...picker} />}
+              yearPicker={(picker) => <CalendarWheel {...picker} from={NOW.getFullYear() - 100} to={NOW.getFullYear()} />} />
+          </Variant>
+          <Variant caption="weekStart Monday, outsideDays off; dayTextClass and weekdayTextClass colour the weekend">
+            <DatePicker label="Monday first" formId="demo-picker-monday" value={date} onChange={setDate} weekStart={1} outsideDays={false}
+              dayTextClass={(day) => day.weekend && "text-rose-500"} weekdayTextClass={(weekday) => weekday.weekend && "text-rose-500"} />
+          </Variant>
         </Variants>
+        <Variant className="mt-6" caption="With reminders: typed tasks drawn through CalendarReminder, a different reminder when compact, weekends refused by their own onClick, monthTextClass, your own ‹ › and Today, and a footer · drag the corner to resize">
+          <div className="flex gap-1.5" role="group" aria-label="Trip planner number alignment">
+            {CALENDAR_PRESETS.map(([preset, name]) => (
+              <button key={name} type="button" aria-pressed={plannerPreset === preset} onClick={() => setPlannerPreset(preset)}
+                className="rounded-md border border-zinc-300 px-2.5 py-1 text-xs aria-pressed:border-zinc-900 aria-pressed:bg-zinc-900 aria-pressed:text-white">{name}</button>
+            ))}
+          </div>
+          <div className="max-w-full min-w-48 resize-x overflow-auto rounded-xl border border-dashed border-zinc-300 p-3" style={{ width: "48rem" }}>
+            <DatePicker label="Trip planner" formId="demo-picker-planner" value={date} onChange={pickPlanned} preset={plannerPreset}
+              monthTextClass="text-rose-500" today="Now" days={plannerDays}
+              prev={<svg viewBox="0 0 20 20" className="size-4" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+              next={<svg viewBox="0 0 20 20" className="size-4" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+              reminder={(item) => <CalendarReminder label={taskLabel(item)} color={item.done ? "var(--color-zinc-400)" : item.color} className={item.done ? "line-through" : undefined} />}
+              reminderMini={(item) => <CalendarReminder label={item.done ? `Done: ${item.label}` : item.label} color={item.done ? "var(--color-zinc-400)" : item.color} />}>
+              <p className="pt-2 text-xs text-zinc-500">{plannerNote || "Weekends are closed: clicking one runs its own onClick instead of picking it."}</p>
+            </DatePicker>
+          </div>
+        </Variant>
       </Demo>
 
       <Demo name="DatePickerInput">
@@ -531,6 +930,11 @@ export default function App() {
           <Variant caption="field = TextboxA, opens below"><DatePickerInput label="Start date" formId="demo-picker-input" value={date} onChange={setDate} field={(input) => <TextboxA {...input} />} /></Variant>
           <Variant caption="field = TextboxB"><DatePickerInput label="Due date" formId="demo-picker-input-b" value={date} onChange={setDate} field={(input) => <TextboxB {...input} />} /></Variant>
           <Variant caption="field = TextboxC, format MM/DD/YYYY, opens above"><DatePickerInput label="End date" formId="demo-picker-input-c" format="MM/DD/YYYY" preset={DropdownBPreset.TOP} value={date} onChange={setDate} field={(input) => <TextboxC {...input} placeholder="MM/DD/YYYY" />} /></Variant>
+          <Variant caption={`With reminders: dots with tooltips, weekends refused, monthTextClass${plannerNote ? ` · ${plannerNote}` : ""}`}>
+            <DatePickerInput label="Travel date" formId="demo-picker-input-planner" value={date} onChange={pickPlanned} days={plannerDays} monthTextClass="text-rose-500"
+              reminderMini={(item) => <CalendarReminder label={taskLabel(item)} color={item.done ? "var(--color-zinc-400)" : item.color} />}
+              field={(input) => <TextboxB {...input} />} />
+          </Variant>
         </Variants>
       </Demo>
 

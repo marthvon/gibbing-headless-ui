@@ -116,3 +116,33 @@ export const enum RadioFrame {
   PLAIN="radio-plain",
   BORDERED="radio-bordered"
 }
+
+export const enum CalendarPreset {
+  LEFT="calendar-align-left",
+  MIDDLE="calendar-align-middle",
+  RIGHT="calendar-align-right"
+}
+
+export const enum CalendarLayout {
+  MONTH="calendar-layout-month",
+  WEEK="calendar-layout-week",
+  DAY="calendar-layout-day",
+  AUTO="calendar-layout-auto"
+}
+
+export const enum CalendarNav {
+  AFTER="calendar-nav-after",
+  AROUND="calendar-nav-around",
+  BEFORE="calendar-nav-before"
+}
+
+export const enum CalendarTransition {
+  SLIDE="calendar-slide",
+  FADE="calendar-fade",
+  NONE="calendar-cut"
+}
+
+export const enum ActivityPreset {
+  TIMELINE="activity-timeline",
+  LIST="activity-list"
+}
