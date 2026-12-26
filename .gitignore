@@ -4,3 +4,4 @@ types
 packages/*/dist
 packages/*/types
 package-lock.json
+.DS_Store
