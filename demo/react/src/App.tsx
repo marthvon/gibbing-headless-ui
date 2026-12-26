@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type CSSProperties } from "react";
 import Combobox, { type ComboOption } from "@marthvon/gibbing-headless-ui/combobox";
 import ActivityTimeline, { type ActivityData } from "@marthvon/gibbing-headless-ui/activity_timeline";
 import ActivityAvatar from "@marthvon/gibbing-headless-ui/extensions/activity_avatar";
@@ -13,6 +13,8 @@ import CardA from "@marthvon/gibbing-headless-ui/card.a";
 import CardB from "@marthvon/gibbing-headless-ui/card.b";
 import DatePicker from "@marthvon/gibbing-headless-ui/date_picker";
 import DatePickerInput from "@marthvon/gibbing-headless-ui/date_picker_input";
+import DateRangePicker, { type DateRange, type DateRangeMark } from "@marthvon/gibbing-headless-ui/date_range_picker";
+import DateRangePickerInput from "@marthvon/gibbing-headless-ui/date_range_picker_input";
 import Digitbox from "@marthvon/gibbing-headless-ui/digitbox";
 import Disclosure from "@marthvon/gibbing-headless-ui/disclosure";
 import Dropdown from "@marthvon/gibbing-headless-ui/dropdown";
@@ -23,7 +25,11 @@ import FileViewer from "@marthvon/gibbing-headless-ui/file_viewer";
 import FilterRow from "@marthvon/gibbing-headless-ui/extensions/filter_row";
 import GridView from "@marthvon/gibbing-headless-ui/grid_view";
 import ImageCarousel from "@marthvon/gibbing-headless-ui/image_carousel";
+import ImageCropper, { type CropArea } from "@marthvon/gibbing-headless-ui/image_cropper";
+import { cropImage, cropPixels, cropPreview } from "@marthvon/gibbing-headless-ui/crop";
+import LongList from "@marthvon/gibbing-headless-ui/long_list";
 import Modal from "@marthvon/gibbing-headless-ui/modal";
+import MultiSelect from "@marthvon/gibbing-headless-ui/multi_select";
 import Panel from "@marthvon/gibbing-headless-ui/panel";
 import OffsetPaginationA from "@marthvon/gibbing-headless-ui/extensions/offset_pagination.a";
 import OffsetPaginationB from "@marthvon/gibbing-headless-ui/extensions/offset_pagination.b";
@@ -32,6 +38,7 @@ import RevealAction from "@marthvon/gibbing-headless-ui/extensions/reveal_action
 import CalendarReminder from "@marthvon/gibbing-headless-ui/extensions/calendar_reminder";
 import CalendarWheel from "@marthvon/gibbing-headless-ui/extensions/calendar_wheel";
 import ClearAction from "@marthvon/gibbing-headless-ui/extensions/clear_action";
+import ColorPicker from "@marthvon/gibbing-headless-ui/color_picker";
 import PasswordField from "@marthvon/gibbing-headless-ui/password_field";
 import PhoneField from "@marthvon/gibbing-headless-ui/phone_field";
 import QrCode from "@marthvon/gibbing-headless-ui/qr_code";
@@ -44,9 +51,13 @@ import Select from "@marthvon/gibbing-headless-ui/select";
 import SelectA from "@marthvon/gibbing-headless-ui/select.a";
 import SelectB from "@marthvon/gibbing-headless-ui/select.b";
 import SelectC from "@marthvon/gibbing-headless-ui/select.c";
+import SignaturePad, { type SignatureStroke } from "@marthvon/gibbing-headless-ui/signature_pad";
+import { signaturePng, signatureSvg } from "@marthvon/gibbing-headless-ui/signature";
 import Slider from "@marthvon/gibbing-headless-ui/slider";
 import SmartGridView from "@marthvon/gibbing-headless-ui/smart_grid_view";
 import SortHeading from "@marthvon/gibbing-headless-ui/extensions/sort_heading";
+import Sortable, { type SortableMove } from "@marthvon/gibbing-headless-ui/sortable";
+import { applyMove, reorder } from "@marthvon/gibbing-headless-ui/reorder";
 import Spinner from "@marthvon/gibbing-headless-ui/spinner";
 import SplitTabs from "@marthvon/gibbing-headless-ui/split_tabs";
 import StepperA, { type Step } from "@marthvon/gibbing-headless-ui/stepper.a";
@@ -65,14 +76,17 @@ import Toggle from "@marthvon/gibbing-headless-ui/toggle";
 import ToggleField from "@marthvon/gibbing-headless-ui/toggle_field";
 import Toast, { ToastQueue, type ToastControl, type ToastOptions } from "@marthvon/gibbing-headless-ui/toast";
 import Tooltip from "@marthvon/gibbing-headless-ui/tooltip";
+import Tree from "@marthvon/gibbing-headless-ui/tree";
 import { Z } from "@marthvon/gibbing-headless-ui/utils";
 import UploadPanel from "@marthvon/gibbing-headless-ui/upload_panel";
 import {
-  ActivityPreset, CalendarLayout, CalendarNav, CalendarPreset, CalendarTransition, CardPreset, DisclosurePreset, DropdownBPreset, DropdownPreset, Interact, LoaderPreset, ModalPreset, PanelPreset,
-  RadioFrame, RadioLayout, RadioPreset, SpinnerPreset, TabPreset, ToastPreset, TooltipPreset
+  ActivityPreset, CalendarLayout, CalendarNav, CalendarPreset, CalendarTransition, CardPreset, DisclosurePreset, DropdownBPreset, DropdownPreset, ImageCropperPreset, Interact, LoaderPreset, LongListPreset, ModalPreset, PanelLayout, PanelPreset,
+  RadioFrame, RadioLayout, RadioPreset, SortablePreset, SpinnerPreset, TabPreset, ToastPreset, TooltipPreset
 } from "@marthvon/gibbing-headless-ui/presets.client";
 import { FILTER_SIZE, WIDE_SIZE } from "@marthvon/gibbing-headless-ui/filters";
 import { headerSort, type Sort } from "@marthvon/gibbing-headless-ui/sorts";
+import Charts from "./Charts";
+import { Demo, Variant, Variants } from "./Demo";
 import Feed from "./Feed";
 
 type Person = { id: string; name: string; role: string; joined: string; active: boolean };
@@ -172,6 +186,14 @@ const WEEKDAY_LOOKS: [string, WeekdayLook][] = [
   }],
   ["SUN RED, SAT BLUE", { dayTextClass: (day) => SUN_SAT[day.weekday], weekdayTextClass: (weekday) => SUN_SAT[weekday.weekday] }]
 ];
+const SPRINT: DateRange = { from: around(-3), to: around(10) };
+const sprintClass = (day: CalendarDay, part: string) =>
+  part === "cell" && day.iso >= SPRINT.from && day.iso <= SPRINT.to && (day.iso === SPRINT.from || day.iso === SPRINT.to ? "bg-sky-200" : "bg-sky-50");
+const roseRange = (_day: CalendarDay, mark: DateRangeMark) =>
+  mark.inRange && [mark.preview ? "bg-rose-50" : "bg-rose-100", mark.start && "rounded-s-full", mark.end && "rounded-e-full"].filter(Boolean).join(" ");
+const EMPTY_RANGE: DateRange = { from: "", to: "" };
+const rangeText = (range: DateRange) => (range.from ? `${range.from} → ${range.to || "…"}` : "nothing picked");
+const BOOKED = new Set([around(4), around(5), around(18)]);
 const describeDay = (day: CalendarDay) => `${day.iso}: weekday ${day.weekday}${day.weekend ? " (weekend)" : ""}, month ${day.month} of ${day.year}${day.inMonth ? "" : ", adjacent month"}`;
 type ActivityKind = "comment" | "status" | "label" | "commit" | "assign" | "close";
 type Activity = ActivityData & { kind: ActivityKind; actor: string; verb: string; target: string; after?: string; text?: string };
@@ -243,11 +265,13 @@ const HEIGHTS = ["h-16", "h-24", "h-32"];
 const LONG_GUIDE = "We send a confirmation link to this address, and it expires after 24 hours. If it doesn't arrive, check your spam folder or ask for a new one from the sign-in page.\n\nPersonal addresses work too, but a work address lets your team find and invite you. You can change it later in your account settings, and we will confirm the new address the same way.";
 const REPO = "https://github.com/marthvon/gibbing-headless-ui";
 const COMPONENTS = [
-  "ActivityTimeline", "Breadcrumbs", "Calendar", "CardA", "CardB", "Combobox", "DatePicker", "DatePickerInput", "Digitbox", "Disclosure", "DualSlider", "FieldGuide",
-  "FileViewer", "FilterRow", "GridView", "ImageCarousel", "Modal", "Pagination", "Panel", "PasswordField", "PhoneField", "QrCode", "RadioGroup", "Rating", "ResourceTable", "SearchField",
-  "Select & Dropdown", "Slider", "SmartGridView", "SortHeading", "Spinner", "SplitTabs", "StepperA", "StepperB", "StepperZ", "TabA", "TabB", "TextEditor", "TextboxA", "TextboxB", "TextboxC", "TimePickerA", "TimePickerB",
-  "Toast", "Toggle", "ToggleField", "Tooltip", "UploadPanel"
+  "ActivityTimeline", "Breadcrumbs", "Calendar", "CardA", "CardB", "Chart", "ChartBars", "ChartCells", "ChartDots", "ChartLine", "ChartNetwork", "ChartPie", "ChartTreemap", "ColorPicker", "Combobox", "DatePicker", "DatePickerInput", "DateRangePicker", "DateRangePickerInput", "Digitbox", "Disclosure", "DualSlider", "FieldGuide",
+  "FileViewer", "FilterRow", "GridView", "ImageCarousel", "ImageCropper", "LongList", "Modal", "MultiSelect", "Pagination", "Panel", "PasswordField", "PhoneField", "QrCode", "RadioGroup", "Rating", "ResourceTable", "SearchField",
+  "Select & Dropdown", "SignaturePad", "Slider", "SmartGridView", "SortHeading", "Sortable", "Spinner", "SplitTabs", "StepperA", "StepperB", "StepperZ", "TabA", "TabB", "TextEditor", "TextboxA", "TextboxB", "TextboxC", "TimePickerA", "TimePickerB",
+  "Toast", "Toggle", "ToggleField", "Tooltip", "Tree", "UploadPanel"
 ];
+const ASPECTS: [string, number | undefined][] = [["Free", undefined], ["1:1", 1], ["4:3", 4 / 3], ["16:9", 16 / 9]];
+const SAMPLE_PHOTO = "/crop-sample.svg";
 const CARD_A: [Interact, string][] = [[Interact.HOVER, "Flips on hover"], [Interact.CLICK, "Flips on click"], [Interact.HOVER_N_CLICK, "Hover or click"]];
 const CARD_B: [CardPreset, string, string][] = [
   [CardPreset.TO_RIGHT, "TO_RIGHT", "from-indigo-900"], [CardPreset.TO_TOP, "TO_TOP", "from-rose-900"],
@@ -333,6 +357,16 @@ function pushSignalled() {
   setTimeout(() => controller.abort(), 2000);
 }
 
+const SWATCH_COLOURS = ["#ef4444", "#f97316", "#f59e0b", "#10b981", "#06b6d4", "#3b82f6", "#8b5cf6", "#ec4899", "#71717a", "#00000080"];
+type Command = ComboOption & { hint?: string };
+const COMMANDS: Command[] = [
+  { value: "new-file", label: "New file", hint: "⌘N" },
+  { value: "open-recent", label: "Open recent", hint: "⌘O" },
+  { value: "go-to-line", label: "Go to line", hint: "⌃G" },
+  { value: "toggle-theme", label: "Toggle dark theme" },
+  { value: "share", label: "Share project" },
+  { value: "settings", label: "Open settings", hint: "⌘," }
+];
 const CITIES: ComboOption[] = ["Amsterdam", "Athens", "Auckland", "Bangkok", "Berlin", "Bogotá", "Cairo", "Cape Town", "Chicago", "Dublin", "Helsinki", "Lagos", "Lima", "Lisbon", "London", "Madrid", "Manila", "Melbourne", "Mexico City", "Montreal", "Mumbai", "Nairobi", "Oslo", "Paris", "Prague", "Rome", "Seoul", "Singapore", "Stockholm", "Sydney", "Tokyo", "Toronto", "Vienna", "Warsaw"].map((city) => ({ value: city.toLowerCase(), label: city }));
 
 function findPeople(fail: boolean) {
@@ -347,6 +381,122 @@ function findPeople(fail: boolean) {
     });
   });
 }
+
+const TEAM: ComboOption[] = PEOPLE.map((person) => ({ value: person.id, label: person.name }));
+const TAGS: ComboOption[] = ["accessibility", "css", "design", "performance", "react", "svelte", "testing"].map((tag) => ({ value: tag, label: tag }));
+const initials = (name: string) => name.split(" ").map((part) => part[0]).join("").slice(0, 2);
+
+function suggestTags(query: string) {
+  const typed = query.trim().toLowerCase();
+  const matches = TAGS.filter((tag) => tag.label.includes(typed));
+  return typed && !TAGS.some((tag) => tag.value === typed) ? [{ value: typed, label: typed }, ...matches] : matches;
+}
+
+type Order = { id: number; title: string; total: number };
+const order = (index: number): Order => ({ id: index + 1, title: `Order #${String(index + 1).padStart(5, "0")}`, total: ((index * 7919) % 50000) / 100 });
+const ORDERS: Order[] = Array.from({ length: 10000 }, (_, index) => order(index));
+
+function fetchOrders(from: number, count: number, total: number, fail = false) {
+  return new Promise<Order[]>((resolve, reject) => setTimeout(() => {
+    if (fail) reject(new Error("The orders service timed out."));
+    else resolve(Array.from({ length: Math.max(0, Math.min(count, total - from)) }, (_, index) => order(from + index)));
+  }, 900));
+}
+
+function OrderSkeleton({ strip = false }: { strip?: boolean }) {
+  return (
+    <div className={strip ? "flex gap-2" : "flex flex-col gap-2"} role="status" aria-label="Loading orders">
+      {[0, 1, 2].map((row) => <div key={row} className={strip ? "h-24 w-40 animate-pulse rounded-lg bg-zinc-100" : "h-12 animate-pulse rounded-lg bg-zinc-100"}></div>)}
+    </div>
+  );
+}
+
+function orderRow(entry: Order) {
+  return <div className="flex h-12 items-center justify-between rounded-lg border border-zinc-200 px-3 text-sm"><span>{entry.title}</span><span className="text-zinc-500">${entry.total.toFixed(2)}</span></div>;
+}
+
+type FileNode = { id: string; label: string; children?: readonly FileNode[] };
+const FILES: FileNode[] = [
+  { id: "src", label: "src", children: [
+    { id: "src/components", label: "components", children: [
+      { id: "src/components/Button.tsx", label: "Button.tsx" },
+      { id: "src/components/Dialog.tsx", label: "Dialog.tsx" },
+      { id: "src/components/Tree.tsx", label: "Tree.tsx" }
+    ] },
+    { id: "src/hooks", label: "hooks", children: [{ id: "src/hooks/useFocus.ts", label: "useFocus.ts" }] },
+    { id: "src/main.ts", label: "main.ts" }
+  ] },
+  { id: "public", label: "public", children: [{ id: "public/favicon.svg", label: "favicon.svg" }] },
+  { id: "package.json", label: "package.json" },
+  { id: "README.md", label: "README.md" }
+];
+const SETTINGS: FileNode[] = [
+  { id: "account", label: "Account", children: [{ id: "profile", label: "Profile" }, { id: "security", label: "Security" }, { id: "billing", label: "Billing" }] },
+  { id: "workspace", label: "Workspace", children: [
+    { id: "members", label: "Members" },
+    { id: "integrations", label: "Integrations", children: [{ id: "slack", label: "Slack" }, { id: "github", label: "GitHub" }] }
+  ] },
+  { id: "about", label: "About" }
+];
+const CHEVRON = <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m8 5 5 5-5 5" /></svg>;
+
+type Chore = { id: string; title: string; when: string };
+type Track = { id: string; title: string; artist: string; length: string };
+type Paint = { id: string; label: string; hue: number };
+type Card = { id: string; title: string; tag: string };
+type BoardName = "todo" | "doing" | "done";
+
+const RECIPE = [
+  { id: "preheat", title: "Preheat the oven to 200°C" },
+  { id: "mix", title: "Mix the flour, sugar and butter" },
+  { id: "eggs", title: "Beat in the eggs" },
+  { id: "bake", title: "Bake for 25 minutes" },
+  { id: "cool", title: "Cool on a rack" }
+];
+const CHORES: Chore[] = [
+  { id: "chore-1", title: "Water the plants", when: "Daily" },
+  { id: "chore-2", title: "Take out the recycling", when: "Tuesday" },
+  { id: "chore-3", title: "Clean the fridge", when: "Saturday" },
+  { id: "chore-4", title: "Vacuum the stairs", when: "Sunday" },
+  { id: "chore-5", title: "Pay the rent", when: "1st of the month" }
+];
+const TRACKS: Track[] = [
+  { id: "track-1", title: "Clair de lune", artist: "Debussy", length: "5:12" },
+  { id: "track-2", title: "Gymnopédie No. 1", artist: "Satie", length: "3:05" },
+  { id: "track-3", title: "Spiegel im Spiegel", artist: "Pärt", length: "9:46" },
+  { id: "track-4", title: "Nocturne Op. 9 No. 2", artist: "Chopin", length: "4:33" },
+  { id: "track-5", title: "The Swan", artist: "Saint-Saëns", length: "3:02" }
+];
+const PALETTE: Paint[] = ["Dune", "Moss", "Tide", "Dusk", "Clay", "Fern", "Rose", "Slate", "Amber", "Iris", "Sage", "Coral"].map((label, index) => ({ id: `paint-${index}`, label, hue: index * 30 }));
+const BOARD_COLUMNS: { name: BoardName; label: string }[] = [{ name: "todo", label: "To do" }, { name: "doing", label: "Doing" }, { name: "done", label: "Done" }];
+const BOARD: Record<BoardName, Card[]> = {
+  todo: [
+    { id: "card-1", title: "Write the release notes", tag: "Docs" },
+    { id: "card-2", title: "Fix the date parser on Safari", tag: "Bug" },
+    { id: "card-3", title: "Add a dark theme", tag: "Design" },
+    { id: "card-4", title: "Profile the table render", tag: "Performance" },
+    { id: "card-5", title: "Translate the settings page", tag: "i18n" },
+    { id: "card-6", title: "Review the upload limits", tag: "Backend" },
+    { id: "card-7", title: "Record the onboarding video", tag: "Docs" },
+    { id: "card-8", title: "Audit colour contrast", tag: "Design" }
+  ],
+  doing: [
+    { id: "card-9", title: "Migrate to the new router", tag: "Frontend" },
+    { id: "card-10", title: "Rotate the API keys", tag: "Security" }
+  ],
+  done: []
+};
+const GRIP = <svg viewBox="0 0 20 20" fill="currentColor" className="size-4" aria-hidden="true"><circle cx="7" cy="5" r="1.5" /><circle cx="13" cy="5" r="1.5" /><circle cx="7" cy="10" r="1.5" /><circle cx="13" cy="10" r="1.5" /><circle cx="7" cy="15" r="1.5" /><circle cx="13" cy="15" r="1.5" /></svg>;
+const CARD_CLASS = "flex flex-col gap-1 rounded-lg border border-zinc-200 bg-white p-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-zinc-400";
+
+function attach(nodes: readonly FileNode[], id: string, children: FileNode[]): FileNode[] {
+  return nodes.map((node) => (node.id === id ? { ...node, children } : node.children ? { ...node, children: attach(node.children, id, children) } : node));
+}
+
+let flakyCalls = 0;
+const loadOrders = (loaded: readonly Order[]) => ({ skeleton: <OrderSkeleton />, items: fetchOrders(loaded.length, 25, 200) });
+const loadFlaky = (loaded: readonly Order[]) => ({ skeleton: <OrderSkeleton />, items: fetchOrders(loaded.length, 25, 100, ++flakyCalls === 2) });
+const loadStrip = (loaded: readonly Order[]) => (loaded.length >= 60 ? null : { skeleton: <OrderSkeleton strip />, items: fetchOrders(loaded.length, 12, 1000) });
 
 let responses = 0;
 
@@ -454,28 +604,6 @@ const slide = (swatch: string) => <div className={`h-full w-96 max-w-full rounde
 const chevron = <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-4 text-zinc-500"><path d="m5 8 5 5 5-5" /></svg>;
 const menuItems = ["Profile", "Settings", "Sign out"].map((item) => <span key={item} className="block rounded-md px-3 py-1.5 whitespace-nowrap hover:bg-zinc-100">{item}</span>);
 
-function Demo({ name, title = name, children }: { name: string; title?: string; children: ReactNode }) {
-  return (
-    <section id={name} data-component={name} className="scroll-mt-4 rounded-2xl border border-zinc-200 bg-white p-5">
-      <h2 className="mb-4 text-sm font-semibold tracking-wide text-zinc-500 uppercase">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-function Variants({ children }: { children: ReactNode }) {
-  return <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-6">{children}</div>;
-}
-
-function Variant({ caption, className, children }: { caption: string; className?: string; children: ReactNode }) {
-  return (
-    <figure className={className ? `flex min-w-0 flex-col gap-2 ${className}` : "flex min-w-0 flex-col gap-2"}>
-      <figcaption className="text-xs text-zinc-500">{caption}</figcaption>
-      {children}
-    </figure>
-  );
-}
-
 function compare(a: Person, b: Person, sorts: readonly Sort[]) {
   for (const sort of sorts) {
     const key = sort.key as keyof Person;
@@ -531,6 +659,15 @@ export default function App() {
   const [outsidePick, setOutsidePick] = useState(true);
   const [lookName, setLookName] = useState("PLAIN");
   const [timelineNote, setTimelineNote] = useState("click a reminder");
+  const [hoverNote, setHoverNote] = useState("hover a day");
+  const [stay, setStay] = useState(EMPTY_RANGE);
+  const [roseStay, setRoseStay] = useState(EMPTY_RANGE);
+  const [inputStay, setInputStay] = useState(EMPTY_RANGE);
+  const [inputTrip, setInputTrip] = useState<DateRange>({ from: around(2), to: around(5) });
+  const [sprint, setSprint] = useState(EMPTY_RANGE);
+  const [compact, setCompact] = useState(EMPTY_RANGE);
+  const [trip, setTrip] = useState<DateRange>({ from: around(7), to: around(12) });
+  const [tripNote, setTripNote] = useState("");
   const [feed, setFeed] = useState<Activity[]>([]);
   const [feedPage, setFeedPage] = useState(0);
   const [feedLoading, setFeedLoading] = useState(false);
@@ -574,6 +711,13 @@ export default function App() {
     setDate(iso);
     setPlannerNote(`Picked ${iso}`);
   };
+  const tripDays: CalendarDays = (day) => BOOKED.has(day.iso)
+    ? { reminders: [{ label: "Booked", color: "var(--color-rose-500)" }], onClick: () => setTripNote(`${day.iso} is booked: start or end on another day`) }
+    : undefined;
+  const typedTrip = (range: DateRange) => {
+    setTrip(range);
+    setTripNote(!range.from ? "" : range.to ? `${range.from} to ${range.to}` : `From ${range.from}: pick the last day, or press Escape to cancel`);
+  };
   const [clockTime, setClockTime] = useState("09:30");
   const [clockLong, setClockLong] = useState("");
   const [wheelTime, setWheelTime] = useState("14:45");
@@ -586,6 +730,39 @@ export default function App() {
   const [pickA, setPickA] = useState("");
   const [city, setCity] = useState("");
   const [person, setPerson] = useState("");
+  const [cities, setCities] = useState<readonly ComboOption[]>(() => CITIES.filter((city) => city.value === "lisbon" || city.value === "tokyo"));
+  const [crew, setCrew] = useState<readonly ComboOption[]>([]);
+  const [tags, setTags] = useState<readonly ComboOption[]>([{ value: "svelte", label: "svelte" }]);
+  const [reviewers, setReviewers] = useState<readonly ComboOption[]>([]);
+  const [filesOpen, setFilesOpen] = useState<readonly string[]>(["src"]);
+  const [fileSelected, setFileSelected] = useState("src/main.ts");
+  const [settingsOpen, setSettingsOpen] = useState<readonly string[]>(["account"]);
+  const [iconsOpen, setIconsOpen] = useState<readonly string[]>(["src", "src/components"]);
+  const [remote, setRemote] = useState<FileNode[]>([{ id: "eu", label: "Region EU", children: [] }, { id: "us", label: "Region US", children: [] }]);
+  const [remoteOpen, setRemoteOpen] = useState<readonly string[]>([]);
+  const [remoteLoading, setRemoteLoading] = useState<readonly string[]>([]);
+  const [chores, setChores] = useState(CHORES);
+  const [recipe, setRecipe] = useState(RECIPE);
+  const [tracks, setTracks] = useState(TRACKS);
+  const [palette, setPalette] = useState(PALETTE);
+  const [board, setBoard] = useState(BOARD);
+  const [lastMove, setLastMove] = useState("");
+
+  function moveCard(move: SortableMove<Card>) {
+    const named = (name: string) => BOARD_COLUMNS.find((column) => column.name === name)?.label ?? name;
+    setBoard((lists) => applyMove(lists, move));
+    setLastMove(`${move.item.title}: ${named(move.from.list)} #${move.from.index + 1} → ${named(move.to.list)} #${move.to.index + 1}`);
+  }
+
+  function expandRemote(next: string[], node: FileNode, open: boolean) {
+    setRemoteOpen(next);
+    if (!open || node.children?.length) return;
+    setRemoteLoading((loading) => [...loading, node.id]);
+    setTimeout(() => {
+      setRemote((nodes) => attach(nodes, node.id, [{ id: `${node.id}/cluster-a`, label: "cluster-a" }, { id: `${node.id}/cluster-b`, label: "cluster-b", children: [] }]));
+      setRemoteLoading((loading) => loading.filter((id) => id !== node.id));
+    }, 800);
+  }
   const [picked, setPicked] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [pickB, setPickB] = useState("");
@@ -593,6 +770,59 @@ export default function App() {
   const [modalAt, setModalAt] = useState<ModalPreset>(ModalPreset.TOP_RIGHT);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalRole, setModalRole] = useState("Engineer");
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [accent, setAccent] = useState("#3b82f6");
+  const [labelColour, setLabelColour] = useState("#10b981cc");
+  const [themeColour, setThemeColour] = useState("#f59e0b");
+  const [brand, setBrand] = useState("#8b5cf6");
+  const [submittedBrand, setSubmittedBrand] = useState("");
+  const [signature, setSignature] = useState<SignatureStroke[]>([]);
+  const [pngUrl, setPngUrl] = useState("");
+  const [pngSize, setPngSize] = useState("");
+
+  async function exportPng() {
+    const blob = await signaturePng(signature, { width: 600, height: 200, background: "#fff" });
+    if (pngUrl) URL.revokeObjectURL(pngUrl);
+    setPngUrl(URL.createObjectURL(blob));
+    setPngSize(`PNG ${(blob.size / 1024).toFixed(1)} kB`);
+  }
+  const [photo, setPhoto] = useState({ src: SAMPLE_PHOTO, width: 1200, height: 800 });
+  const [photoCrop, setPhotoCrop] = useState<CropArea>();
+  const [photoAspect, setPhotoAspect] = useState<number>();
+  const [avatarCrop, setAvatarCrop] = useState<CropArea>();
+  const [croppedUrl, setCroppedUrl] = useState("");
+  const [croppedSize, setCroppedSize] = useState("");
+  const photoPixels = photoCrop && cropPixels(photoCrop, photo.width, photo.height);
+
+  async function choosePhoto(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    if (!file) return;
+    const image = new Image();
+    image.src = URL.createObjectURL(file);
+    await image.decode();
+    if (photo.src.startsWith("blob:")) URL.revokeObjectURL(photo.src);
+    setPhoto({ src: image.src, width: image.naturalWidth, height: image.naturalHeight });
+    setPhotoCrop(undefined);
+  }
+
+  async function cutPhoto() {
+    if (!photoCrop) return;
+    const blob = await cropImage(photo.src, photoCrop, { type: "image/jpeg", quality: 0.9 });
+    if (croppedUrl) URL.revokeObjectURL(croppedUrl);
+    setCroppedUrl(URL.createObjectURL(blob));
+    setCroppedSize(`JPEG ${(blob.size / 1024).toFixed(1)} kB`);
+  }
+  const [ranCommand, setRanCommand] = useState("");
+
+  useEffect(() => {
+    const shortcut = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey)) return;
+      event.preventDefault();
+      setPaletteOpen((shown) => !shown);
+    };
+    addEventListener("keydown", shortcut);
+    return () => removeEventListener("keydown", shortcut);
+  }, []);
   const [tabMount, setTabMount] = useState<Mount>("always");
   const [splitActive, setSplitActive] = useState("overview");
   const [stepA, setStepA] = useState("account");
@@ -836,6 +1066,9 @@ export default function App() {
             dayClass={(day, part) => day.weekend && part !== "heading" && "bg-zinc-50"}
             onReminder={(item, day) => setTimelineNote(`${item.label}, ${day.iso}${item.start ? ` at ${item.start}` : ""}`)} />
         </Variant>
+        <Variant className="mt-6" caption={`Sprint: a dayClass callback tints a range of days with Tailwind classes · onHover reports the day under the pointer or focus: ${hoverNote}`}>
+          <Calendar label="Sprint" dayClass={sprintClass} days={AGENDA} today="Today" onHover={(day) => setHoverNote(day ? describeDay(day) : "hover a day")} />
+        </Variant>
       </Demo>
 
       <Demo name="CardA">
@@ -863,6 +1096,35 @@ export default function App() {
               </div>
             </Variant>
           ))}
+        </Variants>
+      </Demo>
+
+      <Charts />
+
+      <Demo name="ColorPicker">
+        <Variants>
+          <Variant caption="Pad and hue; the value is a hex string">
+            <ColorPicker label="Accent" value={accent} onChange={setAccent} />
+            <span className="flex items-center gap-2 text-sm"><span className="size-4 rounded-full ring-1 ring-black/10" style={{ background: accent }}></span><code>{accent}</code></span>
+          </Variant>
+          <Variant caption="alpha, swatches and a TextboxB for the hex">
+            <ColorPicker label="Label colour" value={labelColour} onChange={setLabelColour} alpha swatches={SWATCH_COLOURS} field={(input) => <TextboxB {...input} />} />
+          </Variant>
+          <Variant caption="In a DropdownB, opened from a button">
+            <DropdownB label="Theme colour" triggerClass="field-box inline-flex items-center gap-2" menuClass="p-3"
+              menu={() => <ColorPicker label="Theme colour" value={themeColour} onChange={setThemeColour} field={(input) => <TextboxC {...input} />} />}>
+              {() => <><span className="size-4 rounded-full ring-1 ring-black/10" style={{ background: themeColour }}></span><code>{themeColour}</code></>}
+            </DropdownB>
+          </Variant>
+          <Variant caption="name adds a hidden input for forms">
+            <form className="flex flex-col gap-3" onSubmit={(event) => { event.preventDefault(); setSubmittedBrand(String(new FormData(event.currentTarget).get("brand"))); }}>
+              <ColorPicker label="Brand colour" value={brand} onChange={setBrand} name="brand" />
+              <div className="flex items-center gap-3">
+                <button type="submit" className="field-box w-auto flex-none">Save</button>
+                <span className="text-xs text-zinc-500">{submittedBrand ? `Submitted brand=${submittedBrand}` : "Not submitted yet"}</span>
+              </div>
+            </form>
+          </Variant>
         </Variants>
       </Demo>
 
@@ -934,6 +1196,47 @@ export default function App() {
             <DatePickerInput label="Travel date" formId="demo-picker-input-planner" value={date} onChange={pickPlanned} days={plannerDays} monthTextClass="text-rose-500"
               reminderMini={(item) => <CalendarReminder label={taskLabel(item)} color={item.done ? "var(--color-zinc-400)" : item.color} />}
               field={(input) => <TextboxB {...input} />} />
+          </Variant>
+        </Variants>
+      </Demo>
+
+      <Demo name="DateRangePicker">
+        <Variants>
+          <Variant caption={`Defaults; the first click starts the range, the pointer or focus previews it, the second click ends it · ${rangeText(sprint)}`}>
+            <DateRangePicker label="Sprint" value={sprint} onChange={setSprint} />
+          </Variant>
+          <Variant caption={`weekStart Monday, outsideDays off, uncontrolled · ${rangeText(compact)}`}>
+            <DateRangePicker label="Leave" weekStart={1} outsideDays={false} onChange={setCompact} />
+          </Variant>
+        </Variants>
+        <Variant className="mt-6" caption={`Wide: past 30rem the band fills whole cells · ${rangeText(stay)}`}>
+          <div className="max-w-[38rem]"><DateRangePicker label="Stay" value={stay} onChange={setStay} /></div>
+        </Variant>
+        <Variant className="mt-6" caption={`Your own look: rangeClass returns Tailwind classes for each day from its mark (inRange, start, end, preview), and --calendar-selected colours both ends · ${rangeText(roseStay)}`}>
+          <div className="max-w-[38rem]">
+            <DateRangePicker label="Rose stay" value={roseStay} onChange={setRoseStay} rangeClass={roseRange} className="[--calendar-selected:var(--color-rose-500)]" />
+          </div>
+        </Variant>
+        <Variant className="mt-6" caption="Showcase: CalendarWheel pickers, heading AROUND, Today, booked days refused by their own onClick, onInput while picking, Escape cancels, a footer with presets · drag the corner wider for the full-cell band">
+          <div className="max-w-full min-w-48 resize-x overflow-auto rounded-xl border border-dashed border-zinc-300 p-3" style={{ width: "24rem" }}>
+            <DateRangePicker label="Trip" value={trip} nav={CalendarNav.AROUND} today="Today" days={tripDays} onInput={typedTrip}
+              monthPicker={(picker) => <CalendarWheel {...picker} />} yearPicker={(picker) => <CalendarWheel {...picker} />}>
+              <p className="mr-auto text-xs text-zinc-500">{tripNote || rangeText(trip)}</p>
+              <button type="button" className="rounded-md border border-zinc-300 px-2.5 py-1 text-xs" onClick={() => typedTrip({ from: around(0), to: around(6) })}>Next 7 days</button>
+              <button type="button" className="rounded-md border border-zinc-300 px-2.5 py-1 text-xs" onClick={() => typedTrip(EMPTY_RANGE)}>Clear</button>
+            </DateRangePicker>
+          </div>
+        </Variant>
+      </Demo>
+
+      <Demo name="DateRangePickerInput">
+        <Variants>
+          <Variant caption={`field = TextboxB, opens below · ${rangeText(inputStay)}`}>
+            <DateRangePickerInput label="Stay" formId="demo-range-input" value={inputStay} onChange={setInputStay} field={(input) => <TextboxB {...input} />} />
+          </Variant>
+          <Variant caption={`field = TextboxC, format DD.MM.YYYY, separator " to ", opens above, your own rangeClass · ${rangeText(inputTrip)}`}>
+            <DateRangePickerInput label="Trip" formId="demo-range-input-c" format="DD.MM.YYYY" separator=" to " preset={DropdownBPreset.TOP}
+              rangeClass={roseRange} value={inputTrip} onChange={setInputTrip} field={(input) => <TextboxC {...input} placeholder="DD.MM.YYYY to DD.MM.YYYY" />} />
           </Variant>
         </Variants>
       </Demo>
@@ -1115,6 +1418,65 @@ export default function App() {
         </div>
       </Demo>
 
+      <Demo name="ImageCropper">
+        <Variants>
+          <Variant caption="Free or locked to an aspect, which refits the box; Tab to the box or a corner and use the arrow keys" className="sm:col-span-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {ASPECTS.map(([name, ratio]) => (
+                <button key={name} type="button" className="field-box w-auto flex-none aria-pressed:bg-zinc-900 aria-pressed:text-white" aria-pressed={photoAspect === ratio}
+                  onClick={() => setPhotoAspect(ratio)}>{name}</button>
+              ))}
+              <label className="field-box inline-flex w-auto flex-none cursor-pointer items-center focus-within:ring-2 focus-within:ring-zinc-400">Choose a photo
+                <input className="sr-only" type="file" accept="image/*" onChange={choosePhoto} /></label>
+            </div>
+            <ImageCropper src={photo.src} alt="A balloon over a lake at dusk" crop={photoCrop} onChange={setPhotoCrop} aspect={photoAspect} />
+            <p className="text-xs text-zinc-500" data-crop-pixels="">{photoPixels ? `${photoPixels.width} × ${photoPixels.height} px from ${photoPixels.x}, ${photoPixels.y}` : "Loading the photo"}</p>
+          </Variant>
+          <Variant caption="cropImage cuts the photo to a Blob, here a JPEG">
+            <div className="flex items-center gap-2">
+              <button type="button" className="field-box w-auto flex-none" disabled={!photoCrop} onClick={cutPhoto}>Crop the photo</button>
+              <span className="text-xs text-zinc-500">{croppedSize || "Nothing cropped yet"}</span>
+            </div>
+            {croppedUrl ? <img className="max-h-48 max-w-full self-start rounded-md border border-zinc-200" src={croppedUrl} alt="The cropped result" /> : null}
+          </Variant>
+          <Variant caption="ROUND with aspect 1 for an avatar; cropPreview shows the result live">
+            <div className="flex flex-wrap items-center gap-4">
+              <ImageCropper className="w-64" src={SAMPLE_PHOTO} alt="A balloon over a lake at dusk" crop={avatarCrop} onChange={setAvatarCrop} aspect={1} preset={ImageCropperPreset.ROUND} />
+              <div className="flex flex-col items-center gap-2 text-xs text-zinc-500">
+                <span className="size-20 rounded-full bg-zinc-200 bg-no-repeat" role="img" aria-label="Avatar preview"
+                  style={{ backgroundImage: `url(${SAMPLE_PHOTO})`, ...(avatarCrop && cropPreview(avatarCrop)) }}></span>
+                Preview
+              </div>
+            </div>
+          </Variant>
+        </Variants>
+      </Demo>
+
+      <Demo name="LongList">
+        <Variants>
+          <Variant caption="10,000 items, all in the page; content-visibility skips drawing the ones off screen">
+            <LongList label="All orders" items={ORDERS} itemKey={(entry) => entry.id} className="h-72 overflow-y-auto rounded-xl border border-zinc-200 p-2 [--lazy-paint-height:3rem]" item={orderRow} />
+          </Variant>
+          <Variant caption="load: the skeleton shows now, the items replace it; 25 per chunk, ends at 200">
+            <LongList label="Recent orders" load={loadOrders} itemKey={(entry) => entry.id} className="h-72 overflow-y-auto rounded-xl border border-zinc-200 p-2 [--lazy-paint-height:3rem]"
+              item={orderRow} end="No more orders" />
+          </Variant>
+          <Variant caption="The second chunk fails once; failure renders your Retry">
+            <LongList label="Flaky orders" load={loadFlaky} itemKey={(entry) => entry.id} className="h-72 overflow-y-auto rounded-xl border border-zinc-200 p-2 [--lazy-paint-height:3rem]"
+              item={orderRow} end="That was all of them"
+              failure={(error, retry) => (
+                <p className="flex items-center gap-2 px-1 py-2 text-sm text-red-700" role="alert">{error instanceof Error ? error.message : "Failed."}
+                  <button type="button" className="ml-auto underline" onClick={retry}>Retry</button></p>
+              )} />
+          </Variant>
+        </Variants>
+        <Variant caption="HORIZONTAL: load returns null after 60 items to stop" className="mt-6">
+          <LongList label="Order strip" preset={LongListPreset.HORIZONTAL} load={loadStrip} itemKey={(entry) => entry.id}
+            className="overflow-x-auto rounded-xl border border-zinc-200 p-2 [--lazy-paint-height:6rem] [--lazy-paint-width:10rem]" end="End of the strip"
+            item={(entry) => <div className="flex h-24 w-40 flex-col justify-between rounded-lg border border-zinc-200 p-3 text-sm"><span>{entry.title}</span><span className="text-zinc-500">${entry.total.toFixed(2)}</span></div>} />
+        </Variant>
+      </Demo>
+
       <Demo name="Modal">
         <Variants>
           <Variant caption="Centered (default); Cancel is a label for its id">
@@ -1170,6 +1532,41 @@ export default function App() {
               </div>
             </Modal>
           </Variant>
+          <Variant caption="Recipe: a command palette from Modal and Combobox; ⌘K or Ctrl+K opens it from anywhere">
+            <div className="flex items-center gap-3">
+              <button type="button" className="field-box inline-flex w-auto flex-none items-center gap-2" onClick={() => setPaletteOpen(true)}>Commands <kbd className="text-xs text-zinc-500">⌘K</kbd></button>
+              <span className="text-xs text-zinc-500">{ranCommand ? `Ran: ${ranCommand}` : "Nothing run yet"}</span>
+            </div>
+            <Modal id="demo-command-palette" label="Command palette" open={paletteOpen} onToggle={setPaletteOpen} mount="shown" preset={ModalPreset.TOP_MIDDLE} modalClass="w-[28rem] max-w-full" close={() => null}>
+              <Combobox label="Type a command" options={COMMANDS} onChange={(_value, command) => { setPaletteOpen(false); setRanCommand(command.label); }}
+                field={(input) => <TextboxB {...input} autoFocus />}
+                option={(command) => <span className="flex w-full items-center justify-between gap-4"><span>{command.label}</span><kbd className="text-xs text-zinc-500">{command.hint ?? ""}</kbd></span>} />
+            </Modal>
+          </Variant>
+        </Variants>
+      </Demo>
+
+      <Demo name="MultiSelect">
+        <Variants>
+          <Variant caption={`Fixed options, field = TextboxB, name = cities · ${cities.length} picked`}>
+            <MultiSelect label="Cities" formId="demo-multi-cities" options={CITIES} value={cities} onChange={setCities} name="cities" field={(input) => <TextboxB {...input} />} />
+          </Variant>
+          <Variant caption={`Async lookup, field = TextboxA${crew.length ? ` · ${crew.map((mate) => mate.label).join(", ")}` : ""}`}>
+            <MultiSelect label="Crew" formId="demo-multi-crew" options={findPeople(false)} value={crew} onChange={setCrew} field={(input) => <TextboxA {...input} />} />
+          </Variant>
+          <Variant caption="Tags: the typed text is offered as an option, field = TextboxC">
+            <MultiSelect label="Tags" formId="demo-multi-tags" options={suggestTags} delay={0} value={tags} onChange={setTags} field={(input) => <TextboxC {...input} placeholder="Type a tag" />} />
+          </Variant>
+          <Variant caption="Your own chip, and a ClearAction on the field">
+            <MultiSelect label="Reviewers" formId="demo-multi-reviewers" options={TEAM} value={reviewers} onChange={setReviewers}
+              field={(input) => <TextboxB {...input} action={(control) => <ClearAction {...control} />} />}
+              chip={(mate, remove) => (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 py-0.5 pr-1 pl-0.5 text-sm text-indigo-900">
+                  <span className="grid size-5 place-items-center rounded-full bg-indigo-600 text-[0.625rem] font-semibold text-white">{initials(mate.label)}</span>{mate.label}
+                  <button type="button" className="grid size-5 place-items-center rounded-full text-indigo-400 hover:bg-indigo-100 hover:text-indigo-900" aria-label={`Remove ${mate.label}`} onClick={remove}>✕</button>
+                </span>
+              )} />
+          </Variant>
         </Variants>
       </Demo>
 
@@ -1209,7 +1606,21 @@ export default function App() {
               </Panel>
             </div>
           </Variant>
+          <Variant caption="layout = SPLIT, LEFT: the content shrinks beside the pane">
+            <div className="relative h-56 overflow-hidden rounded-xl border border-zinc-200">
+              <Panel preset={PanelPreset.LEFT} layout={PanelLayout.SPLIT} default_ratio="40%" modalClass="bg-white" modal={<p className="p-4">Drag the divider.</p>}>
+                <div className="h-full w-full bg-zinc-100 p-4">Main content</div>
+              </Panel>
+            </div>
+          </Variant>
         </Variants>
+        <Variant caption="Showcase: layout = AUTO, RIGHT · a split at 48rem and wider, a sheet over the content when narrower · drag the corner to resize" className="mt-6">
+          <div className="relative h-64 max-w-full min-w-64 resize-x overflow-hidden rounded-xl border border-dashed border-zinc-300" style={{ width: "52rem" }}>
+            <Panel preset={PanelPreset.RIGHT} layout={PanelLayout.AUTO} default_ratio="35%" modalClass="bg-white" modal={<p className="p-4">Wide: beside the content. Narrow: over it.</p>}>
+              <div className="h-full w-full bg-zinc-100 p-4">Main content</div>
+            </Panel>
+          </div>
+        </Variant>
       </Demo>
 
       <Demo name="PasswordField">
@@ -1511,6 +1922,32 @@ export default function App() {
         </div>
       </Demo>
 
+      <Demo name="SignaturePad">
+        <Variants>
+          <Variant caption="Sign with a mouse, pen or finger; Undo and Clear come from controls">
+            <SignaturePad label="Signature" strokes={signature} onChange={setSignature} placeholder="Sign here"
+              controls={({ undo, clear, empty }) => (
+                <div className="flex items-center gap-2">
+                  <button type="button" className="field-box w-auto flex-none" disabled={empty} onClick={undo}>Undo</button>
+                  <button type="button" className="field-box w-auto flex-none" disabled={empty} onClick={clear}>Clear</button>
+                  <span className="ml-auto text-xs text-zinc-500">{signature.length} strokes · {signature.reduce((sum, stroke) => sum + stroke.length, 0)} points</span>
+                </div>
+              )} />
+          </Variant>
+          <Variant caption="signatureSvg as an image; signaturePng on request">
+            <img className="h-20 w-60 rounded-md border border-zinc-200 object-contain" src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(signatureSvg(signature, { width: 600, height: 200 }))}`} alt="The signature as SVG" />
+            <div className="flex items-center gap-2">
+              <button type="button" className="field-box w-auto flex-none" disabled={!signature.length} onClick={exportPng}>Make a PNG</button>
+              <span className="text-xs text-zinc-500">{pngSize || "No PNG yet"}</span>
+            </div>
+            {pngUrl ? <img className="h-20 w-60 rounded-md border border-zinc-200 object-contain" src={pngUrl} alt="The signature as PNG" /> : null}
+          </Variant>
+          <Variant caption="readonly, smaller and in another ink colour: the same points">
+            <SignaturePad label="Saved signature" strokes={signature} readOnly className="w-48 text-indigo-700" />
+          </Variant>
+        </Variants>
+      </Demo>
+
       <Demo name="Slider">
         <Variants>
           <Variant caption="Label on the right"><Slider label="Volume" formId="demo-slider" max={100} defaultValue={40} labelPos="r" /></Variant>
@@ -1538,6 +1975,69 @@ export default function App() {
           <th className="pr-8"><SortHeading sortKey="role" label="Role" sorts={sorts} onSort={sortBy} /></th>
           <th><SortHeading sortKey="joined" label="Joined" sorts={sorts} onSort={sortBy} ascLabel="Oldest" descLabel="Newest" /></th>
         </tr></thead></table>
+      </Demo>
+
+      <Demo name="Sortable">
+        <Variants>
+          <Variant caption="The whole card is the handle: drag it, or focus it and press Space, the arrow keys, then Space">
+            <Sortable label="Chores" items={chores} itemKey={(chore) => chore.id} itemLabel={(chore) => chore.title} onMove={(move) => setChores((list) => reorder(list, move))}
+              item={(chore, { handle }) => (
+                <div {...handle} className="flex flex-col rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-zinc-400">
+                  <span className="font-medium">{chore.title}</span><span className="text-xs text-zinc-500">{chore.when}</span>
+                </div>
+              )} />
+          </Variant>
+          <Variant caption="A grip is the handle; the remove button beside it still clicks, and empty shows when none are left">
+            <Sortable label="Playlist" items={tracks} itemKey={(track) => track.id} itemLabel={(track) => track.title} empty="The playlist is empty"
+              onMove={(move) => setTracks((list) => reorder(list, move))}
+              item={(track, { handle }) => (
+                <div className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white py-1.5 pr-1.5 pl-1 text-sm">
+                  <span {...handle} aria-label={`Move ${track.title}`} className="grid size-7 flex-none place-items-center rounded text-zinc-400 outline-none hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-zinc-400">{GRIP}</span>
+                  <span className="min-w-0 flex-1 truncate">{track.title} <span className="text-zinc-500">· {track.artist}</span></span>
+                  <span className="text-xs text-zinc-500 tabular-nums">{track.length}</span>
+                  <button type="button" className="grid size-7 flex-none place-items-center rounded text-zinc-500 hover:bg-zinc-100" aria-label={`Remove ${track.title}`}
+                    onClick={() => setTracks((list) => list.filter((entry) => entry.id !== track.id))}>×</button>
+                </div>
+              )} />
+          </Variant>
+          <Variant caption="ghost replaces the placeholder: here a line where the step will land, instead of a box">
+            <Sortable label="Recipe" items={recipe} itemKey={(step) => step.id} itemLabel={(step) => step.title} listClass="[--sortable-gap:0.25rem]"
+              onMove={(move) => setRecipe((list) => reorder(list, move))}
+              item={(step, { handle, index }) => (
+                <div {...handle} className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-zinc-400">
+                  <span className="grid size-5 flex-none place-items-center rounded-full bg-zinc-100 text-xs text-zinc-600 tabular-nums">{index + 1}</span>{step.title}
+                </div>
+              )}
+              ghost={() => <div className="h-0.5 rounded-full bg-indigo-500" />} />
+          </Variant>
+          <Variant caption="HORIZONTAL in a scrolling strip: hold a tile near either end to scroll">
+            <Sortable label="Palette" preset={SortablePreset.HORIZONTAL} items={palette} itemKey={(paint) => paint.id} itemLabel={(paint) => paint.label}
+              className="overflow-x-auto rounded-xl border border-zinc-200 p-2" onMove={(move) => setPalette((list) => reorder(list, move))}
+              item={(paint, { handle }) => (
+                <div {...handle} className="flex h-20 w-24 items-end rounded-lg p-2 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-zinc-500" style={{ background: `hsl(${paint.hue} 70% 85%)` }}>{paint.label}</div>
+              )} />
+          </Variant>
+        </Variants>
+        <Variant className="mt-6" caption={'Showcase: a Kanban board of three lists sharing group="board" · the board scrolls sideways and each column scrolls down, so hold a card near an edge · with the keyboard, Left and Right carry a picked-up card between columns'}>
+          <div className="flex gap-4 overflow-x-auto rounded-xl bg-zinc-100 p-3">
+            {BOARD_COLUMNS.map((column) => (
+              <div key={column.name} className="flex w-64 flex-none flex-col gap-2 rounded-lg bg-zinc-50 p-2">
+                <h3 className="px-1 text-sm font-semibold">{column.label} <span className="font-normal text-zinc-500">{board[column.name].length}</span></h3>
+                <Sortable label={column.label} name={column.name} group="board" items={board[column.name]} itemKey={(card) => card.id} itemLabel={(card) => card.title}
+                  listClass="max-h-80 overflow-y-auto p-0.5" empty="No cards yet" onMove={moveCard}
+                  item={(card, { handle }) => (
+                    <div {...handle} className={CARD_CLASS}>
+                      <span>{card.title}</span><span className="self-start rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-600">{card.tag}</span>
+                    </div>
+                  )}
+                  ghost={(_, { height }) => (
+                    <span className="grid place-items-center rounded-lg border-2 border-dashed border-zinc-300 bg-zinc-50 text-xs text-zinc-400" style={{ height }}>Drop here</span>
+                  )} />
+              </div>
+            ))}
+          </div>
+          <p className="text-sm text-zinc-500" aria-live="polite">{lastMove || "Move a card to see what onMove receives."}</p>
+        </Variant>
       </Demo>
 
       <Demo name="Spinner">
@@ -1778,6 +2278,52 @@ export default function App() {
           </Variant>
           <Variant caption="Always open">
             <span className="pt-10"><Tooltip open content="Pinned with open"><span className="field-box">Anchor</span></Tooltip></span>
+          </Variant>
+        </Variants>
+      </Demo>
+
+      <Demo name="Tree">
+        <Variants>
+          <Variant caption={`Default rows, expanded + onExpand · selected ${fileSelected || "nothing"}`}>
+            <Tree label="Files" nodes={FILES} expanded={filesOpen} onExpand={setFilesOpen} selected={fileSelected} onSelect={(node) => setFileSelected(node.id)} />
+          </Variant>
+          <Variant caption="node = Disclosure: its summary label takes the item props, the children go in its body">
+            <Tree label="Settings" nodes={SETTINGS} expanded={settingsOpen} onExpand={setSettingsOpen}
+              node={({ node, item, branch, expanded, toggle, children }) => branch ? (
+                <Disclosure open={expanded} onToggle={toggle} className="w-full"
+                  summary={(target) => <label htmlFor={target} {...item} className="tree-row"><span className="tree-chevron" aria-hidden="true">{CHEVRON}</span>{node.label}</label>}>
+                  {children?.()}
+                </Disclosure>
+              ) : <div {...item} className="tree-row"><span className="tree-chevron"></span>{node.label}</div>} />
+          </Variant>
+          <Variant caption="Your own row: an icon for each kind and a count">
+            <Tree label="Project" nodes={FILES} expanded={iconsOpen} onExpand={setIconsOpen} className="[--tree-indent:1rem]"
+              node={({ node, item, branch, expanded, toggle, children }) => (
+                <>
+                  <div {...item} className="tree-row" onClick={branch ? () => toggle() : undefined}>
+                    {branch
+                      ? <svg className="size-4 flex-none text-amber-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h4l2 2h7A1.5 1.5 0 0 1 18 7.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 14.5z" /></svg>
+                      : <svg className="size-4 flex-none text-zinc-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M5 2.5h6.5L15 6v11.5H5z M11.5 2.5V6H15" /></svg>}
+                    <span className="tree-label">{node.label}</span>
+                    {node.children ? <span className="ml-auto rounded-full bg-zinc-100 px-1.5 text-xs text-zinc-500">{node.children.length}</span> : null}
+                  </div>
+                  {expanded ? children?.() : null}
+                </>
+              )} />
+          </Variant>
+          <Variant caption="Children loaded on expand: onExpand fetches, the node shows Loading… meanwhile">
+            <Tree label="Clusters" nodes={remote} expanded={remoteOpen} onExpand={expandRemote}
+              node={({ node, item, branch, expanded, depth, toggle, children }) => (
+                <>
+                  <div {...item} className="tree-row" onClick={branch ? () => toggle() : undefined}>
+                    <span className="tree-chevron" aria-hidden="true">{branch ? CHEVRON : null}</span>
+                    <span className="tree-label">{node.label}</span>
+                  </div>
+                  {expanded && remoteLoading.includes(node.id)
+                    ? <p className="py-1.5 pl-[calc(var(--tree-depth)*1.25rem+2.25rem)] text-sm text-zinc-500" style={{ "--tree-depth": depth + 1 } as CSSProperties} role="status">Loading…</p>
+                    : expanded ? children?.() : null}
+                </>
+              )} />
           </Variant>
         </Variants>
       </Demo>

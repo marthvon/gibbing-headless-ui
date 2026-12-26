@@ -10,14 +10,15 @@
   import CalendarReminder from "./extensions/CalendarReminder.svelte";
   import {
     HOURS, NAV_LABELS, addDays, calendarRange, clockText, dayOptions, dayPanels, firstWeekDay, followHours, headingLabel, headingOrder, headingParts, hourText,
-    monthPanels, parseIso, shiftMonth, splitReminders, startOfDay, startOfMonth, toIso, weekPanels, weekdayLabels, weekendDays, withMonth, withYear,
+    monthPanels, parseIso, selectedList, shiftMonth, splitReminders, startOfDay, startOfMonth, toIso, weekPanels, weekdayLabels, weekendDays, withMonth, withYear,
     type CalendarDay, type CalendarDayOptions, type CalendarDayPart, type CalendarDays, type CalendarPickerProps, type CalendarRange, type CalendarReminderData,
     type CalendarViewKind, type CalendarWeekday, type HeadingCtx, type TimedReminder, type WeekdayCtx
   } from "./_internal/calendar";
+  import { dateFormat } from "./_internal/intl";
   import { CalendarLayout, CalendarNav, CalendarPreset, CalendarTransition } from "./presets.client";
   import { ify, twId, type Content } from "./utils";
 
-  export let selected: string | undefined = undefined;
+  export let selected: string | readonly string[] | undefined = undefined;
   export let locale: string | undefined = undefined;
   export let label: string | undefined = undefined;
   export let preset: CalendarPreset = CalendarPreset.LEFT;
@@ -40,6 +41,7 @@
   export let startHour: number = 8;
   export let hourLabel: (hour: number) => string = (hour) => hourText(locale, hour);
   export let onday: ((day: CalendarDay) => void) | undefined = undefined;
+  export let onhover: ((day: CalendarDay | undefined) => void) | undefined = undefined;
   export let onview: ((range: CalendarRange) => void) | undefined = undefined;
   export let onreminder: ((reminder: R, day: CalendarDay) => void) | undefined = undefined;
   export let prev: Content = "‹";
@@ -59,25 +61,27 @@
   const titleId = twId("calendar");
   const todayIso = toIso(new Date());
   const scroll: { hours?: number } = {};
-  let anchor = startOfDay(parseIso(selected ?? "") ?? new Date());
+  let anchor = startOfDay(parseIso(selectedList(selected)[0] ?? "") ?? new Date());
   let shown = "";
 
-  $: follow(selected);
+  $: firstSelected = selectedList(selected)[0];
+  $: follow(firstSelected);
   $: showMonth = layout === CalendarLayout.MONTH || layout === CalendarLayout.AUTO;
   $: showWeek = layout === CalendarLayout.WEEK || layout === CalendarLayout.AUTO;
   $: showDay = layout === CalendarLayout.DAY || layout === CalendarLayout.AUTO;
   $: firstDay = weekStart ?? firstWeekDay(locale);
   $: weekend = weekendDays(locale);
-  $: monthList = showMonth ? monthPanels(anchor, firstDay, weekend, selected, todayIso, outsideDays) : [];
-  $: weekList = showWeek ? weekPanels(anchor, firstDay, weekend, selected, todayIso) : [];
-  $: dayList = showDay ? dayPanels(anchor, weekend, selected, todayIso) : [];
+  $: marks = { selected: selectedList(selected), today: todayIso };
+  $: monthList = showMonth ? monthPanels(anchor, firstDay, weekend, marks, outsideDays) : [];
+  $: weekList = showWeek ? weekPanels(anchor, firstDay, weekend, marks) : [];
+  $: dayList = showDay ? dayPanels(anchor, weekend, marks) : [];
   $: weekdays = weekdayLabels(locale, firstDay, weekend);
   $: order = headingOrder(nav);
   $: weekdayOf = new Map(weekdays.map((item) => [item.dow, item]));
   $: dayColumns = dayList.map((panel) => ({ key: panel.key, offset: panel.offset, days: [panel.day] }));
-  $: monthName = new Intl.DateTimeFormat(locale, { month: "short" });
-  $: weekdayName = new Intl.DateTimeFormat(locale, { weekday: "long" });
-  $: fullDate = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  $: monthName = dateFormat(locale, { month: "short" });
+  $: weekdayName = dateFormat(locale, { weekday: "long" });
+  $: fullDate = dateFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   $: optionsOf = (date: CalendarDay) => dayOptions(days, date);
   $: remindersOf = (date: CalendarDay) => splitReminders(dayOptions(days, date)?.reminders);
   $: partsOf = (kind: CalendarViewKind) => headingParts(locale, anchor, kind);
@@ -272,7 +276,8 @@
                       {@const options = optionsOf(date)}
                       <div role="gridcell" class={ify("calendar-cell", cellClass, dayClass?.(date, "cell"))} aria-selected={selected === undefined ? undefined : date.selected}
                         data-outside={!date.inMonth || undefined} data-today={date.today || undefined} data-weekend={date.weekend || undefined} data-selected={date.selected || undefined}>
-                        <button type="button" class="calendar-day" aria-current={date.today ? "date" : undefined} onclick={() => press(date, options)}>
+                        <button type="button" class="calendar-day" aria-current={date.today ? "date" : undefined} onclick={() => press(date, options)}
+                          onpointerenter={() => onhover?.(date)} onpointerleave={() => onhover?.(undefined)} onfocus={() => onhover?.(date)} onblur={() => onhover?.(undefined)}>
                           <span class="calendar-date">
                             {#if dayMini}
                               <span class="calendar-date-full">{@render (day ?? defaultDay)(date)}</span>
@@ -314,7 +319,8 @@
             <div class="calendar-period calendar-days" data-active={panel.offset === 0 || undefined} style:--calendar-offset={panel.offset} style:--calendar-columns={7}>
               {#each panel.days as date (date.iso)}
                 <button type="button" class={ify("calendar-column-heading", dayClass?.(date, "heading"))} aria-current={date.today ? "date" : undefined}
-                  data-today={date.today || undefined} data-weekend={date.weekend || undefined} data-selected={date.selected || undefined} onclick={() => press(date, optionsOf(date))}>
+                  data-today={date.today || undefined} data-weekend={date.weekend || undefined} data-selected={date.selected || undefined} onclick={() => press(date, optionsOf(date))}
+                  onpointerenter={() => onhover?.(date)} onpointerleave={() => onhover?.(undefined)} onfocus={() => onhover?.(date)} onblur={() => onhover?.(undefined)}>
                   {#if dayHeading}
                     {@render dayHeading(date)}
                   {:else}

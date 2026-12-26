@@ -28,6 +28,7 @@
   export let revealed: boolean = false;
   export let onreveal: ((revealed: boolean) => void) | undefined = undefined;
   export let action: Snippet<[TextboxAction]> | undefined = undefined;
+  export let lead: Snippet | undefined = undefined;
 
   const dispatch = createEventDispatcher<{ blur: FocusEvent & { currentTarget: HTMLInputElement | HTMLTextAreaElement } }>();
 
@@ -42,7 +43,8 @@
   $: guardCallback = guard ? guardInput(guard) : undefined;
 </script>
 
-<div class={ify("relative flex flex-col m-2", className)} style:--textbox-action-top="{height / 2}rem">
+<div class={ify("relative m-2", lead ? "textbox-a-led" : "flex flex-col", className)} style:--textbox-action-top="{height / 2}rem">
+  {#if lead}<div class="textbox-a-lead">{@render lead()}</div>{/if}
   {#if height > 3.25}
     <textarea {...$$restProps} bind:this={box} class={boxClasses} on:beforeinput={guardCallback} on:input={(e) => (value = e.currentTarget.value)}
       style:height="{height}rem" inputmode={mode} id={form_uuid} placeholder="ㅤ" on:blur={(e) => dispatch("blur", e)} maxlength={maxLength} {value}></textarea>

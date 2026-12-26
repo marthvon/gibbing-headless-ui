@@ -55,6 +55,7 @@ Some components share stylesheets, so import these alongside their own:
 - DatePickerInput needs `datepicker.css`, `calendar.css` and `dropdown.b.css`, plus the stylesheet of the Textbox you pass as its `field`
 - CalendarWheel needs `calendar.css`, `time_picker.b.css` and `dropdown.b.css`
 - ActivityTimeline and its extensions (ActivityEntry, ActivityTime, ActivityMarker, ActivityAvatar, ActivitySkeleton) all use `activity_timeline.css`
+- Chart and everything you put inside it (ChartAxis, ChartBars, ChartLine, ChartDots, ChartCells, ChartPie, ChartNetwork, ChartTreemap, ChartRule, ChartLayer, ChartLegend, ChartTooltip) all use `chart.css`
 - TimePickerB needs `time_picker.b.css` and `dropdown.b.css`, plus the stylesheet of the Textbox you pass as its `field`
 - `resource_table.css` needs `pagination.css` for its pager, and `sort_heading.css` if you render SortHeading in its `sortHeading` slot
 - `text_editor.css` needs `field.css`
@@ -66,13 +67,14 @@ Some components share stylesheets, so import these alongside their own:
 - `toggle_field.css` needs `toggle.css`, plus `tooltip.css` when the toggle sits in a Tooltip
 - Textbox B and Textbox C both use `textbox.b.css`
 - Toasts, dialogs, popovers, backdrops and sticky headers use frontail's z-index scale (`--z-toast`, `--z-modal`, `--z-popover`, `--z-backdrop`, `--z-sticky` and so on). Import `utilities/layers.css` to use the same `z-*` utilities in your app; see frontail's README for the rules
-- DropdownB, Select (A, B, C), Combobox, DatePickerInput, TimePickerB, CalendarWheel, PhoneField and ResourceTable's row menu open their menus as native popovers in the top layer, so they stack above whatever opened them and take no `zIndex`
+- DropdownB, Select (A, B, C), Combobox, DatePickerInput, TimePickerB, CalendarWheel, PhoneField and ResourceTable's row menu open their menus, and ChartTooltip its card, as native popovers in the top layer, so they stack above whatever opened them and take no `zIndex`
 - Dropdown, Tooltip, TextEditor and Modal take a `zIndex` prop for their popups, backdrops and dialogs. When one opens from inside a dialog or another popup, pass the opener's z-index plus one (`Z` from `utils` holds the default scale), so stacked layers always open in the right order
 
-TextEditor is built on CodeMirror and markdown-it, and QrCode on qrcode-generator. They are optional peer dependencies, so install them only for the components you use:
+TextEditor is built on CodeMirror and markdown-it, QrCode on qrcode-generator, and Chart on two small D3 modules for its scales and curves. They are optional peer dependencies, so install them only for the components you use:
 ``` bash
 npm install @codemirror/commands @codemirror/state @codemirror/view markdown-it   # TextEditor
 npm install qrcode-generator                                                    # QrCode
+npm install d3-scale d3-shape                                                   # Chart
 ```
 
 ## Optimizations: Style Inlining and Purge Unused TailwindCss
@@ -151,6 +153,7 @@ The above focuses on inlining the class name styles and avoids talwind compilati
 - SplitTabs (shows leading tabs as side-by-side columns when the container is wide enough)
 - Disclosure (accordion sections and collapsible sidebars; `mount` can wait to render content until a section opens)
 - Spinner
+- Chart (one frame that shares its scales, colours, hover and keyboard with the layers you put inside: ChartBars for grouped, stacked, horizontal, negative, Gantt, funnel and bullet charts, ChartLine for lines, areas and radar charts, ChartDots for scatter plots, bubbles and timelines, ChartCells for heat maps, ChartPie for pies, donuts and gauges, ChartNetwork and ChartTreemap; ChartAxis, ChartRule, ChartLegend, ChartTooltip and ChartLayer add axes, goals, a legend, a card on hover and your own markup; layers overlay freely, every mark can be a render prop or snippet, and `ChartTransition`, `ChartHover`, `ChartCursor` and `ChartPalette` set how marks arrive, react and are coloured)
 - ActivityTimeline (an activity feed or notification list: entries grouped under sticky day headings such as Today and Yesterday, on a line between markers or divided by rules with `ActivityPreset`; it asks for the next page through `onmore` as its end scrolls near, in a scroll box or the page, never fetches and never retries a failed page by itself; the extensions ActivityEntry, ActivityTime, ActivityMarker, ActivityAvatar and ActivitySkeleton fill each entry with text and a live relative time, a dot, an icon or an avatar, and draw the loading rows)
 
 # For AI assistants

@@ -5,6 +5,12 @@ export const enum PanelPreset {
   BOTTOM="panel-container-b panel-drag-b b"
 }
 
+export const enum PanelLayout {
+  OVERLAY="panel-overlay",
+  SPLIT="panel-split",
+  AUTO="panel-auto"
+}
+
 export const enum CardPreset {
   TO_RIGHT="bg-gradient-to-r bg-position bg-x-down | -translate-x-full",
   TO_LEFT="bg-gradient-to-l -bg-position-x bg-x-1/2 | translate-x-full",
@@ -145,4 +151,86 @@ export const enum CalendarTransition {
 export const enum ActivityPreset {
   TIMELINE="activity-timeline",
   LIST="activity-list"
+}
+
+export const enum LongListPreset {
+  VERTICAL="long-list-vertical",
+  HORIZONTAL="long-list-horizontal"
+}
+
+export const enum SortablePreset {
+  VERTICAL="sortable-vertical",
+  HORIZONTAL="sortable-horizontal"
+}
+
+export const enum ImageCropperPreset {
+  RECT="image-cropper-rect",
+  ROUND="image-cropper-round"
+}
+
+export const enum ChartTransition {
+  RISE="chart-rise",
+  DROP="chart-drop",
+  FROM_LEFT="chart-from-left",
+  FROM_RIGHT="chart-from-right",
+  TRACE="chart-trace",
+  TRACE_BACK="chart-trace-back",
+  SPREAD="chart-spread",
+  SCATTER="chart-scatter",
+  SPRING="chart-spring",
+  FADE="chart-fade",
+  NONE="chart-still"
+}
+
+export const enum ChartHover {
+  DIM="chart-hover-dim",
+  LIFT="chart-hover-lift",
+  SPOTLIGHT="chart-hover-spotlight",
+  NONE="chart-hover-none"
+}
+
+export const enum ChartCursor {
+  LINE="chart-cursor-line",
+  BAND="chart-cursor-band",
+  CROSS="chart-cursor-cross",
+  NONE="chart-cursor-none"
+}
+
+export const enum ChartPalette {
+  INK="chart-ink",
+  HUES="chart-hues"
+}
+
+export const enum ChartSide {
+  LEFT="chart-axis-left",
+  RIGHT="chart-axis-right",
+  TOP="chart-axis-top",
+  BOTTOM="chart-axis-bottom"
+}
+
+export const enum ChartBarPreset {
+  ROUND="chart-bar-round",
+  SQUARE="chart-bar-square",
+  PILL="chart-bar-pill",
+  TAPER="chart-bar-taper",
+  TICK="chart-bar-tick"
+}
+
+export const enum ChartArea {
+  TINT="chart-area-tint",
+  FADE="chart-area-fade",
+  SOLID="chart-area-solid"
+}
+
+export const enum ChartTooltipPreset {
+  TOP="chart-tooltip-top",
+  SIDE="chart-tooltip-side",
+  FOLLOW="chart-tooltip-follow"
+}
+
+export const enum ChartLegendPreset {
+  TOP="chart-legend-top",
+  BOTTOM="chart-legend-bottom",
+  LEFT="chart-legend-left",
+  RIGHT="chart-legend-right"
 }

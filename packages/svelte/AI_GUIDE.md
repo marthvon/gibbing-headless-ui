@@ -10,15 +10,15 @@ Read **Conventions** and **Choosing a component** before you write code. Each co
 
 - **Styles come from frontail.** Import `@marthvon/frontail/components/index.css` once, or import only the stylesheets each component lists under **Stylesheet**, including the ones it depends on. Without them the components render unstyled.
 - **Import frontail's utilities too.** Many components rely on its utility stylesheets (`utilities/layouts.css`, `modal.css`, `3d.css`, `animate.css`, `layers.css`, plus `theme/keyframes.css`). Import them all once next to the component stylesheets.
-- **Class props are for containers only.** `className` styles the root and `xxxClass` props style named inner boxes. Text pieces are never styled by a class prop; replace them with a render prop / snippet instead. The exceptions are on Calendar, DatePicker and DatePickerInput: `monthTextClass` and `todayTextClass` colour the month name in the heading and today's date number, and `dayTextClass` and `weekdayTextClass` are functions that return a class for each date number and each weekday name.
+- **Class props are for containers only.** `className` styles the root and `xxxClass` props style named inner boxes. Text pieces are never styled by a class prop; replace them with a render prop / snippet instead. The exceptions are on Calendar, DatePicker, DatePickerInput, DateRangePicker and DateRangePickerInput: `monthTextClass` and `todayTextClass` colour the month name in the heading and today's date number, and `dayTextClass` and `weekdayTextClass` are functions that return a class for each date number and each weekday name. On the chart layers, functions such as `barClass`, `dotClass` and `tickClass` return a class for each mark or axis label.
 - **`Content` props take a string or a render function.** Props typed `Content` (or `Content<[args]>`) accept a plain string, which keeps the default element and only changes its text, or a function / snippet, which replaces the element entirely and receives the listed arguments.
 - **State is controlled by you.** Components report changes through callbacks and render what you pass back. Select, FilterRow, SortHeading and ResourceTable keep no copy of `value`, `values`, `query`, `sorts`, `page` or `selected`; update your state in the callback or nothing changes.
 - **Ids.** `formId` prefixes generated ids so labels and error messages stay linked; every instance still gets a unique id, so repeating the same `label` is safe.
-- **Presets are const enums.** `DropdownPreset`, `DropdownBPreset`, `TooltipPreset`, `LoaderPreset`, `PanelPreset`, `CardPreset`, `CalendarPreset`, `CalendarLayout`, `CalendarNav`, `CalendarTransition`, `ModalPreset`, `ToastPreset`, `TabPreset`, `DisclosurePreset`, `RadioPreset`, `RadioLayout`, `RadioFrame`, `SpinnerPreset`, `ActivityPreset` and `Interact` come from the `presets.client` module. Each preset is a set of class names, so pass the enum member, never a string you typed yourself or built by joining pieces: Tailwind only keeps classes it finds written out in full.
+- **Presets are const enums.** `DropdownPreset`, `DropdownBPreset`, `TooltipPreset`, `LoaderPreset`, `PanelPreset`, `CardPreset`, `CalendarPreset`, `CalendarLayout`, `CalendarNav`, `CalendarTransition`, `ModalPreset`, `ToastPreset`, `TabPreset`, `DisclosurePreset`, `RadioPreset`, `RadioLayout`, `RadioFrame`, `SpinnerPreset`, `ActivityPreset`, `PanelLayout`, `LongListPreset`, `SortablePreset`, `ImageCropperPreset`, `ChartTransition`, `ChartHover`, `ChartCursor`, `ChartPalette`, `ChartSide`, `ChartBarPreset`, `ChartArea`, `ChartTooltipPreset`, `ChartLegendPreset` and `Interact` come from the `presets.client` module. Each preset is a set of class names, so pass the enum member, never a string you typed yourself or built by joining pieces: Tailwind only keeps classes it finds written out in full.
 - **Layering.** Toasts use `--z-toast` (70), dialogs `--z-modal` (60), popovers `--z-popover` (50), their click-out backdrops `--z-backdrop` (40) and sticky headers `--z-sticky` (2). The `Z` export from `utils` holds the same scale.
-- **`zIndex` for layers opened from other layers.** DropdownB, Select (and SelectA/B/C), Combobox, DatePickerInput, TimePickerB, CalendarWheel, PhoneField and ResourceTable's row menu open their menus as native popovers in the top layer, so they always stack above whatever opened them and take no `zIndex`. Dropdown, Tooltip, TextEditor and Modal take `zIndex`, which sets the popups, backdrops and dialogs of that component (and of everything rendered inside it) to that value. When a component opens from inside a dialog or another popup, pass the opener's z-index plus one, e.g. `zIndex={Z.modal + 1}` inside a dialog at `Z.modal`, and keep counting up for each deeper level, so the newest layer is always on top. Never put a dropdown inside a parent with `transform`, `filter`, `opacity` below 1 or its own `z-index`, because that parent traps the popover underneath later content.
+- **`zIndex` for layers opened from other layers.** DropdownB, Select (and SelectA/B/C), Combobox, MultiSelect, DatePickerInput, DateRangePickerInput, TimePickerB, CalendarWheel, PhoneField and ResourceTable's row menu open their menus, and ChartTooltip its card, as native popovers in the top layer, so they always stack above whatever opened them and take no `zIndex`. Dropdown, Tooltip, TextEditor and Modal take `zIndex`, which sets the popups, backdrops and dialogs of that component (and of everything rendered inside it) to that value. When a component opens from inside a dialog or another popup, pass the opener's z-index plus one, e.g. `zIndex={Z.modal + 1}` inside a dialog at `Z.modal`, and keep counting up for each deeper level, so the newest layer is always on top. Never put a dropdown inside a parent with `transform`, `filter`, `opacity` below 1 or its own `z-index`, because that parent traps the popover underneath later content.
 - **Containers do not fetch.** TabA, TabB, the steppers, Disclosure and Modal never load data and draw no loading or error states. They give your content only their own state (`active` for a tab or step, `open` for a Disclosure or Modal), and `mount` decides when the content exists: `"always"` (the default) with the page, `"lazy"` from the first time it is shown, or `"shown"` only while it is shown (kept until its closing transition ends). Put the fetch, its spinner and its Retry in your own content, such as a component that fetches when it mounts. Lists that load more as they scroll, ActivityTimeline and SmartGridView, only ask: they call you as their end comes near, and you fetch the page, set `loading` and pass the longer list back.
-- **Optional peers.** TextEditor needs `@codemirror/commands`, `@codemirror/state`, `@codemirror/view` and `markdown-it`; QrCode needs `qrcode-generator`. Install them only if you use those components.
+- **Optional peers.** TextEditor needs `@codemirror/commands`, `@codemirror/state`, `@codemirror/view` and `markdown-it`; QrCode needs `qrcode-generator`; Chart and its layers need `d3-scale` and `d3-shape`. Install them only if you use those components.
 - Components use Svelte 5 in legacy mode (`export let`), so they work in both runes and legacy apps.
 - Callbacks are lowercase props (`onchange`, `ontoggle`, `onselect`). A few older components dispatch component events instead; those are listed under **Events** and are used as `on:change` and so on.
 - Render props are snippets. Declare `{#snippet option(choice)}…{/snippet}` inside the component tag to pass it as the prop of the same name, or pass a snippet defined elsewhere as `option={mySnippet}`.
@@ -32,25 +32,33 @@ Read **Conventions** and **Choosing a component** before you write code. Each co
 | A text field | TextboxB (outlined, label floats onto the border) for most forms; TextboxC (outlined, label always on the border, allows a placeholder); TextboxA (filled, label below the box). All three become a textarea when `height` is above 3.25 (rem). TextboxB and C reserve a line for the error so the form never jumps. |
 | A password, phone number or code | PasswordField (pass the Textbox as `field` and RevealAction as `action`; or set `secret` on any Textbox), SearchField (search keyboard and Enter-to-search; add ClearAction as `action`), PhoneField (country dial code + number, stores digits only; pass a Textbox as `field` to match your form), Digitbox (one box per character, for OTP codes). |
 | Long formatted text | TextEditor: a markdown editor with a toolbar and insertable `{{variables}}`. |
-| Pick from a list | Select for a form value (single or `multiple`); SelectA, SelectB or SelectC when the form uses TextboxA, B or C, so the select matches them. Combobox when the list is long or comes from an API, so the user types to filter it. DropdownB for a free-form menu of your own markup (actions, account menu); it opens in the top layer, so no overflow container clips it. Dropdown when the menu must open on hover. Neither holds a value. |
+| Pick from a list | Select for a form value (single or `multiple`); SelectA, SelectB or SelectC when the form uses TextboxA, B or C, so the select matches them. Combobox when the list is long or comes from an API, so the user types to filter it. MultiSelect when several can be picked: the picks show as removable chips in the text box, and offering the typed text as an option turns it into a tag input. DropdownB for a free-form menu of your own markup (actions, account menu); it opens in the top layer, so no overflow container clips it. Dropdown when the menu must open on hover. Neither holds a value. |
 | One choice from a few options, a quiz question or an answer sheet | RadioGroup: every option stays in view. Pick the mark (a dot, a fill, or a check or cross in a circle or square), the grid (a row, a column, two wide or two tall) and plain or bordered options. Put a letter in each mark for multiple choice, or leave out the text for a bubble answer sheet. Use Select when the list is long. |
-| A date | DatePickerInput for a form field that opens a calendar; DatePicker for an always-visible calendar that holds the picked date. |
-| A calendar, agenda or schedule | Calendar: one component with a month, a week and a day view. The month fills its container as a mini month (dots for reminders) when narrow and a full month grid (reminder pills) when wide; the week and day views place timed reminders on an hour grid. `layout={CalendarLayout.AUTO}` shows the month, week or day by the calendar's width, by CSS alone, keeping the date between them. `days` marks dates with reminders and can give a date its own click handler; every other click reports the day's year, month, weekday and ISO date. `weekStart` picks the first day of the week, `outsideDays` hides other months' days and `dayClass` styles any date, weekends included, which look like other days by default. DatePicker and DatePickerInput are built on its month view and take the same `days`. |
+| A date | DatePickerInput for a form field that opens a calendar; DatePicker for an always-visible calendar that holds the picked date. For a from–to range, such as a stay or a report period, DateRangePickerInput (a form field) or DateRangePicker (always visible): two clicks on one calendar, with a band whose look comes from `rangeClass`. |
+| A calendar, agenda or schedule | Calendar: one component with a month, a week and a day view. The month fills its container as a mini month (dots for reminders) when narrow and a full month grid (reminder pills) when wide; the week and day views place timed reminders on an hour grid. `layout={CalendarLayout.AUTO}` shows the month, week or day by the calendar's width, by CSS alone, keeping the date between them. `days` marks dates with reminders and can give a date its own click handler; every other click reports the day's year, month, weekday and ISO date. `weekStart` picks the first day of the week, `outsideDays` hides other months' days and `dayClass` styles any date, weekends included, which look like other days by default. DatePicker, DatePickerInput, DateRangePicker and DateRangePickerInput are built on its month view and take the same `days`. |
 | A time | TimePickerB for a form field: type the time or scroll its wheels, which select as they stop under a fixed bar. TimePickerA for a clock face that is always visible, where clicking or dragging sets each part. Both take a `format` such as `HH:mm`, `hh:mm A` or `mm:ss`. |
 | A number in a range | Slider for one value, DualSlider for a min/max pair. Both snap to `step` and keep their labels a fixed width. |
+| A signature | SignaturePad: drawn with a mouse, pen or finger, kept as points you can save as JSON, and turned into an SVG or a PNG by the `signature` module. |
+| Cropping a photo or an avatar | ImageCropper: a crop box over the image to move and resize with a pointer or the arrow keys, free or locked to `aspect`, square or round. It holds the crop as fractions of the image; the `crop` module cuts the image to a Blob or gives the pixels for your server. |
+| A colour | ColorPicker: a saturation and brightness pad with a hue slider, plus opacity, swatches and a hex box when you want them. Put it in a DropdownB to open it from a button. |
 | A star rating | Rating: click or arrow through `max` stars, or show a fractional average with `readonly` (`readOnly` in React). Pass your own `icon` for hearts or anything else. |
 | An on/off switch | Toggle on its own; ToggleField when it needs text beside it (a name, or words that change with its state) or a Tooltip. |
 | Help text under a field | FieldGuide: clips long text to `limit` and shows See more / See less only when it overflows. |
 | A list of records | ResourceTable (sorting, paging, selection, row actions, stacks into cards on narrow screens). Put a FilterRow above it for search and filters, and render SortHeading in its `sortHeading` slot. Its pager is OffsetPaginationA (CursorPagination with `cursor`); pass OffsetPaginationB as `pager` to let users type a page number. The three pagers also work on their own, under a GridView for example. |
+| A chart or graph | Chart with layers inside it: ChartBars (bar, grouped, stacked, horizontal and negative bars, ranges, histograms, Gantt, funnel and bullet charts), ChartLine (line, area, stacked, stream and radar charts), ChartDots (scatter plots, bubble and lollipop charts, timelines), ChartCells (heat maps), ChartPie (pies, donuts, gauges, nested rings), ChartNetwork and ChartTreemap. ChartAxis adds labels and a grid, ChartLegend the series, ChartTooltip a card on hover, ChartRule goals, averages and periods, and ChartLayer your own markup on the plot. Any of them overlay in one Chart. See the recipes for Gantt, timeline, funnel, bullet and radar charts. |
+| A small trend beside a number | A Chart with one ChartLine and no axes, such as `<Chart className="h-10 text-emerald-600" tracking="none" …>`; it takes its colour from the text class. |
 | An activity feed, history, audit log or notification list | ActivityTimeline: entries grouped under day headings that stick while they scroll (Today, Yesterday, then dates), on a line between markers (`ActivityPreset.TIMELINE`) or divided by rules (`ActivityPreset.LIST`). It asks for the next page through `onmore` (`onMore` in React) as its end scrolls near, never fetches, and never retries a failed page by itself. Fill each entry with ActivityEntry (your text and a relative time that keeps itself current), mark it with ActivityMarker (a dot or an icon) or ActivityAvatar, and pass ActivitySkeleton as `placeholder`. |
 | Uploading files | UploadPanel: drop zone, queue with progress, retry. You supply the actual `upload(file, progress)` function. |
 | Previewing a file | FileViewer: images, video, PDF, HTML, plain text, or a fallback card. |
 | Images and media | ImageCarousel (3D carousel with autoplay), GridView (masonry of your own tiles), SmartGridView (masonry that places tiles by aspect ratio and supports infinite scroll). |
 | Interactive cards | CardA flips to its back on hover/click; CardB slides a gradient panel over an image. |
-| A resizable drawer | Panel: a side or bottom sheet the user drags to resize, optionally snapping to set sizes. |
-| A dialog | Modal: it opens without JavaScript. Its content renders with the page; `mount="lazy"` or `"shown"` waits until the dialog opens, for content that fetches its own data. |
+| A resizable drawer or split panes | Panel: a pane the user drags to resize, optionally snapping to set sizes. `layout` makes it a sheet over the content (`PanelLayout.OVERLAY`), a split pane that shrinks the content beside it (`PanelLayout.SPLIT`), or a split when wide and a sheet when narrow (`PanelLayout.AUTO`). |
+| A dialog | Modal: it opens without JavaScript. Its content renders with the page; `mount="lazy"` or `"shown"` waits until the dialog opens, for content that fetches its own data. For a command palette (⌘K), put a Combobox in a Modal; see the recipe. |
 | Tabs | TabA slides panels past each other; TabB cross-fades them. Both render a panel with the page, on first show or only while shown (`mount`), stand the tab list beside the panels with `vertical`, and take your own tab list through `header`. Wrap either in SplitTabs to show the leading tabs side by side as columns when the container is wide enough. |
 | Steps of a form or a wizard | StepperA (panels slide) or StepperB (panels fade) show one step at a time; StepperZ stacks every step in one scrolling box and highlights the step being read. Pass StepperHeader as `header`, horizontal or `vertical`, and lock steps the user has not reached with `disabled`. |
+| A long list or feed | LongList: items stay in the page, so find-in-page, anchors and screen readers keep working, while the browser skips drawing the ones off screen (`content-visibility`), with no JavaScript virtualization. Pass `load` to fetch more as its end nears: it returns a skeleton to show now and a promise of the items that replace it. ActivityTimeline for a dated activity feed. frontail's `lazy-paint` utility does the same on any other list's items, such as SmartGridView's `cardClass`. |
+| A list the user reorders, or a Kanban board | Sortable: cards are dragged with the pointer or moved with the keyboard, a ghost marks where one will land, and holding a card near an edge scrolls the list. Lists that share a `group` trade cards, which makes a board of columns. Each card is your own markup. |
+| A tree, file browser or nested navigation | Tree: the tree roles, arrow keys and type-ahead, with each node rendered by you: the default row, a Disclosure, or your own markup. It never fetches; load a branch's children when it opens, in `onexpand` (`onExpand` in React). |
 | Collapsible sections or a sidebar | Disclosure: stack several for an accordion; the LEFT and RIGHT presets collapse a sidebar to zero width. Like a tab, `mount` can wait to render a section's content until it opens. |
 | A hint on hover or focus | Tooltip: wraps a trigger and shows `content` (a string or snippet) beside it on hover and keyboard focus. Use Dropdown instead when the popup must open on click. |
 | A loading indicator | Spinner. |
@@ -113,6 +121,30 @@ Read **Conventions** and **Choosing a component** before you write code. Each co
 {/each}
 ```
 
+### Command palette (⌘K)
+
+```svelte
+<script lang="ts">
+  let open = false;
+
+  function shortcut(event: KeyboardEvent) {
+    if (event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey)) return;
+    event.preventDefault();
+    open = !open;
+  }
+</script>
+
+<svelte:window onkeydown={shortcut} />
+
+<Modal id="command-palette" label="Command palette" bind:open mount="shown" preset={ModalPreset.TOP_MIDDLE} modalClass="w-[28rem] max-w-full">
+  {#snippet close()}{/snippet}
+  <Combobox label="Type a command" options={commands} onchange={(value) => { open = false; run(value); }}>
+    {#snippet field(input)}<TextboxB {...input} autofocus />{/snippet}
+    {#snippet option(command)}<span class="flex w-full justify-between gap-4">{command.label}<kbd>{command.hint}</kbd></span>{/snippet}
+  </Combobox>
+</Modal>
+```
+
 ### Activity feed that loads as it scrolls
 
 ```svelte
@@ -148,6 +180,95 @@ Read **Conventions** and **Choosing a component** before you write code. Each co
 </div>
 ```
 
+### Two charts in step, instead of two scales in one
+
+```svelte
+<script lang="ts">
+  let month: ChartValue | null = null;
+  const follow = (active: ChartActive | null) => (month = active?.value ?? null);
+</script>
+
+<Chart label="Sales by month" data={months} x="month" y="sales" yFormat={money} active={month} onhover={follow} padding={0.5} className="h-40">
+  <ChartAxis className="w-12" />
+  <ChartLine />
+  <ChartTooltip />
+</Chart>
+<Chart label="Visits by month" data={months} x="month" y="visits" active={month} onhover={follow} className="mt-4 h-40">
+  <ChartAxis className="w-12" />
+  <ChartAxis side={ChartSide.BOTTOM} />
+  <ChartBars />
+  <ChartTooltip />
+</Chart>
+```
+
+### Gantt chart
+
+```svelte
+<Chart label="Release plan" data={tasks} y="task" x={["start", "end"]} palette={ChartPalette.HUES}>
+  <ChartAxis />
+  <ChartAxis side={ChartSide.BOTTOM} />
+  <ChartLegend toggle />
+  <ChartBars colorBy="owner" labelAt="middle">{#snippet label(bar)}{bar.row.owner}{/snippet}</ChartBars>
+  <ChartRule x={today} label="Today" />
+  <ChartTooltip />
+</Chart>
+```
+
+### Timeline of milestones
+
+```svelte
+<Chart label="Milestones" data={milestones} x="day" y={() => 0} xDomain={["2026-01-01", "2026-12-31"]} yDomain={[-1, 1]}
+  tracking="item" minStep={120} transition={ChartTransition.FROM_LEFT} className="h-40">
+  <ChartAxis side={ChartSide.BOTTOM} grid={false} />
+  <ChartRule y={0} className="border-solid" />
+  <ChartDots>
+    {#snippet dot({ row, index })}
+      <div class="relative size-3 rounded-full bg-indigo-600">
+        <b class={index % 2 ? "absolute top-5 left-1/2 w-28 -translate-x-1/2 text-center text-xs" : "absolute bottom-5 left-1/2 w-28 -translate-x-1/2 text-center text-xs"}>{row.what}</b>
+      </div>
+    {/snippet}
+  </ChartDots>
+</Chart>
+```
+
+### Funnel chart
+
+```svelte
+<Chart label="From visit to purchase" data={stages} y="stage" x="people" stacking="center" padding={0.04}>
+  <ChartAxis />
+  <ChartBars stack preset={ChartBarPreset.TAPER} label />
+  <ChartTooltip />
+</Chart>
+```
+
+### Bullet chart
+
+```svelte
+<Chart label="Goals" data={goals} y="goal" className="h-44">
+  <ChartAxis />
+  <ChartAxis side={ChartSide.BOTTOM} />
+  <ChartBars x="good" overlay quiet preset={ChartBarPreset.SQUARE} color="var(--color-zinc-100)" />
+  <ChartBars x="fair" overlay quiet preset={ChartBarPreset.SQUARE} color="var(--color-zinc-200)" />
+  <ChartBars x="poor" overlay quiet preset={ChartBarPreset.SQUARE} color="var(--color-zinc-300)" />
+  <ChartBars x="actual" overlay size={0.35} />
+  <ChartBars x="target" overlay size={0.7} preset={ChartBarPreset.TICK} color="var(--color-red-600)" />
+  <ChartTooltip />
+</Chart>
+```
+
+### Radar chart
+
+```svelte
+<Chart label="Plans compared" data={plans} x="quality" polar yDomain={[0, 100]} palette={ChartPalette.HUES}>
+  <ChartAxis ticks={[25, 50, 75, 100]} />
+  <ChartAxis side={ChartSide.BOTTOM} />
+  <ChartLegend toggle />
+  <ChartLine y="basic" name="Basic" area={ChartArea.TINT} />
+  <ChartLine y="team" name="Team" area={ChartArea.TINT} />
+  <ChartTooltip />
+</Chart>
+```
+
 ## Components
 
 | Component | Import path | What it is |
@@ -164,11 +285,27 @@ Read **Conventions** and **Choosing a component** before you write code. Each co
 | [CalendarWheel](#calendarwheel) | `@marthvon/gibbing-headless-ui-svelte/extensions/CalendarWheel` | A month or year picker for Calendar's title: the month or the year opens a scroll wheel like TimePickerB's in a DropdownB popover. |
 | [CardA](#carda) | `@marthvon/gibbing-headless-ui-svelte/CardA` | A card that flips from an image to a back face on hover, click, or both. |
 | [CardB](#cardb) | `@marthvon/gibbing-headless-ui-svelte/CardB` | An image card that slides a gradient panel with your content over it on hover. |
+| [Chart](#chart) | `@marthvon/gibbing-headless-ui-svelte/Chart` | A chart you compose from layers: bars, lines, areas, dots, heat maps, pies, networks and treemaps, with axes, goals, a legend and a card on hover, all reading the same rows and sharing one set of scales. |
+| [ChartAxis](#chartaxis) | `@marthvon/gibbing-headless-ui-svelte/extensions/ChartAxis` | The labels along one side of a Chart, with its grid and its line. |
+| [ChartBars](#chartbars) | `@marthvon/gibbing-headless-ui-svelte/extensions/ChartBars` | Every kind of bar in a Chart: upright, horizontal, grouped, stacked, negative, ranges, histograms, Gantt, funnel and bullet charts. |
+| [ChartCells](#chartcells) | `@marthvon/gibbing-headless-ui-svelte/extensions/ChartCells` | A heat map in a Chart: one cell for each pair of `x` and `y`, coloured by a value. |
+| [ChartDots](#chartdots) | `@marthvon/gibbing-headless-ui-svelte/extensions/ChartDots` | Points in a Chart: a scatter plot, a bubble chart, a lollipop chart or a timeline of milestones. |
+| [ChartLayer](#chartlayer) | `@marthvon/gibbing-headless-ui-svelte/extensions/ChartLayer` | A layer of your own markup in a Chart that gets the scales, for notes, pictures or a drawing pinned to values. |
+| [ChartLegend](#chartlegend) | `@marthvon/gibbing-headless-ui-svelte/extensions/ChartLegend` | The names and colours of a Chart's series, or the colour scale of its heat map. Its names can switch series on and off. |
+| [ChartLine](#chartline) | `@marthvon/gibbing-headless-ui-svelte/extensions/ChartLine` | A line in a Chart, plain or filled to an area, stacked, stepped or as a radar chart. |
+| [ChartNetwork](#chartnetwork) | `@marthvon/gibbing-headless-ui-svelte/extensions/ChartNetwork` | A network in a Chart: rows as nodes that arrange themselves, joined by links, which readers can drag about. |
+| [ChartPie](#chartpie) | `@marthvon/gibbing-headless-ui-svelte/extensions/ChartPie` | Slices in a Chart: a pie, a donut with something in its hole, a gauge or nested rings. |
+| [ChartRule](#chartrule) | `@marthvon/gibbing-headless-ui-svelte/extensions/ChartRule` | A line across a Chart at one value, such as a goal, an average or today, or a band between two. |
+| [ChartTooltip](#charttooltip) | `@marthvon/gibbing-headless-ui-svelte/extensions/ChartTooltip` | A card beside the marks the pointer, finger or keyboard has picked in a Chart. It lists their values, or shows your own markup. |
+| [ChartTreemap](#charttreemap) | `@marthvon/gibbing-headless-ui-svelte/extensions/ChartTreemap` | A treemap in a Chart: tiles that fill the plot, each as large as its value. |
 | [ClearAction](#clearaction) | `@marthvon/gibbing-headless-ui-svelte/extensions/ClearAction` | A ready-made clear (×) button for a Textbox's `action` slot. It empties the field, keeps focus in it and hides itself while the field is empty. |
+| [ColorPicker](#colorpicker) | `@marthvon/gibbing-headless-ui-svelte/ColorPicker` | A colour picker: a saturation and brightness pad, a hue slider, an optional opacity slider, optional swatches and a hex text box of your own. The value is a hex string. |
 | [Combobox](#combobox) | `@marthvon/gibbing-headless-ui-svelte/Combobox` | A text box that filters a list as you type (autocomplete). Options are a fixed list filtered by label, or an async lookup such as an API call; you render the text box. |
 | [CursorPagination](#cursorpagination) | `@marthvon/gibbing-headless-ui-svelte/extensions/CursorPagination` | Previous / Next paging for cursor-based APIs, where the total page count is unknown. ResourceTable draws it by default when `cursor` is set. |
 | [DatePicker](#datepicker) | `@marthvon/gibbing-headless-ui-svelte/DatePicker` | An always-visible Calendar that holds the picked date. Values are ISO dates (`YYYY-MM-DD`). |
 | [DatePickerInput](#datepickerinput) | `@marthvon/gibbing-headless-ui-svelte/DatePickerInput` | A text box that opens a DatePicker in a DropdownB popover. The box can also be typed into, in the pattern set by `format`; keystrokes that cannot lead to a real date are rejected. |
+| [DateRangePicker](#daterangepicker) | `@marthvon/gibbing-headless-ui-svelte/DateRangePicker` | An always-visible Calendar that picks a range of dates with two clicks on one month view. Values are `{ from, to }` ISO dates (`YYYY-MM-DD`). |
+| [DateRangePickerInput](#daterangepickerinput) | `@marthvon/gibbing-headless-ui-svelte/DateRangePickerInput` | A text box that opens a DateRangePicker in a DropdownB popover. The box shows and accepts both dates, `from` then `to`, in the pattern set by `format` joined by `separator`; keystrokes that cannot lead to real dates are rejected. |
 | [Digitbox](#digitbox) | `@marthvon/gibbing-headless-ui-svelte/Digitbox` | One box per character for verification codes. Focus moves to the next box as the user types. |
 | [Disclosure](#disclosure) | `@marthvon/gibbing-headless-ui-svelte/Disclosure` | A section that collapses to zero height or width behind a clickable summary. Stack several for an accordion, or use a side preset for a collapsible sidebar. |
 | [Dropdown](#dropdown) | `@marthvon/gibbing-headless-ui-svelte/Dropdown` | A trigger that opens your own menu markup. It holds no value; use Select for form values. |
@@ -179,10 +316,13 @@ Read **Conventions** and **Choosing a component** before you write code. Each co
 | [FilterRow](#filterrow) | `@marthvon/gibbing-headless-ui-svelte/extensions/FilterRow` | A search box plus filter controls that share one row and wrap behind a "More filters" toggle when space runs out. |
 | [GridView](#gridview) | `@marthvon/gibbing-headless-ui-svelte/GridView` | A masonry grid of your own tiles, kept in order across columns. |
 | [ImageCarousel](#imagecarousel) | `@marthvon/gibbing-headless-ui-svelte/ImageCarousel` | A 3D carousel with arrows, optional autoplay, dot indicators and a progress loader. |
+| [ImageCropper](#imagecropper) | `@marthvon/gibbing-headless-ui-svelte/ImageCropper` | A crop box over an image, moved and resized with a pointer or the arrow keys, free or locked to an aspect ratio. The `crop` module cuts the image to the crop. |
+| [LongList](#longlist) | `@marthvon/gibbing-headless-ui-svelte/LongList` | A list that stays fast when long: every item stays in the page while the browser skips drawing the ones off screen. It can load more as its end nears, showing your skeleton until the items arrive. |
 | [Modal](#modal) | `@marthvon/gibbing-headless-ui-svelte/Modal` | A dialog opened without JavaScript: a hidden checkbox holds the open state, and labels open and close it. |
+| [MultiSelect](#multiselect) | `@marthvon/gibbing-headless-ui-svelte/MultiSelect` | A Combobox that keeps several picks, shown as removable chips inside the text box. With options that offer the typed text, it is a tag input. |
 | [OffsetPaginationA](#offsetpaginationa) | `@marthvon/gibbing-headless-ui-svelte/extensions/OffsetPaginationA` | Previous / "Page 3 of 12" / Next paging, with an optional page size select. ResourceTable's default pager. |
 | [OffsetPaginationB](#offsetpaginationb) | `@marthvon/gibbing-headless-ui-svelte/extensions/OffsetPaginationB` | Paging where the page number is a field: the user types a page and presses Enter, or steps with the arrow keys. Previous and Next stay beside it. |
-| [Panel](#panel) | `@marthvon/gibbing-headless-ui-svelte/Panel` | A drawer over your content that the user drags to resize, from the top, bottom, left or right. |
+| [Panel](#panel) | `@marthvon/gibbing-headless-ui-svelte/Panel` | A pane the user drags to resize, from the top, bottom, left or right: a sheet over your content, or a split pane beside it. |
 | [PasswordField](#passwordfield) | `@marthvon/gibbing-headless-ui-svelte/PasswordField` | A password field: wires a Textbox with `secret` on, password autocomplete, no spellcheck and a 64-character limit. You pass the Textbox (`field`) and, if you want one, the show/hide button (`action`). |
 | [PhoneField](#phonefield) | `@marthvon/gibbing-headless-ui-svelte/PhoneField` | A country dial-code picker with flags plus a number box. The value is digits only, dial code first (`61412345678`). |
 | [QrCode](#qrcode) | `@marthvon/gibbing-headless-ui-svelte/QrCode` | Renders text or a URL as a scalable QR code SVG. |
@@ -196,9 +336,11 @@ Read **Conventions** and **Choosing a component** before you write code. Each co
 | [SelectA](#selecta) | `@marthvon/gibbing-headless-ui-svelte/SelectA` | Select with TextboxA's look: a filled box with the label under it, sitting inside the box while nothing is picked; an error replaces the label. |
 | [SelectB](#selectb) | `@marthvon/gibbing-headless-ui-svelte/SelectB` | Select with TextboxB's look: an outlined box whose label floats onto the border once something is picked or the menu opens, with a reserved error line. |
 | [SelectC](#selectc) | `@marthvon/gibbing-headless-ui-svelte/SelectC` | Select with TextboxC's look: the outlined SelectB box with the label always on the border, showing `placeholder` while nothing is picked. |
+| [SignaturePad](#signaturepad) | `@marthvon/gibbing-headless-ui-svelte/SignaturePad` | A pad to sign with a mouse, pen or finger. It keeps the strokes as points and draws them as SVG in the text colour; the `signature` module turns them into an SVG or a PNG. |
 | [Slider](#slider) | `@marthvon/gibbing-headless-ui-svelte/Slider` | A single-value slider built on a native range input. |
 | [SmartGridView](#smartgridview) | `@marthvon/gibbing-headless-ui-svelte/SmartGridView` | A masonry grid that places tiles by their aspect ratio to keep columns even, with infinite scroll. |
 | [SortHeading](#sortheading) | `@marthvon/gibbing-headless-ui-svelte/extensions/SortHeading` | A column heading with ascending and descending arrows that shows its rank in a multi-column sort. |
+| [Sortable](#sortable) | `@marthvon/gibbing-headless-ui-svelte/Sortable` | A list the user reorders by dragging or with the keyboard; lists that share a `group` trade items, which makes a Kanban board. Dragging is the browser's own drag and drop; Sortable adds the placeholder, the keyboard and the announcements, and each card is yours. |
 | [Spinner](#spinner) | `@marthvon/gibbing-headless-ui-svelte/Spinner` | An indeterminate loading spinner drawn in SVG. |
 | [SplitTabs](#splittabs) | `@marthvon/gibbing-headless-ui-svelte/SplitTabs` | Splits a list of tabs into side-by-side columns as its container widens: the leading tabs leave the tab list and each gets its own column, while the rest stay together. You pass TabA or TabB yourself through `group`, so every column is your tab component. |
 | [StepperA](#steppera) | `@marthvon/gibbing-headless-ui-svelte/StepperA` | A step-by-step flow built on TabA: one step's panel shows at a time and slides to the next, sideways or (when `vertical`) up and down. You pass the header yourself, normally StepperHeader. |
@@ -218,16 +360,22 @@ Read **Conventions** and **Choosing a component** before you write code. Each co
 | [Toggle](#toggle) | `@marthvon/gibbing-headless-ui-svelte/Toggle` | An on/off switch backed by a checkbox. |
 | [ToggleField](#togglefield) | `@marthvon/gibbing-headless-ui-svelte/ToggleField` | A Toggle with text or your own content on its left, its right or both, which can change with the toggle's state. You render the toggle yourself when you want it inside a Tooltip. |
 | [Tooltip](#tooltip) | `@marthvon/gibbing-headless-ui-svelte/Tooltip` | Wraps a trigger and shows a small popup beside it on hover and keyboard focus. |
+| [Tree](#tree) | `@marthvon/gibbing-headless-ui-svelte/Tree` | A tree view, such as a file browser or nested navigation. It builds the tree roles and the keyboard; each node's look comes from you: the default row, a Disclosure, or your own markup. |
 | [UploadPanel](#uploadpanel) | `@marthvon/gibbing-headless-ui-svelte/UploadPanel` | A drop zone / file picker with an upload queue, progress bars and retry. You provide the transport. |
 
 ## Helper modules
 
-- `@marthvon/gibbing-headless-ui-svelte/presets.client`: `DropdownPreset` (TOP, BOTTOM, LEFT, RIGHT), `DropdownAnchor`, `PanelPreset` (TOP, BOTTOM, LEFT, RIGHT), `CardPreset` and `Interact` (HOVER, CLICK, HOVER_N_CLICK), `CalendarPreset` (LEFT, MIDDLE, RIGHT), `CalendarLayout` (MONTH, WEEK, DAY, AUTO), `CalendarNav` (AFTER, AROUND, BEFORE), `CalendarTransition` (SLIDE, FADE, NONE), `ModalPreset` and `ToastPreset` (TOP_LEFT, TOP_MIDDLE, TOP_RIGHT, CENTER_LEFT, CENTER_RIGHT, BOTTOM_LEFT, BOTTOM_MIDDLE, BOTTOM_RIGHT; ModalPreset also CENTER), `TabPreset` (SLIDE_Y, SLIDE_X), `DisclosurePreset` (TOP, BOTTOM, LEFT, RIGHT), `RadioPreset` (DOT, FILL, CIRCLE_CHECK, CIRCLE_X, SQUARE_CHECK, SQUARE_X), `RadioLayout` (COLUMN, ROW, TWO_COLUMNS, TWO_ROWS), `RadioFrame` (PLAIN, BORDERED), `SpinnerPreset` (CHASE, RING), `ActivityPreset` (TIMELINE, LIST).
+- `@marthvon/gibbing-headless-ui-svelte/presets.client`: `DropdownPreset` (TOP, BOTTOM, LEFT, RIGHT), `DropdownAnchor`, `PanelPreset` (TOP, BOTTOM, LEFT, RIGHT), `CardPreset` and `Interact` (HOVER, CLICK, HOVER_N_CLICK), `CalendarPreset` (LEFT, MIDDLE, RIGHT), `CalendarLayout` (MONTH, WEEK, DAY, AUTO), `CalendarNav` (AFTER, AROUND, BEFORE), `CalendarTransition` (SLIDE, FADE, NONE), `ModalPreset` and `ToastPreset` (TOP_LEFT, TOP_MIDDLE, TOP_RIGHT, CENTER_LEFT, CENTER_RIGHT, BOTTOM_LEFT, BOTTOM_MIDDLE, BOTTOM_RIGHT; ModalPreset also CENTER), `TabPreset` (SLIDE_Y, SLIDE_X), `DisclosurePreset` (TOP, BOTTOM, LEFT, RIGHT), `RadioPreset` (DOT, FILL, CIRCLE_CHECK, CIRCLE_X, SQUARE_CHECK, SQUARE_X), `RadioLayout` (COLUMN, ROW, TWO_COLUMNS, TWO_ROWS), `RadioFrame` (PLAIN, BORDERED), `SpinnerPreset` (CHASE, RING), `ActivityPreset` (TIMELINE, LIST), `PanelLayout` (OVERLAY, SPLIT, AUTO), `LongListPreset` and `SortablePreset` (VERTICAL, HORIZONTAL), `ImageCropperPreset` (RECT, ROUND), `ChartTransition` (RISE, DROP, FROM_LEFT, FROM_RIGHT, TRACE, TRACE_BACK, SPREAD, SCATTER, SPRING, FADE, NONE), `ChartHover` (DIM, LIFT, SPOTLIGHT, NONE), `ChartCursor` (LINE, BAND, CROSS, NONE), `ChartPalette` (INK, HUES), `ChartSide` (LEFT, RIGHT, TOP, BOTTOM), `ChartBarPreset` (ROUND, SQUARE, PILL, TAPER, TICK), `ChartArea` (TINT, FADE, SOLID), `ChartTooltipPreset` (TOP, SIDE, FOLLOW), `ChartLegendPreset` (TOP, BOTTOM, LEFT, RIGHT).
 - `@marthvon/gibbing-headless-ui-svelte/sorts`: `Sort`, `SortDirection` and `headerSort(sorts, key, direction, mode?)`, which returns the next sort list when a SortHeading arrow is clicked (clicking the active direction removes that sort).
 - `@marthvon/gibbing-headless-ui-svelte/filters`: `FilterSize` and the presets `SEARCH_SIZE`, `FILTER_SIZE`, `WIDE_SIZE`, `CLEAR_SIZE` for FilterRow's `sizes`.
+- `@marthvon/gibbing-headless-ui-svelte/reorder`: `reorder(items, move)` returns one list with an item moved, `insertAt(items, index, item)` one with an item added, and `applyMove(board, move)` a board kept as `{ [listName]: items }` after a Sortable move within or between its lists; `SortableMove` and `SortablePlace` type the move.
+- `@marthvon/gibbing-headless-ui-svelte/crop`: `cropImage(src, crop, output?)` returns a promise of the cropped image as a Blob (PNG unless `output.type` says otherwise; `output.width` or `output.height` scales it), `cropPixels(crop, naturalWidth, naturalHeight)` turns ImageCropper's fractions into whole pixels for a server to crop with, and `cropPreview(crop)` gives the `backgroundSize` and `backgroundPosition` that show the cropped part of the image as a background. `CropArea` and `CropOutput` type them.
+- `@marthvon/gibbing-headless-ui-svelte/signature`: `signatureSvg(strokes, image)` returns an SVG document string and `signaturePng(strokes, image)` a promise of a PNG Blob for SignaturePad strokes; `signaturePath(stroke)` gives one stroke's SVG path data. `SignatureStroke`, `SignaturePoint` and `SignatureImage` type them.
 - `@marthvon/gibbing-headless-ui-svelte/phone`: `DIAL_COUNTRIES`, `DialCountry`, `joinPhone`, `splitPhone`, `digitsOnly` and `phoneIssue(stored)` (returns an error message or null) for PhoneField values.
-- `@marthvon/gibbing-headless-ui-svelte/types/Calendar`: `CalendarDay` (also named `DayCtx`), `WeekdayCtx` and `HeadingCtx`, the arguments of the `day`, `dayHeading`, `weekday` and `heading` snippets and of `onday`; `CalendarDays`, `CalendarDayOptions` and `CalendarReminderData`, the shape of `days`; `CalendarRange`, the argument of `onview`; `CalendarPickerProps`, the argument of `monthPicker` and `yearPicker`; `CalendarViewKind` (`"month"`, `"week"` or `"day"`), the `kind` in `HeadingCtx`; `CalendarWeekday` (0 to 6, 0 is Sunday), the type of `weekStart`; `CalendarDayPart` (`"cell"`, `"heading"`, `"allday"` or `"column"`), the box `dayClass` is asked about. Calendar, DatePicker and DatePickerInput also export them from their own modules.
+- `@marthvon/gibbing-headless-ui-svelte/types/Calendar`: `CalendarDay` (also named `DayCtx`), `WeekdayCtx` and `HeadingCtx`, the arguments of the `day`, `dayHeading`, `weekday` and `heading` snippets and of `onday`; `CalendarDays`, `CalendarDayOptions` and `CalendarReminderData`, the shape of `days`; `CalendarRange`, the argument of `onview`; `CalendarPickerProps`, the argument of `monthPicker` and `yearPicker`; `CalendarViewKind` (`"month"`, `"week"` or `"day"`), the `kind` in `HeadingCtx`; `CalendarWeekday` (0 to 6, 0 is Sunday), the type of `weekStart`; `CalendarDayPart` (`"cell"`, `"heading"`, `"allday"` or `"column"`), the box `dayClass` is asked about; `DateRange` (`{ from, to }`), the value of DateRangePicker and DateRangePickerInput, and `DateRangeMark` (`{ inRange, start, end, preview }`), the second argument of their `rangeClass`. Calendar, DatePicker, DatePickerInput, DateRangePicker and DateRangePickerInput also export them from their own modules.
 - `@marthvon/gibbing-headless-ui-svelte/types/DatePicker`: The same types as `types/Calendar`.
+- `@marthvon/gibbing-headless-ui-svelte/types/DateRangePicker`: The same types as `types/Calendar`.
+- `@marthvon/gibbing-headless-ui-svelte/types/DateRangePickerInput`: The same types as `types/Calendar`.
 - `@marthvon/gibbing-headless-ui-svelte/types/ActivityTimeline`: `ActivityData` (`{ id, at?, label?, color? }`, the fields ActivityTimeline reads from each item; extend it with your own), `ActivityGroup`, the argument of the `heading` snippet, and `ActivityFooterCtx`, the argument of `footer`. ActivityTimeline also exports them from its own module.
 - `@marthvon/gibbing-headless-ui-svelte/utils`: `ify(...classes)` joins truthy class names; `Content` is the string-or-snippet prop type.
 
@@ -521,7 +669,7 @@ import Calendar from "@marthvon/gibbing-headless-ui-svelte/Calendar";
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `selected` | `string \| undefined` |  |
+| `selected` | `string \| readonly string[] \| undefined` |  |
 | `locale` | `string \| undefined` |  |
 | `label` | `string \| undefined` |  |
 | `preset` | `CalendarPreset` | `CalendarPreset.LEFT` |
@@ -544,6 +692,7 @@ import Calendar from "@marthvon/gibbing-headless-ui-svelte/Calendar";
 | `startHour` | `number` | `8` |
 | `hourLabel` | `(hour: number) => string` | `(hour) => hourText(locale, hour)` |
 | `onday` | `((day: CalendarDay) => void) \| undefined` |  |
+| `onhover` | `((day: CalendarDay \| undefined) => void) \| undefined` |  |
 | `onview` | `((range: CalendarRange) => void) \| undefined` |  |
 | `onreminder` | `((reminder: R, day: CalendarDay) => void) \| undefined` |  |
 | `prev` | `Content` | `"‹"` |
@@ -571,11 +720,11 @@ import Calendar from "@marthvon/gibbing-headless-ui-svelte/Calendar";
 - `preset` places the day numbers, weekday names and reminders of the full month grid: `CalendarPreset.LEFT` (the default), `CalendarPreset.MIDDLE` or `CalendarPreset.RIGHT`. The mini month always centres them. The `--calendar-align` variable (`start`, `center` or `end`) overrides the preset from CSS.
 - `days` marks dates, either as an object keyed by ISO date or as a function that receives each `CalendarDay` and returns that date's options or `undefined`. The options are `reminders`, a list of `{ label, color?, start?, end? }` (extra fields are kept and reach your `reminder` render function), and a click handler for that date alone, which runs instead of the general one.
 - No colour is built in: the month name has none, today's number is only bold and weekends look like every other day. Pass text classes such as `monthTextClass="text-red-500"` and `todayTextClass="text-red-500"` (or `"bg-red-500 text-white"` for a filled circle) to colour them. `monthTextClass` is ignored when you replace the title with `heading`, and `todayTextClass` where you replace the date with `day` or `dayHeading`.
-- To style dates by their weekday or anything else in `CalendarDay`, pass functions that return a class, or `undefined`, `null` or `false` for none. `dayClass(day, part)` styles the date's box: the month cell (`"cell"`), the week view's day heading (`"heading"`), and the all-day cell (`"allday"`) and hour column (`"column"`) of the week and day views, so `dayClass={(day) => day.weekend && "bg-zinc-50"}` tints weekends in every view and `part` lets you skip one. `dayTextClass(day)` styles each date number (ignored where `day` or `dayHeading` replace the date) and `weekdayTextClass(weekday)` each weekday name, in the month's header and the week's headings; it receives a `WeekdayCtx`, whose `weekday` is 0 for Sunday like `CalendarDay`'s. Every other day of the month view keeps its `data-weekend`, `data-today`, `data-selected` and `data-outside` attributes for CSS too.
+- To style dates by their weekday or anything else in `CalendarDay`, pass functions that return a class, or `undefined`, `null` or `false` for none. `dayClass(day, part)` styles the date's box: the month cell (`"cell"`), the week view's day heading (`"heading"`), and the all-day cell (`"allday"`) and hour column (`"column"`) of the week and day views, so `dayClass={(day) => day.weekend && "bg-zinc-50"}` tints weekends in every view and `part` lets you skip one. `dayTextClass(day)` styles each date number (ignored where `day` or `dayHeading` replace the date) and `weekdayTextClass(weekday)` each weekday name, in the month's header and the week's headings; it receives a `WeekdayCtx`, whose `weekday` is 0 for Sunday like `CalendarDay`'s. Every other day of the month view keeps its `data-weekend`, `data-today`, `data-selected` and `data-outside` attributes for CSS too. The function runs on every render, so a range or any other span is a comparison of `day.iso` with your own dates: `dayClass={(day, part) => part === "cell" && day.iso >= from && day.iso <= to && "bg-sky-50"}`.
 - A `CalendarDay` holds `iso`, `date`, `year`, `month` (1 to 12), `day`, `weekday` (0 is Sunday), `inMonth`, `today`, `weekend` and `selected`.
 - The default reminder is CalendarReminder, one element whose look changes with the width alone. In the month view: from 44rem a pill that ends in an ellipsis; from 30rem to 44rem a dot that opens in place into a pill with the whole label when hovered, without moving the dot; below 30rem a dot that shows its label as a tooltip when hovered, with at most three dots per day drawn and the rest left to screen readers. In the week and day views it is a pill that fills its time, its label wrapping.
 - `reminder` replaces the reminder in every view and at every width. `reminderMini` draws a different reminder in the mini month only; without it the full one is used at every width. `day` and `dayMini` do the same for the month view's date. Both versions are in the page and CSS shows one, so nothing re-renders on resize.
-- `selected` marks one ISO date and moves the view to it. Calendar holds no value of its own: DatePicker picks dates with it.
+- `selected` marks an ISO date, or a list of them, and moves the view to the first. Marked dates are filled (`--calendar-selected`), `aria-selected` and `data-selected`. Calendar holds no value of its own: DatePicker picks one date with it, and DateRangePicker marks both ends of its range.
 - The week starts on the locale's first day unless `weekStart` names one: 0 for Sunday, 1 for Monday, up to 6 for Saturday. It sets the month's columns and the week view's days. The weekend days come from the locale; `locale` defaults to the browser's. Where the browser has no week data the week starts on Sunday and the weekend is Saturday and Sunday.
 - `outsideDays={false}` leaves other months' days out of the month view: their cells stay, empty, so the columns hold, and a week with no day of the month is dropped, so a month takes four to six rows. The range reported on each move then starts and ends with the month's own days.
 - A reminder in the week and day views that is clipped by its time or its lane grows to fit its whole label while it is hovered or focused, keeping its width and drawn above its neighbours on `--calendar-surface`; an all-day reminder wraps instead of ending in an ellipsis.
@@ -585,6 +734,7 @@ import Calendar from "@marthvon/gibbing-headless-ui-svelte/Calendar";
 - `onview(range)` reports `{ iso, year, month, day, from, to }` when the calendar mounts and whenever the shown date or the rendered dates change. `iso` and its parts are the shown date; `from` and `to` are the first and last ISO dates rendered in any view, the periods either side included, so fetch reminders for that range there and the next step already has them.
 - The pickers' callback is `onpick`, so `{#snippet monthPicker(picker)}<CalendarWheel {...picker} />{/snippet}` wires a wheel.
 - `onreminder(reminder, day)` makes each reminder of the week and day views, timed or all-day, a button that calls it with the reminder and its `CalendarDay`. Without it they are not interactive. Month reminders stay inside the day's button and never call it.
+- `onhover(day)` reports the day under the pointer or keyboard focus, on the month view's days and the week view's day headings, and `onhover(undefined)` when it leaves. DateRangePicker previews its range with it.
 - Snippets receive the item and its day: `{#snippet reminder(item, day)}…{/snippet}`. Calendar is generic over the reminder type, so extra fields on reminders are typed in `reminder`.
 
 ### Example
@@ -757,6 +907,701 @@ import CardB from "@marthvon/gibbing-headless-ui-svelte/CardB";
 </CardB>
 ```
 
+## Chart
+
+A chart you compose from layers: bars, lines, areas, dots, heat maps, pies, networks and treemaps, with axes, goals, a legend and a card on hover, all reading the same rows and sharing one set of scales.
+
+```ts
+import Chart from "@marthvon/gibbing-headless-ui-svelte/Chart";
+```
+
+**Stylesheet:** `chart.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `label` **(required)** | `string` |  |
+| `data` | `readonly T[] \| undefined` |  |
+| `x` | `ChartSpan<T> \| undefined` |  |
+| `y` | `ChartSpan<T> \| undefined` |  |
+| `itemKey` | `((row: T, index: number) => string \| number) \| undefined` |  |
+| `xDomain` | `ChartDomain \| undefined` |  |
+| `yDomain` | `ChartDomain \| undefined` |  |
+| `xScale` | `ChartScale \| undefined` |  |
+| `yScale` | `ChartScale \| undefined` |  |
+| `xFormat` | `ChartFormat \| undefined` |  |
+| `yFormat` | `ChartFormat \| undefined` |  |
+| `locale` | `string \| undefined` |  |
+| `padding` | `number \| undefined` |  |
+| `stacking` | `ChartStacking \| undefined` |  |
+| `polar` | `boolean \| ChartPolar \| undefined` |  |
+| `tracking` | `ChartTrack \| undefined` |  |
+| `minStep` | `number \| undefined` |  |
+| `hidden` | `readonly string[]` | `[]` |
+| `active` | `ChartValue \| null \| undefined` |  |
+| `transition` | `ChartTransition` | `ChartTransition.RISE` |
+| `hover` | `ChartHover` | `ChartHover.DIM` |
+| `palette` | `ChartPalette` | `ChartPalette.INK` |
+| `cursor` | `ChartCursor \| undefined` |  |
+| `messages` | `Partial<ChartMessages> \| undefined` |  |
+| `empty` | `Content \| undefined` |  |
+| `className` | `string \| undefined` |  |
+| `children` | `Snippet \| undefined` |  |
+| `onhover` | `((active: ChartActive<T> \| null) => void) \| undefined` |  |
+| `onselect` | `((active: ChartActive<T>) => void) \| undefined` |  |
+| `onhide` | `((hidden: string[], name: string, hide: boolean) => void) \| undefined` |  |
+
+### Notes
+
+- Everything is a layer you put inside. ChartBars, ChartLine, ChartDots, ChartCells, ChartPie, ChartNetwork and ChartTreemap draw the data; ChartAxis and ChartRule draw around it; ChartLayer holds your own markup; ChartLegend and ChartTooltip add a legend and a card on hover. Combine them freely: they paint in the order you write them, so axes usually come first, and a line written after bars runs over them.
+- `data`, `x` and `y` are defaults for every layer, and a layer's own win. A field is a key of the row, a function `(row, index) => value`, or a pair such as `x={["start", "end"]}` for marks that reach from one value to another. A missing value (`null`, `undefined`, `""` or `NaN`) leaves its mark out and breaks a line.
+- The values decide the scale. Texts get one slot each in order of appearance, numbers a linear scale with round ends, and `Date`s or ISO strings a time scale, where a date alone (`YYYY-MM-DD`) is local midnight. Categories on `x` give upright bars, categories on `y` horizontal ones. When only one of `x` and `y` is on Chart, that is the side its layers share, which settles it when both sides hold numbers: `<Chart x="year"><ChartBars y="total" /></Chart>`.
+- Bars and filled areas always include zero, unless a pair of fields gives them both ends. `xDomain` and `yDomain` set the two ends, `null` leaving one automatic, as in `[0, null]`; for texts they list which ones to show and in what order. Marks outside are clipped, so changing a domain zooms. `xScale` and `yScale` take a D3 scale such as `scaleLog()`, whose domain and range Chart sets.
+- `padding` is the empty share of each slot: 0.25 with bars, 0.06 with cells. A chart of only lines or dots over texts on `x` puts its first and last point on the edges of the plot; `padding={0.5}` moves every point to the middle of its slot, where a bar would stand.
+- `xFormat` and `yFormat` write a side's values everywhere: ticks, labels, the card and the screen reader text. Without them numbers and dates follow `locale`, or the browser's language.
+- `stacking` says how layers with `stack` add up: `"sum"` (the default), `"share"` as percentages of the whole, or `"center"` around the middle, for a stream or a funnel chart.
+- `polar` bends the chart round a centre: a line becomes a radar chart, bars a rose chart, and bars with their categories on `y` a set of rings. `{ start, end, inner, outer }` takes the angles in degrees clockwise from the top, the hole as a share of the radius and the radius as a share of the space.
+- `tracking` is what the pointer picks: `"shared"` every mark at the nearest category or date, `"item"` the single nearest mark, `"none"` nothing, which makes the chart a plain picture without a tab stop. Left out, it is shared with bars, lines, or dots over named categories, and item otherwise. `hover` styles the picked marks (DIM, LIFT, SPOTLIGHT, NONE) and `cursor` draws a guide behind them (LINE, BAND, CROSS, NONE; left out, a line when lines are tracked together).
+- The hover callback receives `{ value, heading, marks }`, or `null` when the pointer leaves; the select callback receives the same on a click, a tap, Enter or Space. `active` picks marks from outside: pass it the `value` another chart reported to show the same place in both. A chart has one scale per side on purpose, so put two units in two charts linked like that; see the recipe.
+- By touch, a tap or a short hold picks the nearest marks, a sideways drag follows the finger, a vertical swipe still scrolls the page, and a tap elsewhere lets go. By keyboard the chart is one tab stop: the arrow keys step through the marks, Page Up and Page Down by a tenth of them, Home and End go to the ends, and Escape lets go.
+- `transition` is how marks arrive, for all layers or, set on a layer, for that one: RISE (from the base line, the default), DROP (from the top), FROM_LEFT, FROM_RIGHT, TRACE (drawn from left to right), TRACE_BACK, SPREAD (from the middle outwards), SCATTER (popping up at random), SPRING, FADE or NONE. The entrance waits until the chart scrolls into view and also plays when rows arrive after an empty start. Remount the chart to play it again (`key` in React, `{#key}` in Svelte).
+- After the entrance, new rows, domains and sizes move every mark from where it was to its new place, and marks that are new grow or fade in. Marks are matched by their category or date; pass `itemKey(row)` when several rows share one, or when both sides are numbers. NONE only drops the entrance: `[--chart-move:0ms]` also stops the later moves. Readers who prefer reduced motion get neither.
+- Marks move by transform on the GPU, all of a layer starting and ending together, so entrances stay smooth. Line paths, slices and polar bars are redrawn while they change. A layer with more than 200 marks enters as one piece instead of mark by mark, and above 1,000 marks, or 2,000 points on a line, new data shows at once.
+- Each series takes the next palette colour and keeps it while others are hidden; layers with the same `name` share a colour, a legend entry and its toggle. `ChartPalette.INK` (the default) is shades of the text colour, so `text-emerald-700` on the chart tints all of it. `ChartPalette.HUES` is eight colours checked for colour blindness, with their own set under Tailwind's `dark` variant; from the ninth on series share a grey, so group small ones yourself. A layer's `color` takes any CSS colour or a function of the row; text inside a mark with your own colour is `--chart-ink`.
+- Set `--chart-surface` to the background behind the chart (`Canvas` by default). The rings around dots, the plates behind labels and the fixed axis of a scrolling chart are painted with it, and INK mixes its shades into it.
+- The chart fills the width it is given and is `--chart-height` (18rem) tall; size it with a class such as `h-64`. `minStep` is the least room in pixels for each category, or for each column of a heat map: when they do not fit, the chart scrolls sideways while a left or right axis stays in view, and with categories on `y` it grows taller. Use about 30 for bars to touch on a phone.
+- `hidden` lists the names of the series that are left out. A ChartLegend with `toggle` changes it.
+- `label` names the chart for screen readers, which hear each mark as the arrow keys reach it. `messages` words those texts: `chart` (what it is called), `point(active)` (a picked place) and `toggle(name)` (a legend button). When readers need the exact numbers, offer the rows as a table too, such as a ResourceTable.
+- `empty` shows while there is nothing to draw. Chart never fetches, so draw your own skeleton while the rows load. On the server it renders an empty frame of its final size, and the marks arrive in the browser.
+- Render props and class callbacks receive a mark: `row`, `index`, `value`, `label` (the value as text), `name` (its series), `heading` (its category or date as text), `share` (of its stack, pie or treemap, 0 to 1), `color`, `negative`, `active`, and `path` (SVG path data) for slices and polar bars. Class callbacks such as `barClass` style the coloured part of the mark; its moving wrapper is separate, so your classes cannot break an animation.
+- Every layer that draws data also takes `color`, `transition`, `className` and `quiet`, which keeps it out of the legend, the card and the keyboard, for a background layer; the scales still count it.
+- Variables, all optional: `--chart-height`, `--chart-inset` (the space around the plot), `--chart-surface`; `--chart-1` to `--chart-8` and `--chart-other` (the palette) with `--chart-1-ink` and so on (text on them); `--chart-line` (grid), `--chart-axis` (axis line), `--chart-focus`; `--chart-dim` and `--chart-faint` (the opacity of marks not picked and of series not pointed at in the legend); `--chart-cursor` and `--chart-cursor-band`; `--chart-duration`, `--chart-delay`, `--chart-spread` (how far apart marks start) and `--chart-ease` for the entrance; `--chart-move` (450ms) and `--chart-move-ease` for the moves after it.
+- The callbacks are `onhover(active)`, `onselect(active)` and `onhide(hidden, name, hide)`, and `hidden` works with `bind:`.
+
+### Example
+
+```svelte
+<Chart label="Sales and costs by month" data={months} x="month" yFormat={money} palette={ChartPalette.HUES} className="h-72">
+  <ChartAxis />
+  <ChartAxis side={ChartSide.BOTTOM} />
+  <ChartLegend toggle />
+  <ChartBars y="sales" name="Sales" />
+  <ChartLine y="costs" name="Costs" curve="smooth" transition={ChartTransition.TRACE} />
+  <ChartRule y={60} label="Goal" />
+  <ChartTooltip />
+</Chart>
+```
+
+## ChartAxis
+
+The labels along one side of a Chart, with its grid and its line.
+
+```ts
+import ChartAxis from "@marthvon/gibbing-headless-ui-svelte/extensions/ChartAxis";
+```
+
+**Stylesheet:** `chart.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `side` | `ChartSide` | `ChartSide.LEFT` |
+| `ticks` | `number \| readonly ChartValue[] \| undefined` |  |
+| `format` | `ChartFormat \| undefined` |  |
+| `grid` | `boolean \| undefined` |  |
+| `line` | `boolean \| undefined` |  |
+| `inside` | `boolean` | `false` |
+| `title` | `Content \| undefined` |  |
+| `tick` | `Snippet<[ChartTick]> \| undefined` |  |
+| `className` | `string \| undefined` |  |
+| `gridClass` | `string \| undefined` |  |
+| `tickClass` | `((tick: ChartTick) => string \| undefined) \| undefined` |  |
+
+### Notes
+
+- `side` is LEFT (the default) or RIGHT for the `y` values, and TOP or BOTTOM for the `x` values. Every axis is optional: a sparkline has none, a wide chart can have one on each side.
+- `ticks` is about how many labels to show, or the exact values. Left out, it follows the size: about one per 90px across and one per 48px up. Labels that would touch are skipped, and the first and last move inwards instead of out of the chart.
+- `grid` draws a line across the plot at each tick and `line` the axis line itself. By default the value side has a grid and the side with the categories or dates a line; scatter plots have a grid both ways and heat maps none.
+- `inside` puts the labels on the plot, above their grid line, so a chart can fill its card from edge to edge: `<ChartAxis side={ChartSide.RIGHT} inside />` in a Chart with `[--chart-inset:1.5rem_0_0.5rem]`.
+- `format(value)` writes this axis's labels when they should differ from `xFormat` or `yFormat`. `tick({ value, label, index })` replaces a label with your own element, `tickClass` returns a class for each label, and `gridClass` styles the grid: `[--chart-line:var(--color-zinc-100)]` for its colour, `*:border-dashed` for dashed lines.
+- `title` is `Content` and stands outside the labels, turned sideways on the left and right.
+- Charts under each other line up when their axes have one width, such as `className="w-12"`. Long category names wrap at `--chart-label` (40% of the chart's width).
+- In a `polar` chart the `y` labels climb the rings and the `x` labels run round the rim.
+- `tick` is a snippet and `title` a string or a snippet.
+
+### Example
+
+```svelte
+<Chart label="Visits by day" data={days} x="day" y="visits">
+  <ChartAxis title="Visits" ticks={4} />
+  <ChartAxis side={ChartSide.BOTTOM} tickClass={({ index }) => index === 0 ? "font-semibold" : undefined} />
+  <ChartLine />
+</Chart>
+```
+
+## ChartBars
+
+Every kind of bar in a Chart: upright, horizontal, grouped, stacked, negative, ranges, histograms, Gantt, funnel and bullet charts.
+
+```ts
+import ChartBars from "@marthvon/gibbing-headless-ui-svelte/extensions/ChartBars";
+```
+
+**Stylesheet:** `chart.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `data` | `readonly T[] \| undefined` |  |
+| `x` | `ChartSpan<T> \| undefined` |  |
+| `y` | `ChartSpan<T> \| undefined` |  |
+| `itemKey` | `((row: T, index: number) => string \| number) \| undefined` |  |
+| `name` | `string \| undefined` |  |
+| `color` | `ChartColor<T> \| undefined` |  |
+| `quiet` | `boolean` | `false` |
+| `stack` | `boolean \| string` | `false` |
+| `overlay` | `boolean` | `false` |
+| `colorBy` | `ChartField<T> \| undefined` |  |
+| `size` | `number` | `1` |
+| `track` | `boolean` | `false` |
+| `preset` | `ChartBarPreset` | `ChartBarPreset.ROUND` |
+| `label` | `boolean \| Snippet<[ChartMark<T>]>` | `false` |
+| `labelAt` | `"end" \| "inside" \| "middle" \| undefined` |  |
+| `bar` | `Snippet<[ChartMark<T>]> \| undefined` |  |
+| `barClass` | `((bar: ChartMark<T>) => string \| undefined) \| undefined` |  |
+| `transition` | `ChartTransition \| undefined` |  |
+| `className` | `string \| undefined` |  |
+
+### Notes
+
+- Upright or horizontal follows the data: categories on `x` stand the bars up, categories on `y` lay them down. Negative values hang from zero. Several ChartBars share each slot side by side, in the order you write them.
+- `stack` puts layers on top of each other; a string names the stack, so `stack="2025"` and `stack="2026"` make two stacks that stand side by side. Chart's `stacking` turns stacks into shares or centres them.
+- `overlay` gives the layer the whole slot instead of a place beside the others, and `size` is the share of its room each bar takes (1). A bullet chart is a few overlaid layers of different `size`; see the recipe.
+- A pair of fields gives a bar two ends: `x={["start", "end"]}` for a Gantt chart, `y={["low", "high"]}` for a range. Spans that overlap in one row take lanes of their own. A pair on the category side makes each bar as wide as its range, for a histogram: `x={["from", "to"]} y="people"`.
+- `colorBy` gives each value of a field its own colour, legend entry and toggle. `color` also takes a function of the row, for example for negative values.
+- `preset` is ROUND (round at the value end, the default), SQUARE, PILL, TAPER (each bar narrows to the size of the next, for a funnel) or TICK (only a line at the value, for a target).
+- `label` writes each bar's value, or what your function returns. `labelAt` is `"end"` (past the bar, the default), `"inside"` (in the bar, at its end) or `"middle"` (the default with `stack`); labels in a bar hide when it is too small for them.
+- `track` draws a pale bar of the full length behind each one, for progress and activity rings.
+- `barClass(bar)` styles a bar and `bar(bar)` replaces it with your own element: give it `size-full`, and Chart still places, sizes and animates it.
+- Variables: `--chart-bar-max` (2rem, the thickest a bar gets), `--chart-gap` (2px between bars), `--chart-radius`, `--chart-tick` (3px, the TICK preset) and `--chart-track`.
+- `label` is `true` or a snippet, and `bar` a snippet; both receive the mark.
+
+### Example
+
+```svelte
+<Chart label="Orders by channel" data={months} x="month" palette={ChartPalette.HUES}>
+  <ChartAxis />
+  <ChartAxis side={ChartSide.BOTTOM} />
+  <ChartLegend toggle />
+  <ChartBars y="online" name="Online" stack />
+  <ChartBars y="shop" name="Shop" stack />
+  <ChartTooltip />
+</Chart>
+
+<Chart label="Returns by reason" data={reasons} y="reason" x="count">
+  <ChartAxis />
+  <ChartBars label barClass={({ row }) => row.count > 40 ? "bg-rose-500" : undefined} />
+</Chart>
+```
+
+## ChartCells
+
+A heat map in a Chart: one cell for each pair of `x` and `y`, coloured by a value.
+
+```ts
+import ChartCells from "@marthvon/gibbing-headless-ui-svelte/extensions/ChartCells";
+```
+
+**Stylesheet:** `chart.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `data` | `readonly T[] \| undefined` |  |
+| `x` | `ChartSpan<T> \| undefined` |  |
+| `y` | `ChartSpan<T> \| undefined` |  |
+| `itemKey` | `((row: T, index: number) => string \| number) \| undefined` |  |
+| `name` | `string \| undefined` |  |
+| `color` | `ChartColor<T> \| undefined` |  |
+| `quiet` | `boolean` | `false` |
+| `value` **(required)** | `ChartField<T, number>` |  |
+| `range` | `readonly [number \| undefined, number \| undefined] \| undefined` |  |
+| `middle` | `number \| undefined` |  |
+| `label` | `boolean \| Snippet<[ChartCell<T>]>` | `false` |
+| `cell` | `Snippet<[ChartCell<T>]> \| undefined` |  |
+| `cellClass` | `((cell: ChartCell<T>) => string \| undefined) \| undefined` |  |
+| `transition` | `ChartTransition \| undefined` |  |
+| `className` | `string \| undefined` |  |
+
+### Notes
+
+- `value` is the field behind a cell's heat. Its colour runs from the neutral `--chart-calm` at the lowest value to `--chart-hot`, or the layer's `color`, at the highest. `range={[0, 100]}` fixes the two ends; leave one `undefined` to keep it automatic.
+- `middle` parts the scale in two: values below it warm up in `--chart-cold` instead, e.g. `middle={0}` for gains and losses. When you set `--chart-hot` or `--chart-cold`, set the text on them too: `--chart-hot-ink` and `--chart-cold-ink`.
+- A ChartLegend shows the colour scale with its lowest and highest value. Set `minStep` on Chart so a wide map scrolls on a phone while its row names stay in view.
+- `label` writes the value in each cell that has room, in a colour that stays readable on it, or what your function returns. `cellClass(cell)` styles a cell and `cell(cell)` replaces it; both also receive `heat` (0 to 1) and `cold`.
+- `--chart-radius` (3px) rounds the cells and Chart's `padding` (0.06) spaces them.
+- Entrances warm the cells up from the neutral colour in the preset's order; SCATTER pops them up at random.
+- `label` is `true` or a snippet, and `cell` a snippet; both receive the cell.
+
+### Example
+
+```svelte
+<Chart label="Orders by hour" data={hours} x="hour" y="day" minStep={24} palette={ChartPalette.HUES}>
+  <ChartAxis />
+  <ChartAxis side={ChartSide.BOTTOM} />
+  <ChartLegend />
+  <ChartCells value="orders" />
+  <ChartTooltip />
+</Chart>
+```
+
+## ChartDots
+
+Points in a Chart: a scatter plot, a bubble chart, a lollipop chart or a timeline of milestones.
+
+```ts
+import ChartDots from "@marthvon/gibbing-headless-ui-svelte/extensions/ChartDots";
+```
+
+**Stylesheet:** `chart.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `data` | `readonly T[] \| undefined` |  |
+| `x` | `ChartSpan<T> \| undefined` |  |
+| `y` | `ChartSpan<T> \| undefined` |  |
+| `itemKey` | `((row: T, index: number) => string \| number) \| undefined` |  |
+| `name` | `string \| undefined` |  |
+| `color` | `ChartColor<T> \| undefined` |  |
+| `quiet` | `boolean` | `false` |
+| `value` | `ChartField<T, number> \| undefined` |  |
+| `colorBy` | `ChartField<T> \| undefined` |  |
+| `sizes` | `readonly [number, number] \| undefined` |  |
+| `stack` | `boolean \| string` | `false` |
+| `label` | `boolean \| Snippet<[ChartMark<T>]>` | `false` |
+| `dot` | `Snippet<[ChartMark<T>]> \| undefined` |  |
+| `dotClass` | `((dot: ChartMark<T>) => string \| undefined) \| undefined` |  |
+| `transition` | `ChartTransition \| undefined` |  |
+| `className` | `string \| undefined` |  |
+
+### Notes
+
+- Numbers on both sides make a scatter plot. `value` adds a third number as the area of each dot, a bubble chart, and `sizes` is the smallest and largest diameter in pixels (`[6, 40]`).
+- `colorBy` gives each group its own colour, legend entry and toggle.
+- Over thin ChartBars the dots make a lollipop chart. With dates on `x`, `y={() => 0}` and Chart's `tracking="item"` they make a timeline of milestones, each one your own `dot`.
+- The pointer picks the nearest dot within 20px, a finger within 32px, so small dots stay easy to reach.
+- `dotClass(dot)` styles a dot and `dot(dot)` replaces it with your own element, centred on the point. `label` writes the value above each dot, or what your function returns.
+- Give Chart an `itemKey` such as `(row) => row.id`, so a dot is followed to its new place when the rows change or are sorted. A layer with its own `data` takes its own `itemKey`.
+- Variables: `--chart-dot` (0.5rem, the size without `value`), `--chart-ring` (2px, the ring in the background colour) and `--chart-bubble` (how solid bubbles are, 45%).
+- `label` is `true` or a snippet, and `dot` a snippet; both receive the mark.
+
+### Example
+
+```svelte
+<Chart label="Income and life expectancy" data={countries} x="income" y="years" itemKey={(row) => row.name}
+  transition={ChartTransition.SCATTER} cursor={ChartCursor.CROSS} palette={ChartPalette.HUES}>
+  <ChartAxis title="Years" />
+  <ChartAxis side={ChartSide.BOTTOM} title="Income per person" />
+  <ChartLegend toggle />
+  <ChartDots value="people" colorBy="region" />
+  <ChartTooltip>
+    {#snippet children({ marks: [dot] })}<b>{dot.row.name}</b><span>{dot.row.people} million people</span>{/snippet}
+  </ChartTooltip>
+</Chart>
+```
+
+## ChartLayer
+
+A layer of your own markup in a Chart that gets the scales, for notes, pictures or a drawing pinned to values.
+
+```ts
+import ChartLayer from "@marthvon/gibbing-headless-ui-svelte/extensions/ChartLayer";
+```
+
+**Stylesheet:** `chart.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `className` | `string \| undefined` |  |
+| `children` **(required)** | `Snippet<[ChartSpace<T>]>` |  |
+
+### Notes
+
+- Its content receives `{ x, y, width, height, active }`. `x(value)` and `y(value)` turn a value into a share of the plot from its left and top edge, 0 to 1, so place with percentages: `left: x("Jun") * 100%`. `width` and `height` are the plot's size in pixels, and `active` is what the pointer picked, or `null`.
+- It fills the plot and paints where you write it among the layers. It adds nothing to the scales, so a value outside the data lands outside the plot.
+- The pointer passes through it. Add `pointer-events-auto` to a button or a link inside.
+- It shows with the chart's entrance but has none itself; animate your own markup if you want one.
+- The content is the `children` snippet: `{#snippet children({ x, y })}…{/snippet}`.
+
+### Example
+
+```svelte
+<Chart label="Sales by month" data={months} x="month" y="sales">
+  <ChartAxis />
+  <ChartAxis side={ChartSide.BOTTOM} />
+  <ChartLine />
+  <ChartLayer>
+    {#snippet children({ x, y })}
+      <span class="absolute -translate-x-1/2 -translate-y-[calc(100%+0.5rem)] rounded bg-zinc-900 px-2 py-1 text-xs text-white"
+        style="left:{x('Mar') * 100}%;top:{y(72) * 100}%">New shop</span>
+    {/snippet}
+  </ChartLayer>
+</Chart>
+```
+
+## ChartLegend
+
+The names and colours of a Chart's series, or the colour scale of its heat map. Its names can switch series on and off.
+
+```ts
+import ChartLegend from "@marthvon/gibbing-headless-ui-svelte/extensions/ChartLegend";
+```
+
+**Stylesheet:** `chart.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `preset` | `ChartLegendPreset` | `ChartLegendPreset.TOP` |
+| `toggle` | `boolean` | `false` |
+| `item` | `Snippet<[ChartSeries]> \| undefined` |  |
+| `className` | `string \| undefined` |  |
+| `itemClass` | `((series: ChartSeries) => string \| undefined) \| undefined` |  |
+
+### Notes
+
+- It lists every layer with a `name` and every value of a `colorBy`, slice names included, and it renders nothing when there is nothing to list. Pointing at a name fades the other series.
+- `toggle` makes each name a button that hides its series; the scales, stacks and slices then close up around the rest. Chart's `hidden` holds the hidden names.
+- `preset` places it: TOP (the default), BOTTOM, LEFT or RIGHT. LEFT and RIGHT move below a chart narrower than 28rem.
+- `item(series)` replaces a name's content and `itemClass(series)` styles it; both receive `{ name, color, mark, hidden }`.
+- A chart with one series rarely needs a legend, and lines can carry their name at the end with a ChartLine `label` instead.
+- `item` is a snippet that receives the series.
+
+### Example
+
+```svelte
+<Chart label="Visits by device" data={devices} x="device" y="visits" palette={ChartPalette.HUES}>
+  <ChartLegend preset={ChartLegendPreset.RIGHT} toggle />
+  <ChartPie inner={0.6} />
+</Chart>
+```
+
+## ChartLine
+
+A line in a Chart, plain or filled to an area, stacked, stepped or as a radar chart.
+
+```ts
+import ChartLine from "@marthvon/gibbing-headless-ui-svelte/extensions/ChartLine";
+```
+
+**Stylesheet:** `chart.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `data` | `readonly T[] \| undefined` |  |
+| `x` | `ChartSpan<T> \| undefined` |  |
+| `y` | `ChartSpan<T> \| undefined` |  |
+| `itemKey` | `((row: T, index: number) => string \| number) \| undefined` |  |
+| `name` | `string \| undefined` |  |
+| `color` | `ChartColor<T> \| undefined` |  |
+| `quiet` | `boolean` | `false` |
+| `curve` | `ChartCurve` | `"linear"` |
+| `area` | `ChartArea \| undefined` |  |
+| `stack` | `boolean \| string` | `false` |
+| `connectNulls` | `boolean` | `false` |
+| `dots` | `"hover" \| "always" \| "none"` | `"hover"` |
+| `label` | `boolean \| Snippet<[ChartMark<T>]>` | `false` |
+| `line` | `Snippet<[ChartPath<T>]> \| undefined` |  |
+| `dot` | `Snippet<[ChartMark<T>]> \| undefined` |  |
+| `lineClass` | `string \| undefined` |  |
+| `areaClass` | `string \| undefined` |  |
+| `dotClass` | `((point: ChartMark<T>) => string \| undefined) \| undefined` |  |
+| `transition` | `ChartTransition \| undefined` |  |
+| `className` | `string \| undefined` |  |
+
+### Notes
+
+- `curve` is `"linear"`, `"smooth"` (through every point, without overshooting), `"step"`, `"step-before"`, `"step-after"` or a D3 curve.
+- `area` fills below the line: `ChartArea.TINT`, `FADE` (fading towards the base) or `SOLID`. With `stack` the areas add up. A pair of fields fills between two values: `y={["low", "high"]} area={ChartArea.TINT}`.
+- A missing value breaks the line and `connectNulls` bridges it. A point alone between two gaps shows as a dot.
+- `dots` is `"hover"` (a dot on the picked point, the default), `"always"` or `"none"`. `dotClass(point)` styles a dot, `dot(point)` replaces it, and `label` writes each point's value, or what your function returns: return text for the last point only to name the line at its end.
+- `lineClass` and `areaClass` style the two paths, e.g. `[stroke-dasharray:5_5]` for a forecast. `line({ path, area, name, color, marks })` replaces them with your own SVG, such as a gradient stroke; give its paths `vector-effect: non-scaling-stroke`, because the drawing is stretched over the plot.
+- A sparkline is one ChartLine without axes: a class such as `h-10 text-emerald-600` on Chart, and `tracking="none"` when the number beside it says enough.
+- Variables: `--chart-line-width` (2px), `--chart-area-opacity`, `--chart-dot` (0.5rem) and `--chart-ring` (2px).
+- `line` and `dot` are snippets, and `label` is `true` or a snippet.
+
+### Example
+
+```svelte
+<Chart label="Visits by day" data={days} x="day" y="visits" transition={ChartTransition.TRACE}>
+  <ChartAxis />
+  <ChartAxis side={ChartSide.BOTTOM} />
+  <ChartLine area={ChartArea.FADE} curve="smooth" />
+  <ChartTooltip />
+</Chart>
+
+<Chart label="Visits, up 12%" data={days} x="day" y="visits" tracking="none" className="h-10 text-emerald-600">
+  <ChartLine />
+</Chart>
+```
+
+## ChartNetwork
+
+A network in a Chart: rows as nodes that arrange themselves, joined by links, which readers can drag about.
+
+```ts
+import ChartNetwork from "@marthvon/gibbing-headless-ui-svelte/extensions/ChartNetwork";
+```
+
+**Stylesheet:** `chart.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `data` | `readonly T[] \| undefined` |  |
+| `x` | `ChartSpan<T> \| undefined` |  |
+| `name` | `string \| undefined` |  |
+| `color` | `ChartColor<T> \| undefined` |  |
+| `quiet` | `boolean` | `false` |
+| `links` **(required)** | `readonly L[]` |  |
+| `source` | `ChartField<L> \| undefined` |  |
+| `target` | `ChartField<L> \| undefined` |  |
+| `weight` | `ChartField<L, number> \| undefined` |  |
+| `colorBy` | `ChartField<T> \| undefined` |  |
+| `value` | `ChartField<T, number> \| undefined` |  |
+| `sizes` | `readonly [number, number] \| undefined` |  |
+| `still` | `boolean` | `false` |
+| `flow` | `boolean` | `false` |
+| `label` | `boolean \| Snippet<[ChartMark<T>]>` | `false` |
+| `node` | `Snippet<[ChartMark<T>]> \| undefined` |  |
+| `nodeClass` | `((node: ChartMark<T>) => string \| undefined) \| undefined` |  |
+| `linkClass` | `((link: ChartLink<L>) => string \| undefined) \| undefined` |  |
+| `transition` | `ChartTransition \| undefined` |  |
+| `className` | `string \| undefined` |  |
+
+### Notes
+
+- Chart's `data` holds the nodes and `x` is their name, unique in the chart. `links` joins them by name: `source` and `target` are fields of a link (`"source"` and `"target"` by default), and `weight` sets its width.
+- `value` sizes the nodes between the two diameters of `sizes` (`[10, 36]` pixels) and `colorBy` groups them by colour, with a legend entry and a toggle for each group.
+- The nodes find their places before the first paint. Drag one by mouse or finger and the rest give way; `still` turns that off. Placing them takes time that grows with the square of their number, so keep to a few hundred.
+- Picking a node lights up its links and the nodes they lead to.
+- `flow` makes the links run from source to target. When you give them another dash pattern, set `--chart-flow` (12px) to a multiple of its length so the run stays seamless.
+- `label` writes each node's name below it, or what your function returns. `nodeClass(node)` styles a node, `node(node)` replaces it with your own element, and `linkClass(link)` styles a link from `{ row, from, to, width, active }`.
+- Variables: `--chart-link`, `--chart-link-active` and `--chart-link-width`.
+- `label` is `true` or a snippet, and `node` a snippet; both receive the mark.
+
+### Example
+
+```svelte
+<Chart label="Who works with whom" data={people} x="name" palette={ChartPalette.HUES} className="h-96">
+  <ChartLegend toggle />
+  <ChartNetwork links={pairs} source="from" target="to" weight="projects" colorBy="team" label />
+  <ChartTooltip />
+</Chart>
+```
+
+## ChartPie
+
+Slices in a Chart: a pie, a donut with something in its hole, a gauge or nested rings.
+
+```ts
+import ChartPie from "@marthvon/gibbing-headless-ui-svelte/extensions/ChartPie";
+```
+
+**Stylesheet:** `chart.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `data` | `readonly T[] \| undefined` |  |
+| `x` | `ChartSpan<T> \| undefined` |  |
+| `y` | `ChartSpan<T> \| undefined` |  |
+| `color` | `ChartColor<T> \| undefined` |  |
+| `quiet` | `boolean` | `false` |
+| `inner` | `number` | `0` |
+| `outer` | `number \| undefined` |  |
+| `start` | `number \| undefined` |  |
+| `end` | `number \| undefined` |  |
+| `gap` | `number` | `0.015` |
+| `corner` | `number` | `0` |
+| `total` | `number \| undefined` |  |
+| `track` | `boolean` | `false` |
+| `label` | `boolean \| Snippet<[ChartMark<T>]>` | `false` |
+| `labelAt` | `"outside" \| "inside"` | `"inside"` |
+| `slice` | `Snippet<[ChartMark<T>]> \| undefined` |  |
+| `sliceClass` | `((slice: ChartMark<T>) => string \| undefined) \| undefined` |  |
+| `center` | `Snippet<[ChartMark<T> \| null]> \| undefined` |  |
+| `transition` | `ChartTransition \| undefined` |  |
+| `className` | `string \| undefined` |  |
+
+### Notes
+
+- `x` names the slices and `y` sizes them. They run clockwise from the top in the order of the rows, so sort the rows first; rows without a positive value are left out.
+- `inner` is the hole and `outer` the radius, as shares of the space (0 and 1), so two ChartPies with their own `inner` and `outer` make nested rings. `gap` (0.015) and `corner` (0) are shares of the radius too.
+- `start` and `end` are angles in degrees clockwise from the top. A gauge is one slice with a `total` to measure it against and a `track` behind it: `start={-110} end={110} total={100} track`.
+- `label` writes each slice's value, or what your function returns, such as its `share` as a percentage; return nothing for slices too thin to hold it. `labelAt="outside"` puts the labels around the pie, which shrinks to make room.
+- `center` fills the hole and can receive the picked slice, or `null`, to show its value while the pointer is on it.
+- `sliceClass(slice)` styles a slice (`fill-…`, `stroke-…`) and `slice(slice)` replaces it with your own SVG, drawn from `slice.path`.
+- Six slices or more are easier to compare as horizontal ChartBars.
+- `center` is a snippet that receives the picked slice or `null`. `label` is `true` or a snippet, and `slice` a snippet.
+
+### Example
+
+```svelte
+<Chart label="Visits by device" data={devices} x="device" y="visits" palette={ChartPalette.HUES} hover={ChartHover.LIFT}>
+  <ChartPie inner={0.7} corner={0.03} labelAt="outside">
+    {#snippet label(slice)}{slice.name}{/snippet}
+    {#snippet center(slice)}<b class="text-2xl">{slice ? slice.label : total}</b><span class="text-xs">{slice ? slice.name : "visits"}</span>{/snippet}
+  </ChartPie>
+</Chart>
+
+<Chart label="Disk used" data={[{ name: "Used", used: 68 }]} x="name" y="used" className="h-44">
+  <ChartPie inner={0.75} start={-110} end={110} total={100} track>
+    {#snippet center()}<b class="text-3xl">68%</b>{/snippet}
+  </ChartPie>
+</Chart>
+```
+
+## ChartRule
+
+A line across a Chart at one value, such as a goal, an average or today, or a band between two.
+
+```ts
+import ChartRule from "@marthvon/gibbing-headless-ui-svelte/extensions/ChartRule";
+```
+
+**Stylesheet:** `chart.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `x` | `ChartValue \| ChartPair \| undefined` |  |
+| `y` | `ChartValue \| ChartPair \| undefined` |  |
+| `label` | `Content \| undefined` |  |
+| `labelAt` | `"start" \| "end"` | `"end"` |
+| `className` | `string \| undefined` |  |
+
+### Notes
+
+- `y` draws it across at a value and `x` from top to bottom at a category, a number or a date. A pair makes a band: `x={["2026-02-10", "2026-02-24"]}`.
+- A number or date outside the data widens the scale, so a goal is always in view.
+- A text in `label` stands beside the line at its end, or at its start with `labelAt="start"`: the right or left end of a `y` rule, the top or bottom of an `x` rule. Your own markup goes inside the rule and places itself, with classes such as `absolute end-0 bottom-1`.
+- Border and background classes restyle it: `border-solid border-emerald-600`, `border-t-4 border-dotted`, or `bg-amber-200/50` for a band. `--chart-rule`, `--chart-rule-width` (1.5px) and `--chart-rule-fill` do the same from outside.
+- Write it before the marks to keep it behind them, after them to draw it on top. In a `polar` chart a `y` rule is a ring and an `x` rule a ray, which take `stroke-…` classes instead.
+- `label` is a string or a snippet.
+
+### Example
+
+```svelte
+<Chart label="Visits by day" data={days} x="day" y="visits">
+  <ChartAxis />
+  <ChartAxis side={ChartSide.BOTTOM} />
+  <ChartRule x={["2026-01-05", "2026-01-08"]} label="Sale" className="bg-amber-200/50" />
+  <ChartLine />
+  <ChartRule y={600} label="Goal" className="border-emerald-600" />
+</Chart>
+```
+
+## ChartTooltip
+
+A card beside the marks the pointer, finger or keyboard has picked in a Chart. It lists their values, or shows your own markup.
+
+```ts
+import ChartTooltip from "@marthvon/gibbing-headless-ui-svelte/extensions/ChartTooltip";
+```
+
+**Stylesheet:** `chart.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `preset` | `ChartTooltipPreset \| undefined` |  |
+| `className` | `string \| undefined` |  |
+| `cardClass` | `string \| undefined` |  |
+| `children` | `Snippet<[ChartActive<T>]> \| undefined` |  |
+
+### Notes
+
+- Without content it shows the heading (the category or date) and each mark's colour, value and series. Your own content receives `{ value, heading, marks }`; each mark's `row` is your data, so the card can hold a picture, a table or another Chart.
+- `preset` is TOP (above the marks), SIDE (beside them) or FOLLOW (with the pointer). Left out, it goes beside lines and horizontal bars and above everything else. It turns to the other side when there is no room.
+- It opens in the top layer, so nothing clips or covers it, and takes no `zIndex`.
+- The pointer passes through it, so keep links and buttons out of it: open a dialog or a DropdownB from Chart's select callback instead. Screen readers hear the picked marks from the chart itself, not from the card.
+- `cardClass` styles the card and `className` the layer that places it. `--chart-tooltip` and `--chart-tooltip-text` colour it. A Chart inside the card needs its own `palette`.
+- The content is the `children` snippet: `{#snippet children({ heading, marks })}…{/snippet}`.
+
+### Example
+
+```svelte
+<Chart label="Sales by month" data={months} x="month" y="sales">
+  <ChartAxis />
+  <ChartAxis side={ChartSide.BOTTOM} />
+  <ChartBars />
+  <ChartTooltip preset={ChartTooltipPreset.TOP} cardClass="bg-zinc-900 text-white">
+    {#snippet children({ heading, marks: [{ row, label }] })}<p>{heading}: <b>{label}</b> from {row.orders} orders</p>{/snippet}
+  </ChartTooltip>
+</Chart>
+```
+
+## ChartTreemap
+
+A treemap in a Chart: tiles that fill the plot, each as large as its value.
+
+```ts
+import ChartTreemap from "@marthvon/gibbing-headless-ui-svelte/extensions/ChartTreemap";
+```
+
+**Stylesheet:** `chart.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `data` | `readonly T[] \| undefined` |  |
+| `x` | `ChartSpan<T> \| undefined` |  |
+| `y` | `ChartSpan<T> \| undefined` |  |
+| `name` | `string \| undefined` |  |
+| `color` | `ChartColor<T> \| undefined` |  |
+| `quiet` | `boolean` | `false` |
+| `colorBy` | `ChartField<T> \| undefined` |  |
+| `label` | `boolean \| Snippet<[ChartMark<T>]>` | `false` |
+| `tile` | `Snippet<[ChartMark<T>]> \| undefined` |  |
+| `tileClass` | `((tile: ChartMark<T>) => string \| undefined) \| undefined` |  |
+| `transition` | `ChartTransition \| undefined` |  |
+| `className` | `string \| undefined` |  |
+
+### Notes
+
+- `x` names the tiles and `y` sets their area, the largest first. `colorBy` groups the tiles into blocks of one colour, each with a legend entry and a toggle.
+- `label` writes each tile's name, clipped to the tile, or what your function returns. `tileClass(tile)` styles a tile and `tile(tile)` replaces it with your own element.
+- In a tile's mark `heading` is the tile's name, `name` its group and `share` its part of the whole.
+- `--chart-gap` (2px) parts the tiles and `--chart-radius` rounds them.
+- `label` is `true` or a snippet, and `tile` a snippet; both receive the mark.
+
+### Example
+
+```svelte
+<Chart label="Storage by folder" data={files} x="name" y="size" yFormat={(size) => `${size} GB`} palette={ChartPalette.HUES}>
+  <ChartLegend toggle />
+  <ChartTreemap colorBy="kind" label />
+  <ChartTooltip />
+</Chart>
+```
+
 ## ClearAction
 
 A ready-made clear (×) button for a Textbox's `action` slot. It empties the field, keeps focus in it and hides itself while the field is empty.
@@ -789,6 +1634,56 @@ import ClearAction from "@marthvon/gibbing-headless-ui-svelte/extensions/ClearAc
 </TextboxB>
 ```
 
+## ColorPicker
+
+A colour picker: a saturation and brightness pad, a hue slider, an optional opacity slider, optional swatches and a hex text box of your own. The value is a hex string.
+
+```ts
+import ColorPicker from "@marthvon/gibbing-headless-ui-svelte/ColorPicker";
+```
+
+**Stylesheet:** `color_picker.css`, `slider.css`, plus the stylesheet of the Textbox you pass as `field`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `label` **(required)** | `string` |  |
+| `value` | `string` | `"#000000"` |
+| `alpha` | `boolean` | `false` |
+| `swatches` | `readonly string[] \| undefined` |  |
+| `name` | `string \| undefined` |  |
+| `formId` | `string \| undefined` |  |
+| `className` | `string \| undefined` |  |
+| `padLabel` | `string` | `"Saturation and brightness"` |
+| `hueLabel` | `string` | `"Hue"` |
+| `alphaLabel` | `string` | `"Opacity"` |
+| `fieldLabel` | `string` | `"Hex"` |
+| `padText` | `(saturation: number, brightness: number) => string` | `describePad` |
+| `field` | `Snippet<[ColorInput]> \| undefined` |  |
+| `onchange` | `((value: string) => void) \| undefined` |  |
+
+### Notes
+
+- `value` is a hex string: `#rrggbb`, or `#rrggbbaa` with `alpha`, which adds the opacity slider. Short forms (`#abc`, `#abcd`) are read too; changes report the full form. The hue is kept while the colour is grey or black, so the hue slider never jumps back to red.
+- Drag on the pad, or focus its marker and use the keys: Left and Right change the saturation, Up and Down the brightness, Shift makes the steps 10%, Home and End set no and full saturation, Page Up and Page Down step the brightness. The hue and opacity are Sliders and take the arrow keys too.
+- `swatches` is a list of hex colours shown as buttons; the one matching the value is pressed (`aria-pressed`).
+- `field` renders a hex box: spread the props it receives onto TextboxA, B or C. A valid hex applies as soon as it is typed; leaving the box rewrites it in full.
+- `name` adds a hidden input carrying the hex, for forms.
+- `padLabel`, `hueLabel`, `alphaLabel` and `fieldLabel` name the parts for screen readers (English defaults); `padText(saturation, brightness)` words the pad's value.
+- To open it from a button, put it in a DropdownB's `menu`.
+- `value` works with `bind:value`; the callback is `onchange`.
+
+### Example
+
+```svelte
+<ColorPicker label="Accent" bind:value={accent} />
+
+<ColorPicker label="Label colour" bind:value={colour} alpha swatches={["#ef4444", "#f59e0b", "#10b981", "#3b82f6"]}>
+  {#snippet field(input)}<TextboxB {...input} />{/snippet}
+</ColorPicker>
+```
+
 ## Combobox
 
 A text box that filters a list as you type (autocomplete). Options are a fixed list filtered by label, or an async lookup such as an API call; you render the text box.
@@ -805,7 +1700,7 @@ import Combobox from "@marthvon/gibbing-headless-ui-svelte/Combobox";
 | --- | --- | --- |
 | `label` **(required)** | `string` |  |
 | `options` **(required)** | `ComboSource<T>` |  |
-| `value` | `string` | `""` |
+| `value` | `string \| readonly string[]` | `""` |
 | `formId` | `string \| undefined` |  |
 | `preset` | `DropdownBPreset` | `DropdownBPreset.BOTTOM` |
 | `delay` | `number` | `250` |
@@ -814,6 +1709,7 @@ import Combobox from "@marthvon/gibbing-headless-ui-svelte/Combobox";
 | `listClass` | `string \| undefined` |  |
 | `optionClass` | `string \| undefined` |  |
 | `field` **(required)** | `Snippet<[ComboInput]>` |  |
+| `lead` | `Snippet \| undefined` |  |
 | `option` | `Snippet<[T, boolean]> \| undefined` |  |
 | `loading` | `Snippet \| undefined` |  |
 | `empty` | `Snippet<[string]> \| undefined` |  |
@@ -828,7 +1724,10 @@ import Combobox from "@marthvon/gibbing-headless-ui-svelte/Combobox";
 - While a lookup runs, the current results stay visible and `loading` renders at the bottom of the list (default: "Loading" and a Spinner). `empty(query)` replaces "No matches"; `failure(error, retry)` replaces the error line, and only a custom `failure` adds a Retry.
 - `option(option, active)` renders each row. Arrow keys move through the list, Enter picks, Escape closes it without closing a surrounding dialog.
 - The list is a DropdownB anchored to the text box: it opens in the top layer, so no scroll container or dialog can clip it, matches the box's width, and flips to the other side when there is no room. `preset={DropdownBPreset.TOP}` opens it above.
-- Supports `bind:value`; the callback is `onchange`.
+- `value` can be a list of values instead: the list then takes several picks (`aria-multiselectable`), marks every option in it, and stays open after a pick, clearing what was typed. `onChange(value, option)` reports the option picked; add it to your list, or take it out when it was already there. MultiSelect does this for you and shows the picks as chips.
+- `lead` renders inside the box before the typed text, such as chips, an icon or a prefix. It reaches the Textbox through the props `field` spreads, so pass it on with them.
+- Only the text box drives the list. Focus and keys in other controls inside the box, such as an action button or a chip's remove button, leave it alone.
+- Supports `bind:value`; the callback is `onchange`. With a list `value`, a pick also adds or removes the option's value in it, so `bind:value` works there too.
 
 ### Example
 
@@ -1012,6 +1911,143 @@ import DatePickerInput from "@marthvon/gibbing-headless-ui-svelte/DatePickerInpu
 <DatePickerInput label="Due date" formId="task" value={due} onchange={(iso) => (due = iso)}>
   {#snippet field(input)}<TextboxB {...input} />{/snippet}
 </DatePickerInput>
+```
+
+## DateRangePicker
+
+An always-visible Calendar that picks a range of dates with two clicks on one month view. Values are `{ from, to }` ISO dates (`YYYY-MM-DD`).
+
+```ts
+import DateRangePicker from "@marthvon/gibbing-headless-ui-svelte/DateRangePicker";
+```
+
+**Stylesheet:** `daterangepicker.css`, `calendar.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `value` | `DateRange \| undefined` |  |
+| `label` | `string \| undefined` |  |
+| `locale` | `string \| undefined` |  |
+| `preset` | `CalendarPreset` | `CalendarPreset.LEFT` |
+| `nav` | `CalendarNav` | `CalendarNav.AFTER` |
+| `transition` | `CalendarTransition` | `CalendarTransition.SLIDE` |
+| `weekStart` | `CalendarWeekday \| undefined` |  |
+| `outsideDays` | `boolean` | `true` |
+| `className` | `string \| undefined` |  |
+| `headingClass` | `string \| undefined` |  |
+| `monthTextClass` | `string \| undefined` |  |
+| `todayTextClass` | `string \| undefined` |  |
+| `weekdayClass` | `string \| undefined` |  |
+| `gridClass` | `string \| undefined` |  |
+| `cellClass` | `string \| undefined` |  |
+| `dayClass` | `((day: CalendarDay, part: CalendarDayPart) => string \| false \| null \| undefined) \| undefined` |  |
+| `dayTextClass` | `((day: CalendarDay) => string \| false \| null \| undefined) \| undefined` |  |
+| `weekdayTextClass` | `((weekday: WeekdayCtx) => string \| false \| null \| undefined) \| undefined` |  |
+| `rangeClass` | `(day: CalendarDay, mark: DateRangeMark) => string \| false \| null \| undefined` | `rangeDayClass` |
+| `days` | `CalendarDays<R> \| undefined` |  |
+| `oninput` | `((range: DateRange) => void) \| undefined` |  |
+| `onchange` | `((range: DateRange) => void) \| undefined` |  |
+| `prev` | `Content` | `"‹"` |
+| `next` | `Content` | `"›"` |
+| `today` | `Content \| undefined` |  |
+| `heading` | `Snippet<[HeadingCtx]> \| undefined` |  |
+| `monthPicker` | `Snippet<[CalendarPickerProps]> \| undefined` |  |
+| `yearPicker` | `Snippet<[CalendarPickerProps]> \| undefined` |  |
+| `weekday` | `Snippet<[WeekdayCtx]> \| undefined` |  |
+| `day` | `Snippet<[CalendarDay]> \| undefined` |  |
+| `dayMini` | `Snippet<[CalendarDay]> \| undefined` |  |
+| `reminder` | `Snippet<[R, CalendarDay]> \| undefined` |  |
+| `reminderMini` | `Snippet<[R, CalendarDay]> \| undefined` |  |
+| `children` | `Snippet \| undefined` |  |
+
+### Notes
+
+- The first click picks one end and the second the other, in either order: the earlier date becomes `from`. In between, the pointer or keyboard focus previews the range, and Escape cancels it. A click after a finished range starts a new one; clicking the same day twice picks a one-day range.
+- It draws one Calendar month view and passes on `locale`, `preset`, `nav`, `transition`, `weekStart`, `outsideDays`, `days`, `monthTextClass`, `todayTextClass`, `dayClass`, `dayTextClass`, `weekdayTextClass`, the class props and the render props (`heading`, `monthPicker`, `yearPicker`, `weekday`, `day`, `dayMini`, `reminder`, `reminderMini`, `prev`, `next`, `today`). It switches between the mini month and the full grid by its width, like Calendar. See Calendar for `CalendarDay`.
+- Both ends are Calendar's `selected` dates, filled with `--calendar-selected`. The band between them is a class on each day's cell from `rangeClass(day, mark)`, called for every day with a `DateRangeMark`: `inRange` (the date is in the range, ends included; hidden outside days never are), `start`, `end`, and `preview` (one end is picked and the range runs to the day under the pointer or focus). It returns a class string, or `false`, `null` or `undefined` for none, and is joined with your `dayClass`. The default returns frontail's `daterange-day`, `daterange-start`, `daterange-end` and `daterange-preview`: a band at the height of the numbers in the mini month, half a cell wide at each end, the whole cell in the full grid, and a ring on the previewed end; `--daterange-band` sets its colour. Pass your own to draw any look with Tailwind classes, e.g. `rangeClass={(day, mark) => mark.inRange && (mark.start || mark.end ? "bg-rose-200" : "bg-rose-50")}`; the default classes are then left out.
+- Outside days are shown, as in Calendar, so a range that runs into the next or previous month carries on across them; `outsideDays={false}` leaves them out and they are never in range.
+- A date whose `days` options carry its own click handler runs that handler and becomes neither end: use it to refuse booked or closed days and say why. A range can still span such a date.
+- Children render in a footer below the calendar, such as preset buttons that set `value`.
+- `oninput(range)` fires on every click, with `to` empty after the first, and with the previous range when Escape cancels; `onchange(range)` fires once both ends are picked. Without `value` it keeps its own range. Setting `value` to a different range while one end is picked cancels the pick.
+
+### Example
+
+```svelte
+<DateRangePicker label="Stay" value={stay} onchange={(range) => (stay = range)} />
+```
+
+## DateRangePickerInput
+
+A text box that opens a DateRangePicker in a DropdownB popover. The box shows and accepts both dates, `from` then `to`, in the pattern set by `format` joined by `separator`; keystrokes that cannot lead to real dates are rejected.
+
+```ts
+import DateRangePickerInput from "@marthvon/gibbing-headless-ui-svelte/DateRangePickerInput";
+```
+
+**Stylesheet:** `daterangepicker.css`, `calendar.css`, `dropdown.b.css` and the stylesheet of the Textbox you pass as `field`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `value` | `DateRange \| undefined` |  |
+| `formId` | `string \| undefined` |  |
+| `label` | `string \| undefined` |  |
+| `format` | `string` | `"YYYY-MM-DD"` |
+| `separator` | `string` | `" – "` |
+| `locale` | `string \| undefined` |  |
+| `className` | `string \| undefined` |  |
+| `headingClass` | `string \| undefined` |  |
+| `monthTextClass` | `string \| undefined` |  |
+| `todayTextClass` | `string \| undefined` |  |
+| `gridClass` | `string \| undefined` |  |
+| `cellClass` | `string \| undefined` |  |
+| `weekdayClass` | `string \| undefined` |  |
+| `dayClass` | `((day: CalendarDay, part: CalendarDayPart) => string \| false \| null \| undefined) \| undefined` |  |
+| `dayTextClass` | `((day: CalendarDay) => string \| false \| null \| undefined) \| undefined` |  |
+| `weekdayTextClass` | `((weekday: WeekdayCtx) => string \| false \| null \| undefined) \| undefined` |  |
+| `rangeClass` | `(day: CalendarDay, mark: DateRangeMark) => string \| false \| null \| undefined` | `rangeDayClass` |
+| `pickerClass` | `string \| undefined` |  |
+| `menuClass` | `string \| undefined` |  |
+| `preset` | `DropdownBPreset` | `DropdownBPreset.BOTTOM` |
+| `calendarPreset` | `CalendarPreset` | `CalendarPreset.LEFT` |
+| `nav` | `CalendarNav` | `CalendarNav.AFTER` |
+| `transition` | `CalendarTransition` | `CalendarTransition.SLIDE` |
+| `weekStart` | `CalendarWeekday \| undefined` |  |
+| `outsideDays` | `boolean` | `true` |
+| `days` | `CalendarDays<R> \| undefined` |  |
+| `oninput` | `((range: DateRange) => void) \| undefined` |  |
+| `onchange` | `((range: DateRange) => void) \| undefined` |  |
+| `prev` | `Content` | `"‹"` |
+| `next` | `Content` | `"›"` |
+| `today` | `Content \| undefined` |  |
+| `heading` | `Snippet<[HeadingCtx]> \| undefined` |  |
+| `monthPicker` | `Snippet<[CalendarPickerProps]> \| undefined` |  |
+| `yearPicker` | `Snippet<[CalendarPickerProps]> \| undefined` |  |
+| `weekday` | `Snippet<[WeekdayCtx]> \| undefined` |  |
+| `day` | `Snippet<[CalendarDay]> \| undefined` |  |
+| `dayMini` | `Snippet<[CalendarDay]> \| undefined` |  |
+| `reminder` | `Snippet<[R, CalendarDay]> \| undefined` |  |
+| `reminderMini` | `Snippet<[R, CalendarDay]> \| undefined` |  |
+| `children` | `Snippet \| undefined` |  |
+| `field` **(required)** | `Snippet<[DateInput]>` |  |
+
+### Notes
+
+- `field` is required: it renders the text box, so only the Textbox you choose ends up in your bundle. Spread the props it receives onto it, exactly like DatePickerInput's `field` (the same `DateInput` type).
+- The popup opens when the box is focused or clicked. The first click on a day writes the start and the separator into the box, and the popup stays open; the second click fills in the other end, in date order, and closes it. Escape cancels a pick in progress first and closes the popup when none is; leaving the field closes it too and drops a pick in progress. Focus stays in the box while you click days.
+- `format` (default `"YYYY-MM-DD"`) is the pattern of each date and `separator` (default `" – "`) the text between them, e.g. `format="DD.MM.YYYY" separator=" to "`. The separators are inserted as you type, including `separator` once the first date is complete, so typing sixteen digits fills both dates; typing a separator yourself is ignored. A keystroke is refused unless both dates can still be real dates. On blur two typed dates are put in order and committed, an empty box commits an empty range, and anything incomplete reverts.
+- Values are `{ from, to }` ISO dates whatever the `format`. `onChange` fires when a range is picked or typed.
+- The popup is as wide as DatePickerInput's, narrower than 30rem, so its calendar is the mini month. `rangeClass` and `outsideDays` are DateRangePicker's; `rangeClass` draws the band (see DateRangePicker). `calendarPreset` is the calendar's `preset`, because `preset` places the popover (`DropdownBPreset.TOP` opens it above; it flips when there is no room). `menuClass` styles the popover and `pickerClass` the picker inside it. `days`, `nav`, `transition`, `weekStart`, the text-class functions, `monthPicker`, `yearPicker`, `today` and the other render props reach the calendar unchanged.
+
+### Example
+
+```svelte
+<DateRangePickerInput label="Stay" formId="booking" value={stay} onchange={(range) => (stay = range)}>
+  {#snippet field(input)}<TextboxB {...input} />{/snippet}
+</DateRangePickerInput>
 ```
 
 ## Digitbox
@@ -1239,8 +2275,10 @@ import DualSlider from "@marthvon/gibbing-headless-ui-svelte/DualSlider";
 - Values snap to `min + n × step` (default step 1) and are rounded to the step's decimals.
 - `labelPos="o"` shows the values outside the bar in fixed-width labels; `"i"` shows them inside the thumbs.
 - `labelParse` formats the shown value, e.g. `(n) => `$${n}``.
-- The current value is `"min,max"` on the hidden input (the ref).
-- `on:change` receives that string when a drag ends.
+- The current value is `"min,max"` on the hidden input (the ref). It is empty until a thumb first moves, so read an empty value as the full range.
+- Pressing or tapping the track moves the nearest thumb there, and the same press can go on dragging it. A thumb never reaches or passes the other: moves that would are ignored.
+- Touch: each thumb follows the finger that took it, so two fingers can move both thumbs at once. A swipe up or down that starts on the track scrolls the page and leaves the values alone; keep `touch-pan-y` if you replace the track's styles.
+- `on:input` fires while a thumb moves. `on:change` has the `"min,max"` string in `event.detail` when a drag, press or tap ends.
 
 ### Example
 
@@ -1411,6 +2449,7 @@ import GridView from "@marthvon/gibbing-headless-ui-svelte/GridView";
 ### Notes
 
 - Columns follow the container width (1 below 28rem, up to 7 when very wide); `columns` forces a count.
+- For a long grid, `cardClass="lazy-paint"` (frontail) lets the browser skip drawing off-screen tiles while they stay in the page; see LongList for what it clips.
 - `childrens` is an array of `[key, snippet]`.
 
 ### Example
@@ -1458,6 +2497,106 @@ import ImageCarousel from "@marthvon/gibbing-headless-ui-svelte/ImageCarousel";
 <div class="h-56"><ImageCarousel timeout={4} className="h-full" cursor_color="text-zinc-700" indicators={{ indicated_color: "bg-indigo-600", dormant_color: "bg-zinc-300" }} images={[["a", first], ["b", second]]} /></div>
 ```
 
+## ImageCropper
+
+A crop box over an image, moved and resized with a pointer or the arrow keys, free or locked to an aspect ratio. The `crop` module cuts the image to the crop.
+
+```ts
+import ImageCropper from "@marthvon/gibbing-headless-ui-svelte/ImageCropper";
+```
+
+**Stylesheet:** `image_cropper.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `src` **(required)** | `string` |  |
+| `alt` **(required)** | `string` |  |
+| `crop` | `CropArea \| undefined` |  |
+| `aspect` | `number \| undefined` |  |
+| `minSize` | `number` | `0.05` |
+| `preset` | `ImageCropperPreset` | `ImageCropperPreset.RECT` |
+| `className` | `string \| undefined` |  |
+| `messages` | `Partial<CropMessages> \| undefined` |  |
+| `onchange` | `((crop: CropArea) => void) \| undefined` |  |
+
+### Notes
+
+- `crop` is `{ x, y, width, height }` in fractions of the image (0 to 1), so it holds for any size the image is shown at and for the full-size file. Until there is one, the box starts centred over 80% of the image; set `crop` back to undefined to centre it again.
+- `aspect` locks the box to a width-to-height ratio in pixels, such as `1` or `16 / 9`; changing it refits the box around its centre. Leave it out for a free crop. `minSize` (0.05) is the smallest fraction of the image's width and height the box may shrink to.
+- Drag the box to move it and a corner or an edge to resize it. The box and each corner take focus: the arrow keys move the box or resize from that corner by 1% of the image, 10% with Shift, and Escape puts back a crop while it is being dragged. The thirds grid shows while dragging or with keyboard focus.
+- `preset={ImageCropperPreset.ROUND}` shades a circle, for avatars; pair it with `aspect={1}`. The crop itself stays a rectangle, so show the result with `rounded-full`. The image is at most `--image-cropper-max-height` (70vh) tall and never wider than its container.
+- The texts screen readers hear are English by default; `messages` replaces any of `box`, `handle(corner)` and `value(crop)`.
+- From the `crop` module, `cropImage(src, crop, { type?, quality?, width?, height? })` resolves to a Blob of the cropped image. An image from another origin needs CORS headers, or the browser refuses to export it. `cropPixels(crop, naturalWidth, naturalHeight)` gives whole pixels to send to a server instead, and `cropPreview(crop)` gives `backgroundSize` and `backgroundPosition` for a live preview of the crop as a background image.
+- `crop` works with `bind:crop`; the callback is `onchange`.
+
+### Example
+
+```svelte
+<script lang="ts">
+  let crop: CropArea | undefined;
+</script>
+<ImageCropper src={photoUrl} alt="Your photo" bind:crop aspect={1} preset={ImageCropperPreset.ROUND} />
+<button type="button" class="field-box w-auto" onclick={async () => crop && upload(await cropImage(photoUrl, crop, { width: 256 }))}>Save</button>
+```
+
+## LongList
+
+A list that stays fast when long: every item stays in the page while the browser skips drawing the ones off screen. It can load more as its end nears, showing your skeleton until the items arrive.
+
+```ts
+import LongList from "@marthvon/gibbing-headless-ui-svelte/LongList";
+```
+
+**Stylesheet:** `long_list.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `items` | `readonly T[]` | `[]` |
+| `itemKey` | `(item: T, index: number) => string \| number` | `(_item, index) => index` |
+| `label` | `string \| undefined` |  |
+| `preset` | `LongListPreset` | `LongListPreset.VERTICAL` |
+| `load` | `((loaded: readonly T[]) => LongListChunk<T> \| null \| undefined \| false) \| undefined` |  |
+| `threshold` | `number` | `400` |
+| `className` | `string \| undefined` |  |
+| `listClass` | `string \| undefined` |  |
+| `itemClass` | `string \| ((item: T) => string \| false \| null \| undefined) \| undefined` |  |
+| `item` **(required)** | `Snippet<[T, number]>` |  |
+| `failure` | `Snippet<[unknown, () => void]> \| undefined` |  |
+| `end` | `Content \| undefined` |  |
+| `empty` | `Content \| undefined` |  |
+
+### Notes
+
+- Every item stays in the page, so find-in-page, anchor links, tab order and screen readers keep working; nothing is unmounted as you scroll. Each item is drawn with `content-visibility: auto`, so the browser skips laying out and painting items far off screen. Until an item has been drawn once it reserves `--lazy-paint-height` (4rem) and, in a horizontal list, `--lazy-paint-width` (16rem); after that the browser remembers its real size. Set them near your real item size so the scrollbar barely moves.
+- `content-visibility` clips whatever overflows an item, so a Tooltip or a Dropdown inside one is cut off; DropdownB and everything built on it open in the top layer and are not. Safari supports it from version 18; older browsers draw every item, like a plain list. `itemClass="[content-visibility:visible]"` turns it off.
+- `load(loaded)` is called when the end of the list comes within `threshold` px (400) of the screen, with every item shown so far: `items` followed by what earlier calls returned. Return `{ skeleton, items }`: the skeleton renders at the end of the list straight away and the promise's items replace it when it resolves. It asks again while the end is still in view, so a short first page is topped up. Return `null`, `undefined` or `false`, or resolve an empty list, when there is nothing more, and it stops asking. The list is `aria-busy` while a chunk loads.
+- A rejected promise stops loading. `failure(error, retry)` then renders after the list; calling `retry` asks again. Without `failure` nothing is shown, so catch errors in your promise to handle them another way.
+- `items` renders first and stays yours; what `load` returns is kept by the list. To start over, for a new search for example, remount the list (see the example).
+- `item(entry, index)` renders each item inside an `li`. `itemKey(entry, index)` keys them; the index is the default, which suits a list that only grows at its end. `end` and `empty` are opt-in text for when there is nothing more to load, shown after the items or instead of them.
+- Vertical lists scroll with the page or with any parent that has a height and `overflow-y-auto`. `LongListPreset.HORIZONTAL` lays the items in a row; give the list or a parent a width and `overflow-x-auto`. `--long-list-gap` (0.5rem) spaces the items.
+- frontail's `lazy-paint` utility (in `utilities/layouts.css`) applies the same `content-visibility` to any element, such as SmartGridView's or GridView's tiles through `cardClass`. Table rows cannot use it.
+- `skeleton` is a snippet. Declare it at the top level of your markup, where your `<script>` can return it from `load`. Remount with `{#key query}…{/key}` to start over.
+
+### Example
+
+```svelte
+<script lang="ts">
+  let query = "";
+  const load = (loaded: readonly Order[]) => ({ skeleton: rows, items: fetchOrders(query, loaded.length, 20) });
+</script>
+
+{#snippet rows()}<OrderSkeleton count={20} />{/snippet}
+{#key query}
+  <LongList label="Orders" className="h-96 overflow-y-auto" itemKey={(order) => order.id} {load} end="No more orders">
+    {#snippet item(order)}<OrderRow {order} />{/snippet}
+  </LongList>
+{/key}
+```
+
 ## Modal
 
 A dialog opened without JavaScript: a hidden checkbox holds the open state, and labels open and close it.
@@ -1492,7 +2631,7 @@ import Modal from "@marthvon/gibbing-headless-ui-svelte/Modal";
 - `trigger` is a string, rendered as a button-styled label, or your own element, which receives the checkbox id; put a `<label for={id}>` in it. Without a trigger, open it from anywhere with `<label for={id}>` and your own `id`, or with `open`.
 - The backdrop, the ✕ and Escape close it. `close` takes a string or your own element (it receives the id); return nothing from it to drop the ✕.
 - `preset` (ModalPreset) places it: CENTER by default, or TOP_LEFT, TOP_MIDDLE, TOP_RIGHT, CENTER_LEFT, CENTER_RIGHT, BOTTOM_LEFT, BOTTOM_MIDDLE, BOTTOM_RIGHT.
-- Opening moves focus into the dialog and closing returns it to whatever opened it. The page behind stops scrolling while any modal is open.
+- Opening moves focus into the dialog, onto the element marked `autofocus` (`autoFocus` in React) when there is one, and closing returns it to whatever opened it. Pair `autofocus` with `mount="shown"` (or `"lazy"` in Svelte), so the element is not focused while the dialog is closed. The page behind stops scrolling while any modal is open.
 - While it is open, the dialog takes focus back when your content removes the element that had it (a Retry button swapped for a spinner, say), so Escape and Tab keep working; it never pulls focus back from something outside the dialog that the user moved to.
 - `open` opens or closes it from code and `onToggle` reports every change, for example to close it after a form submits.
 - `modalClass` styles the dialog box, `wrapperClass` the full-screen layer that positions it, and `backdropClass` the backdrop (e.g. `backdrop-blur-sm`; set `--tw-modal-tint` for its colour).
@@ -1510,6 +2649,56 @@ import Modal from "@marthvon/gibbing-headless-ui-svelte/Modal";
     <button type="button" class="field-box" onclick={remove}>Delete</button>
   </div>
 </Modal>
+```
+
+## MultiSelect
+
+A Combobox that keeps several picks, shown as removable chips inside the text box. With options that offer the typed text, it is a tag input.
+
+```ts
+import MultiSelect from "@marthvon/gibbing-headless-ui-svelte/MultiSelect";
+```
+
+**Stylesheet:** `multiselect.css`, `combobox.css`, `dropdown.b.css`, `spinner.css`, plus the stylesheet of the Textbox you pass as `field`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `label` **(required)** | `string` |  |
+| `options` **(required)** | `ComboSource<T>` |  |
+| `value` | `readonly T[]` | `[]` |
+| `name` | `string \| undefined` |  |
+| `formId` | `string \| undefined` |  |
+| `preset` | `DropdownBPreset` | `DropdownBPreset.BOTTOM` |
+| `delay` | `number` | `250` |
+| `minLength` | `number` | `0` |
+| `className` | `string \| undefined` |  |
+| `listClass` | `string \| undefined` |  |
+| `optionClass` | `string \| undefined` |  |
+| `field` **(required)** | `Snippet<[ComboInput]>` |  |
+| `chip` | `Snippet<[T, () => void]> \| undefined` |  |
+| `option` | `Snippet<[T, boolean]> \| undefined` |  |
+| `loading` | `Snippet \| undefined` |  |
+| `empty` | `Snippet<[string]> \| undefined` |  |
+| `failure` | `Snippet<[unknown, () => void]> \| undefined` |  |
+| `onchange` | `((value: T[]) => void) \| undefined` |  |
+
+### Notes
+
+- It is a Combobox with a list `value`: `options`, `delay`, `minLength`, `preset`, `option`, `loading`, `empty`, `failure` and the class props work as they do there, and `field` is required in the same way: spread its props onto TextboxA, B or C. They include `lead`, which puts the chips in the box.
+- `value` holds the picked options themselves (`{ value, label }`), so chips keep their labels even when the options come from an API. Picking an option adds it, picking it again removes it, and the list stays open for the next pick.
+- `chip(option, remove)` replaces the default chip, the label and a ✕ button named "Remove" plus the label. Call `remove` to drop it; focus then returns to the text box. Backspace in an empty text box removes the last chip.
+- For tags, return the typed text as an option from `options`, e.g. `(query) => query ? [{ value: query, label: query }, ...matches(query)] : all`.
+- `name` adds a hidden input for each picked value, so a surrounding form submits them.
+- `onchange(value)` reports the new list, and `bind:value` works too. Declare `chip` inside the tag like any snippet prop.
+
+### Example
+
+```svelte
+<MultiSelect label="Fruits" options={fruits} bind:value={picked} name="fruits">
+  {#snippet field(input)}<TextboxB {...input} />{/snippet}
+</MultiSelect>
 ```
 
 ## OffsetPaginationA
@@ -1603,19 +2792,20 @@ import OffsetPaginationB from "@marthvon/gibbing-headless-ui-svelte/extensions/O
 
 ## Panel
 
-A drawer over your content that the user drags to resize, from the top, bottom, left or right.
+A pane the user drags to resize, from the top, bottom, left or right: a sheet over your content, or a split pane beside it.
 
 ```ts
 import Panel from "@marthvon/gibbing-headless-ui-svelte/Panel";
 ```
 
-**Stylesheet:** `panel.css` and frontail utilities `layouts.css`
+**Stylesheet:** `panel.css`
 
 ### Props
 
 | Prop | Type | Default |
 | --- | --- | --- |
 | `preset` **(required)** | `PanelPreset` |  |
+| `layout` | `PanelLayout` | `PanelLayout.OVERLAY` |
 | `className` | `string \| undefined` |  |
 | `modalClass` | `string \| undefined` |  |
 | `dragClass` | `string \| undefined` |  |
@@ -1627,6 +2817,8 @@ import Panel from "@marthvon/gibbing-headless-ui-svelte/Panel";
 ### Notes
 
 - Put it in a positioned parent with a fixed height; it fills it.
+- `layout` decides how the pane meets your content, by CSS alone: `PanelLayout.OVERLAY` (the default) lays it over the content as a sheet; `PanelLayout.SPLIT` gives it its share of the space and shrinks the content beside it, the border between them acting as a divider; `PanelLayout.AUTO` is a split when the Panel is at least 48rem wide and a sheet when narrower. Dragging, `ratio` and `default_ratio` work the same in every layout.
+- For LEFT and TOP the pane comes before the content in the markup, so Tab follows what you see.
 - `default_ratio` is a CSS size (`"40%"`) or the index of a lock point in `ratio`.
 - `ratio` alternates bounds, comparators and lock points: `[0, "<=", 0.25, "<", 0.5, "<=", 0.75, "<=", 1]` snaps to 25% below half and 75% above it; `"x"` as a lock point means stay where dropped.
 - Main content is the default slot; the drawer content is the `modal` slot.
@@ -1638,6 +2830,13 @@ import Panel from "@marthvon/gibbing-headless-ui-svelte/Panel";
   <Panel preset={PanelPreset.BOTTOM} default_ratio="40%" modalClass="bg-white">
     <main class="h-full p-4">Main content</main>
     <svelte:fragment slot="modal"><p class="p-4">Details</p></svelte:fragment>
+  </Panel>
+</div>
+
+<div class="h-96">
+  <Panel preset={PanelPreset.LEFT} layout={PanelLayout.SPLIT} default_ratio="30%" modalClass="bg-white">
+    <main class="h-full overflow-auto p-4">Editor</main>
+    <svelte:fragment slot="modal"><nav class="p-4">Files</nav></svelte:fragment>
   </Panel>
 </div>
 ```
@@ -2288,6 +3487,54 @@ import SelectC from "@marthvon/gibbing-headless-ui-svelte/SelectC";
 <SelectC label="Country" options={countries} bind:value={country} placeholder="Choose a country" />
 ```
 
+## SignaturePad
+
+A pad to sign with a mouse, pen or finger. It keeps the strokes as points and draws them as SVG in the text colour; the `signature` module turns them into an SVG or a PNG.
+
+```ts
+import SignaturePad from "@marthvon/gibbing-headless-ui-svelte/SignaturePad";
+```
+
+**Stylesheet:** `signature_pad.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `label` **(required)** | `string` |  |
+| `strokes` | `readonly SignatureStroke[]` | `[]` |
+| `width` | `number` | `600` |
+| `height` | `number` | `200` |
+| `penWidth` | `number` | `2.5` |
+| `readonly` | `boolean` | `false` |
+| `className` | `string \| undefined` |  |
+| `placeholder` | `Content \| undefined` |  |
+| `controls` | `Snippet<[SignatureControls]> \| undefined` |  |
+| `onchange` | `((strokes: SignatureStroke[]) => void) \| undefined` |  |
+
+### Notes
+
+- `strokes` is a list of strokes, each a list of `[x, y]` points in the pad's own units: `width` × `height` (600 × 200), which also sets its shape. The points do not depend on the size the pad is drawn at, so save them as JSON and show them again at any size.
+- A stroke is added when the pointer lifts, and a tap leaves a dot. Touch draws straight away instead of scrolling the page. The ink is the text colour (`currentColor`); `penWidth` (2.5) is its width in the pad's units.
+- `placeholder` shows while the pad is empty, such as "Sign here". `controls({ undo, clear, empty })` renders under the pad; there are no buttons by default.
+- `readonly` (`readOnly` in React) shows a saved signature without drawing on it.
+- From the `signature` module, `signatureSvg(strokes, { width, height, penWidth?, color?, background? })` returns an SVG document as a string, and `signaturePng(strokes, { …, scale? })` a promise of a PNG Blob, drawn at `scale` (2) times the pad's units. Both use black ink on a transparent background unless told otherwise.
+- Drawing needs a pointer. Where a signature is required, offer another way to sign as well, such as typing the name.
+- `strokes` works with `bind:strokes`; the callback is `onchange`.
+
+### Example
+
+```svelte
+<SignaturePad label="Signature" bind:strokes placeholder="Sign here">
+  {#snippet controls({ undo, clear, empty })}
+    <div class="flex gap-2">
+      <button type="button" class="field-box w-auto" disabled={empty} onclick={undo}>Undo</button>
+      <button type="button" class="field-box w-auto" disabled={empty} onclick={clear}>Clear</button>
+    </div>
+  {/snippet}
+</SignaturePad>
+```
+
 ## Slider
 
 A single-value slider built on a native range input.
@@ -2308,6 +3555,8 @@ import Slider from "@marthvon/gibbing-headless-ui-svelte/Slider";
 | `min` | `number` | `0` |
 | `step` | `number \| undefined` |  |
 | `defaultValue` | `number \| undefined` |  |
+| `value` | `number \| undefined` |  |
+| `name` | `string \| undefined` |  |
 | `className` | `string \| undefined` |  |
 | `trackClass` | `string \| undefined` |  |
 | `thumbClass` | `string \| undefined` |  |
@@ -2322,8 +3571,9 @@ import Slider from "@marthvon/gibbing-headless-ui-svelte/Slider";
 ### Notes
 
 - `labelPos` is `"l"`, `"r"` (fixed-width label beside the bar) or `"i"` (inside the thumb).
-- `defaultValue` sets the start; it is uncontrolled after that, so read changes from the input/change events.
-- `labelParse` formats the label.
+- `defaultValue` sets the start and leaves it uncontrolled, so read changes from the input/change events. `value` makes it controlled instead.
+- `label` names the range input for screen readers. `labelParse` formats the shown value, and the input reads it out as its `aria-valuetext`.
+- `value` works with `bind:value`.
 
 ### Example
 
@@ -2360,6 +3610,7 @@ import SmartGridView from "@marthvon/gibbing-headless-ui-svelte/SmartGridView";
 - Each tile carries a height ratio (height ÷ width) used for placement.
 - `columns` fixes the column count; otherwise it adapts to width.
 - `onScrollEnd` fires within `threshold` px of the bottom; set `loading` while fetching to show `template` placeholders.
+- For a long grid, `cardClass="lazy-paint"` (frontail) lets the browser skip drawing off-screen tiles while they stay in the page; see LongList for what it clips.
 - `images` is an array of `[key, ratio, snippet]`.
 
 ### Example
@@ -2408,6 +3659,70 @@ import SortHeading from "@marthvon/gibbing-headless-ui-svelte/extensions/SortHea
 
 ```svelte
 <th><SortHeading key="name" label="Name" {sorts} onsort={(key, direction) => (sorts = headerSort(sorts, key, direction))} /></th>
+```
+
+## Sortable
+
+A list the user reorders by dragging or with the keyboard; lists that share a `group` trade items, which makes a Kanban board. Dragging is the browser's own drag and drop; Sortable adds the placeholder, the keyboard and the announcements, and each card is yours.
+
+```ts
+import Sortable from "@marthvon/gibbing-headless-ui-svelte/Sortable";
+```
+
+**Stylesheet:** `sortable.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `label` **(required)** | `string` |  |
+| `items` **(required)** | `readonly T[]` |  |
+| `itemKey` **(required)** | `(item: T) => string \| number` |  |
+| `itemLabel` | `(item: T) => string` | `(entry) => String(itemKey(entry))` |
+| `name` | `string \| undefined` |  |
+| `group` | `string \| undefined` |  |
+| `preset` | `SortablePreset` | `SortablePreset.VERTICAL` |
+| `edge` | `number` | `48` |
+| `messages` | `Partial<SortableMessages<T>> \| undefined` |  |
+| `className` | `string \| undefined` |  |
+| `listClass` | `string \| undefined` |  |
+| `itemClass` | `string \| ((item: T, index: number) => string \| false \| null \| undefined) \| undefined` |  |
+| `item` **(required)** | `Snippet<[T, SortableItemContext]>` |  |
+| `ghost` | `Snippet<[T, SortableGhostContext]> \| undefined` |  |
+| `empty` | `Content \| undefined` |  |
+| `onmove` | `((move: SortableMove<T>) => void) \| undefined` |  |
+
+### Notes
+
+- `item(item, context)` renders each card, and Sortable wraps it in an `li`. Spread `context.handle` onto what the user grabs: the whole card, or a grip inside it. It carries `data-sortable-handle`, `draggable`, `tabindex`, `role="button"`, `aria-pressed` while picked up, and the instructions as its description. A grip with no text needs an `aria-label`. Buttons, links and inputs inside a handle keep working, and pressing them never starts a drag.
+- `itemKey(item)` must be unique across every list of a `group`. `itemLabel(item)` names an item in the announcements (default: its key).
+- Dragging uses the browser's native drag and drop: the browser draws the dragged card and cancels on Escape or a drop outside the lists. Holding the card near the edge of a scrolling list, a scrolling board or the window scrolls it, faster nearer the edge; `edge` is the size of that zone in pixels (48). Touch dragging works where the browser supports native drag and drop on touch, such as Safari on iOS, after a long press.
+- While a card is dragged, a placeholder marks where it will land: by default a dashed box of the card's size. `ghost(item, { index, width, height })` replaces it completely, with no look of its own, so it can be a box of your own (size it with `width` or `height`) or a thin line.
+- Keyboard: Space or Enter picks up the focused card and drops it. The arrow keys along the list move it, the arrow keys across it move it into the previous or next list of its `group`, Home and End jump to the ends, and Escape, or focus leaving the lists, puts it back. A live region announces each step; `messages` replaces any of the English texts.
+- `SortablePreset.VERTICAL` (the default) stacks the cards and `SortablePreset.HORIZONTAL` lays them in a row. To scroll a list, give it (`listClass`) or a parent a height and `overflow-y-auto`, or a width and `overflow-x-auto`. `--sortable-gap` (0.5rem) spaces the cards and `--sortable-min-size` (3rem) keeps an empty list large enough to drop into.
+- A Kanban board is one Sortable per column, all with the same `group` and each with its own `name` (default: `label`); a move's `from.list` and `to.list` are those names. `empty` shows while a list has no cards. `context.lifted` is true for a card picked up with the keyboard.
+- Sortable never fetches; save the new order where you handle the move.
+- `bind:items` on each list is all a board needs: the lists update themselves, and `onmove(move)` fires on the list the item left. To keep the board in one object instead, update it in `onmove` with `applyMove(board, move)` from the `reorder` module.
+
+### Example
+
+```svelte
+<Sortable label="Tasks" bind:items={tasks} itemKey={(task) => task.id} itemLabel={(task) => task.title}>
+  {#snippet item(task, { handle })}<div {...handle} class="rounded-lg border bg-white p-3">{task.title}</div>{/snippet}
+</Sortable>
+
+<div class="flex gap-4 overflow-x-auto">
+  {#each columns as column (column.name)}
+    <Sortable label={column.label} name={column.name} group="board" bind:items={column.cards}
+      itemKey={(card) => card.id} itemLabel={(card) => card.title} empty="No cards" className="w-64 flex-none" listClass="max-h-96 overflow-y-auto">
+      {#snippet item(card, { handle })}
+        <div class="flex gap-2 rounded-lg border bg-white p-2">
+          <span {...handle} aria-label="Move {card.title}">⠿</span>{card.title}
+        </div>
+      {/snippet}
+    </Sortable>
+  {/each}
+</div>
 ```
 
 ## Spinner
@@ -2879,6 +4194,7 @@ import TextboxA from "@marthvon/gibbing-headless-ui-svelte/TextboxA";
 | `revealed` | `boolean` | `false` |
 | `onreveal` | `((revealed: boolean) => void) \| undefined` |  |
 | `action` | `Snippet<[TextboxAction]> \| undefined` |  |
+| `lead` | `Snippet \| undefined` |  |
 | `ref` | `HTMLInputElement \| HTMLTextAreaElement \| undefined` |  |
 
 **Events:** `on:blur`
@@ -2891,6 +4207,7 @@ import TextboxA from "@marthvon/gibbing-headless-ui-svelte/TextboxA";
 - `action` is a snippet (React: render function) for a button inside the right edge of the box. It receives `{ target, revealed, reveal, clear }`: `target` is the field id for `aria-controls`, `reveal()` toggles a `secret` field and `clear()` empties the field and fires `input`. Give the button the `textbox-action` class to position it (needs `textbox.action.css`); widen the reserved space with `--textbox-action-space` (e.g. `className="[--textbox-action-space:4rem]"`).
 - Nothing is rendered there unless you pass `action`. The ready-made buttons are separate imports: RevealAction (show/hide for `secret`) and ClearAction (empties the field; hidden while it is empty). Spread the object onto them: `action={(control) => <RevealAction {...control} />}` (Svelte: `{#snippet action(control)}<RevealAction {...control} />{/snippet}`).
 - `revealed` is the shown state of a `secret` field (Svelte: `bind:revealed` or `onreveal`; React: `revealed` + `onReveal`, or leave it uncontrolled).
+- `lead` (a snippet; React: a node) renders a row above the text inside the filled box, such as MultiSelect's chips; the label and `action` keep their places beside the text.
 - Supports `bind:value`.
 
 ### Example
@@ -2924,11 +4241,13 @@ import TextboxB from "@marthvon/gibbing-headless-ui-svelte/TextboxB";
 | `wrap` | `boolean` | `false` |
 | `className` | `string \| undefined` |  |
 | `boxClass` | `string \| undefined` |  |
+| `style` | `string \| undefined` |  |
 | `ref` | `TextField \| undefined` |  |
 | `secret` | `boolean` | `false` |
 | `revealed` | `boolean` | `false` |
 | `onreveal` | `((revealed: boolean) => void) \| undefined` |  |
 | `action` | `Snippet<[TextboxAction]> \| undefined` |  |
+| `lead` | `Snippet \| undefined` |  |
 | `caption` | `Snippet<[string, string]> \| undefined` |  |
 | `message` | `Snippet<[string \| undefined, string]> \| undefined` |  |
 
@@ -2938,6 +4257,7 @@ import TextboxB from "@marthvon/gibbing-headless-ui-svelte/TextboxB";
 - No placeholder: the label plays that role. Use TextboxC if you need one.
 - `caption` replaces the label and `message` the error line.
 - `secret`, `mode="search"` and `action` work exactly as on TextboxA.
+- `lead` (a snippet; React: a node) renders inside the box before the text, such as chips, an icon or a fixed prefix. Its items and the text wrap onto more lines and the box grows; `height` becomes its smallest height. While it is shown the box around them draws the border and takes `style`, and the label stays on the border.
 - Supports `bind:value`.
 
 ### Example
@@ -2971,18 +4291,20 @@ import TextboxC from "@marthvon/gibbing-headless-ui-svelte/TextboxC";
 | `wrap` | `boolean` | `false` |
 | `className` | `string \| undefined` |  |
 | `boxClass` | `string \| undefined` |  |
+| `style` | `string \| undefined` |  |
 | `ref` | `TextField \| undefined` |  |
 | `secret` | `boolean` | `false` |
 | `revealed` | `boolean` | `false` |
 | `onreveal` | `((revealed: boolean) => void) \| undefined` |  |
 | `action` | `Snippet<[TextboxAction]> \| undefined` |  |
+| `lead` | `Snippet \| undefined` |  |
 | `caption` | `Snippet<[string, string]> \| undefined` |  |
 | `message` | `Snippet<[string \| undefined, string]> \| undefined` |  |
 
 ### Notes
 
 - Shares `textbox.b.css` with TextboxB.
-- `secret`, `mode="search"` and `action` work exactly as on TextboxA.
+- `secret`, `mode="search"` and `action` work exactly as on TextboxA; `lead` as on TextboxB.
 - Supports `bind:value`.
 
 ### Example
@@ -3249,6 +4571,60 @@ import Tooltip from "@marthvon/gibbing-headless-ui-svelte/Tooltip";
 <Tooltip content="Saves a draft without publishing">
   {#snippet children(trigger)}<button {...trigger} class="field-box">Save draft</button>{/snippet}
 </Tooltip>
+```
+
+## Tree
+
+A tree view, such as a file browser or nested navigation. It builds the tree roles and the keyboard; each node's look comes from you: the default row, a Disclosure, or your own markup.
+
+```ts
+import Tree from "@marthvon/gibbing-headless-ui-svelte/Tree";
+```
+
+**Stylesheet:** `tree.css`, plus the stylesheet of anything you render as a node, such as `disclosure.css`
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `label` **(required)** | `string` |  |
+| `nodes` **(required)** | `readonly T[]` |  |
+| `expanded` | `readonly string[]` | `[]` |
+| `selected` | `string \| undefined` |  |
+| `className` | `string \| undefined` |  |
+| `groupClass` | `string \| undefined` |  |
+| `node` | `Snippet<[TreeNodeContext<T>]> \| undefined` |  |
+| `onexpand` | `((expanded: string[], node: T, open: boolean) => void) \| undefined` |  |
+| `onselect` | `((node: T) => void) \| undefined` |  |
+
+### Notes
+
+- `nodes` is a list of `{ id, label, children? }` nested to any depth; extra fields come back to you in `node`. A node with `children`, even an empty list, is a branch; one without is a leaf. Ids must be unique in the tree.
+- `node(context)` renders each node, and Tree wraps it in an `li` that sets `--tree-depth` (0 for roots). Spread `context.item` onto the element that stands for the node, such as a row or a Disclosure's summary label: it carries `role="treeitem"`, the level, position and set size, `aria-expanded`, `aria-selected` and the roving `tabindex`, so it is the element that takes focus. Render `context.children` (branches only) where the subtree belongs: under the row while `expanded`, or as the body of a Disclosure whose `open` is `expanded` and whose toggle callback is `toggle`. Without `node`, every node is a row with a chevron.
+- Keys: Up and Down move through the visible rows, Right opens a branch and then steps into it, Left closes it or goes to its parent, Home and End jump to the first and last rows, `*` opens every branch beside the current one, and typing letters jumps to the next row whose label starts with them. Enter and Space select. Keys pressed in a control inside a node, such as an input, are left to it.
+- Clicking a node selects it, and the default row also opens or closes a branch. `context.toggle(open?)` and `context.select()` do the same from your own markup.
+- `expanded` holds the ids of the open branches and `selected` the selected id; `onExpand(expanded, node, open)` and `onSelect(node)` report each change.
+- Tree never fetches. To load a branch's children when it opens, give it `children: []`, fetch in `onExpand` when `open` is true, and pass the nodes back with its children filled in; show your own loading row in `node` meanwhile.
+- frontail's `tree-row` class gives a row the default look: it indents by `--tree-indent` (1.25rem) per level, shows hover, focus and `aria-selected`, and turns a `tree-chevron` inside it while `aria-expanded` is true.
+- `context.children` is a snippet: `{#if expanded}{@render children?.()}{/if}`. `expanded` and `selected` work with `bind:`; the callbacks are `onexpand` and `onselect`. Name the node something other than `node` when you destructure it inside `{#snippet node(...)}`, e.g. `{ node: entry }`.
+
+### Example
+
+```svelte
+<Tree label="Files" nodes={files} bind:expanded bind:selected />
+
+<Tree label="Settings" nodes={sections} bind:expanded>
+  {#snippet node({ node: entry, item, branch, expanded, toggle, children })}
+    {#if branch}
+      <Disclosure open={expanded} ontoggle={toggle}>
+        {#snippet summary(target)}<label for={target} {...item} class="tree-row">{entry.label}</label>{/snippet}
+        {@render children?.()}
+      </Disclosure>
+    {:else}
+      <div {...item} class="tree-row">{entry.label}</div>
+    {/if}
+  {/snippet}
+</Tree>
 ```
 
 ## UploadPanel

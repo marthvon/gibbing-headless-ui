@@ -7,6 +7,12 @@ export enum PanelServerPreset {
   BOTTOM="panel-container-b panel-drag-b b"
 }
 
+export enum PanelServerLayout {
+  OVERLAY="panel-overlay",
+  SPLIT="panel-split",
+  AUTO="panel-auto"
+}
+
 export enum CardServerPresetB {
   TO_RIGHT="bg-gradient-to-r bg-position bg-x-down | -translate-x-full",
   TO_LEFT="bg-gradient-to-l -bg-position-x bg-x-1/2 | translate-x-full",
@@ -147,4 +153,86 @@ export enum CalendarServerTransition {
 export enum ActivityServerPreset {
   TIMELINE="activity-timeline",
   LIST="activity-list"
+}
+
+export enum LongListServerPreset {
+  VERTICAL="long-list-vertical",
+  HORIZONTAL="long-list-horizontal"
+}
+
+export enum SortableServerPreset {
+  VERTICAL="sortable-vertical",
+  HORIZONTAL="sortable-horizontal"
+}
+
+export enum ImageCropperServerPreset {
+  RECT="image-cropper-rect",
+  ROUND="image-cropper-round"
+}
+
+export enum ChartServerTransition {
+  RISE="chart-rise",
+  DROP="chart-drop",
+  FROM_LEFT="chart-from-left",
+  FROM_RIGHT="chart-from-right",
+  TRACE="chart-trace",
+  TRACE_BACK="chart-trace-back",
+  SPREAD="chart-spread",
+  SCATTER="chart-scatter",
+  SPRING="chart-spring",
+  FADE="chart-fade",
+  NONE="chart-still"
+}
+
+export enum ChartServerHover {
+  DIM="chart-hover-dim",
+  LIFT="chart-hover-lift",
+  SPOTLIGHT="chart-hover-spotlight",
+  NONE="chart-hover-none"
+}
+
+export enum ChartServerCursor {
+  LINE="chart-cursor-line",
+  BAND="chart-cursor-band",
+  CROSS="chart-cursor-cross",
+  NONE="chart-cursor-none"
+}
+
+export enum ChartServerPalette {
+  INK="chart-ink",
+  HUES="chart-hues"
+}
+
+export enum ChartServerSide {
+  LEFT="chart-axis-left",
+  RIGHT="chart-axis-right",
+  TOP="chart-axis-top",
+  BOTTOM="chart-axis-bottom"
+}
+
+export enum ChartBarServerPreset {
+  ROUND="chart-bar-round",
+  SQUARE="chart-bar-square",
+  PILL="chart-bar-pill",
+  TAPER="chart-bar-taper",
+  TICK="chart-bar-tick"
+}
+
+export enum ChartServerArea {
+  TINT="chart-area-tint",
+  FADE="chart-area-fade",
+  SOLID="chart-area-solid"
+}
+
+export enum ChartTooltipServerPreset {
+  TOP="chart-tooltip-top",
+  SIDE="chart-tooltip-side",
+  FOLLOW="chart-tooltip-follow"
+}
+
+export enum ChartLegendServerPreset {
+  TOP="chart-legend-top",
+  BOTTOM="chart-legend-bottom",
+  LEFT="chart-legend-left",
+  RIGHT="chart-legend-right"
 }

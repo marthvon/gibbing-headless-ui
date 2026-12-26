@@ -44,7 +44,7 @@ export default function DropdownB({
     const node = box.current;
     if (!node) return;
     const toggled = (event: Event) => {
-      const at = trigger.current ?? root.current?.querySelector<HTMLElement>("input, textarea") ?? root.current;
+      const at = trigger.current ?? root.current?.querySelector<HTMLElement>("[style*='--dropdown-b-anchor']") ?? root.current?.querySelector<HTMLElement>("input, textarea") ?? root.current;
       placePopover(event, at, latest.current.preset.endsWith("-end") ? "end" : "start", latest.current.stretch);
       const next = (event as ToggleEvent).newState === "open";
       setShown(next);
@@ -63,7 +63,7 @@ export default function DropdownB({
 
   return (
     <div ref={root} className={ify("dropdown-b", anchor && "dropdown-b-anchored", className)}>
-      {anchor ? anchor({ menuId, open: shown, style: { anchorName: scope } as CSSProperties }) : (
+      {anchor ? anchor({ menuId, open: shown, style: { anchorName: scope, "--dropdown-b-anchor": scope } as CSSProperties }) : (
         <button ref={trigger} type="button" {...{ popovertarget: menuId }} aria-label={label} aria-haspopup="true" aria-expanded={shown}
           className={ify("dropdown-b-trigger", triggerClass)} style={{ anchorName: scope } as CSSProperties}>
           {children?.(shown)}

@@ -3,6 +3,8 @@
   import { formatValue, labelWidth, snapValue } from "./_internal/slider";
   import { disable, ify, twId } from "./utils";
 
+  const TAP_SLOP = 8;
+
   function findPercent(min: number, curr: number, max: number) {
     return (curr - min) / (max - min);
   }
@@ -34,6 +36,7 @@
   let touchIds: [number | null, number | null] = [null, null];
   let left_thumb_pos = min;
   let right_thumb_pos = max;
+  let dragging = false;
 
   function measure() {
     if(!sliderEl) return false;
@@ -42,6 +45,7 @@
   }
 
   function createThumbHandlers(self: number, setter: (value: number) => void) {
+    let tap: { x: number; y: number } | null = null;
     function handleMouseMove(e: MouseEvent | Touch) {
       if(sliderRect == undefined) return;
       const value = snapValue(findFraction(e.clientX, sliderRect), min, max, step);
@@ -53,8 +57,13 @@
       setter(value);
       e instanceof MouseEvent && dispatch("input", e);
     }
+    function handleMouseDrag(e: MouseEvent) {
+      dragging = true;
+      handleMouseMove(e);
+    }
     function handleMouseUp() {
-      document.removeEventListener("mousemove", handleMouseMove);
+      dragging = false;
+      document.removeEventListener("mousemove", handleMouseDrag);
       document.removeEventListener("mouseup", handleMouseUp);
       document.removeEventListener("visibilitychange", handleMouseUp);
       window.removeEventListener("blur", handleMouseUp);
@@ -63,70 +72,99 @@
     function handleMouseDown(e: MouseEvent) {
       e.preventDefault();
       if(!measure()) return;
-      document.addEventListener("mousemove", handleMouseMove);
+      document.addEventListener("mousemove", handleMouseDrag);
       document.addEventListener("mouseup", handleMouseUp);
       document.addEventListener("visibilitychange", handleMouseUp);
       window.addEventListener("blur", handleMouseUp);
     }
-    function handleTouchMove(e: TouchEvent) {
-      for(const touch of Array.from(e.touches))
-        if(touch.identifier === touchIds[self]) {
-          handleMouseMove(touch);
-          dispatch("input", e);
-          break;
-        }
+    function grabTouch(touch: Touch, onTrack: boolean) {
+      if(touchIds[self] !== null || !measure()) return;
+      touchIds[self] = touch.identifier;
+      tap = onTrack ? { x: touch.clientX, y: touch.clientY } : null;
+      document.addEventListener("touchmove", handleTouchMove);
+      document.addEventListener("touchend", handleTouchEnd);
+      document.addEventListener("touchcancel", handleTouchEnd);
+      document.addEventListener("visibilitychange", handleTouchEnd);
+      window.addEventListener("blur", handleTouchEnd);
     }
-    function handleTouchEnd() {
+    function releaseTouch() {
+      touchIds[self] = null;
+      tap = null;
+      dragging = touchIds.some((id) => id !== null);
       document.removeEventListener("touchmove", handleTouchMove);
       document.removeEventListener("touchend", handleTouchEnd);
+      document.removeEventListener("touchcancel", handleTouchEnd);
       document.removeEventListener("visibilitychange", handleTouchEnd);
       window.removeEventListener("blur", handleTouchEnd);
-      touchIds[self] = null;
+    }
+    function findTouch(touches: TouchList) {
+      return Array.from(touches).find((touch) => touch.identifier === touchIds[self]);
+    }
+    function handleTouchMove(e: TouchEvent) {
+      const touch = findTouch(e.touches);
+      if(!touch) return;
+      if(tap) {
+        const dx = Math.abs(touch.clientX - tap.x), dy = Math.abs(touch.clientY - tap.y);
+        if(Math.max(dx, dy) < TAP_SLOP) return;
+        if(dy > dx) return releaseTouch();
+        tap = null;
+      }
+      dragging = true;
+      handleMouseMove(touch);
+      dispatch("input", e);
+    }
+    function handleTouchEnd(e: Event) {
+      if(tap && e.type !== "touchend") return releaseTouch();
+      if("changedTouches" in e) {
+        const touch = findTouch(e.changedTouches as TouchList);
+        if(!touch) return;
+        e.cancelable && e.preventDefault();
+        if(tap) {
+          handleMouseMove(touch);
+          dispatch("input", e);
+        }
+      }
+      releaseTouch();
       dispatch("change", internalRefEl?.value);
     }
     function handleTouchStart(e: TouchEvent) {
       e.preventDefault();
-      if(!measure()) return;
-      touchIds[self] = e.targetTouches[0].identifier;
-      document.addEventListener("touchmove", handleTouchMove);
-      document.addEventListener("touchend", handleTouchEnd);
-      document.addEventListener("visibilitychange", handleTouchEnd);
-      window.addEventListener("blur", handleTouchEnd);
+      grabTouch(e.changedTouches[0], false);
     }
-    return [handleMouseDown, handleTouchStart, handleMouseMove] as const;
+    return [handleMouseDown, handleTouchStart, handleMouseMove, grabTouch] as const;
   }
 
-  const [handleMinMouseDown, handleMinTouchStart, handleMinMouseMove] = createThumbHandlers(0, (v) => left_thumb_pos = v);
-  const [handleMaxMouseDown, handleMaxTouchStart, handleMaxMouseMove] = createThumbHandlers(1, (v) => right_thumb_pos = v);
+  const [handleMinMouseDown, handleMinTouchStart, handleMinMouseMove, grabMinTouch] = createThumbHandlers(0, (v) => left_thumb_pos = v);
+  const [handleMaxMouseDown, handleMaxTouchStart, handleMaxMouseMove, grabMaxTouch] = createThumbHandlers(1, (v) => right_thumb_pos = v);
 
   $: lp = findPercent(min, left_thumb_pos, max) * 100;
   $: rp = findPercent(min, right_thumb_pos, max) * 100;
   $: width = labelWidth(min, max, step, labelParse);
 
+  function isNearMin(x: number) {
+    return findFraction(x, sliderRect!) < (lp + rp) / 200;
+  }
+
   function inferTrackMouseDown(e: MouseEvent) {
     e.preventDefault();
     if(!measure()) return;
-    if(findFraction(e.clientX, sliderRect!) < 0.5)
+    if(isNearMin(e.clientX))
       (handleMinMouseDown(e) as undefined) || handleMinMouseMove(e);
     else
       (handleMaxMouseDown(e) as undefined) || handleMaxMouseMove(e);
   }
 
-  function inferTrackTouchEnd(e: TouchEvent) {
-    e.preventDefault();
-    if(e.targetTouches.length === 0 || !measure()) return;
-    if(findFraction(e.targetTouches[0].clientX, sliderRect!) < 0.5)
-      (handleMinTouchStart(e) as undefined) || handleMinMouseMove(e.targetTouches[0]);
-    else
-      (handleMaxTouchStart(e) as undefined) || handleMaxMouseMove(e.targetTouches[0]);
+  function inferTrackTouchStart(e: TouchEvent) {
+    for(const touch of Array.from(e.changedTouches))
+      if(measure()) (isNearMin(touch.clientX) ? grabMinTouch : grabMaxTouch)(touch, true);
   }
 
 </script>
 
 {#snippet core()}
-  <div role="group" aria-label={label ?? "Dual range slider"} class={ify("layers items-center w-full select-none drag-none", labelPos || labelPos == "o" || className)}>
+  <div role="group" aria-label={label ?? "Dual range slider"} data-dragging={dragging || undefined} class={ify("layers items-center w-full select-none drag-none", labelPos || labelPos == "o" || className)}>
     <input {id} bind:this={internalRefEl} type="hidden" />
-    <button type="button" aria-label="Range track" draggable={false} on:dragstart={disable} on:mousedown={inferTrackMouseDown} on:touchend={inferTrackTouchEnd}
+    <button type="button" aria-label="Range track" draggable={false} on:dragstart={disable} on:mousedown={inferTrackMouseDown} on:touchstart={inferTrackTouchStart}
       on:click={disable} bind:this={sliderEl} class={ify("layer slider-backtrack w-full select-none drag-none", backtrackClass)}></button>
     <div aria-hidden="true" draggable={false} style:margin-left={lp + "%"} style:width={(rp - lp) + "%"}
       class={ify("layer slider-track select-none drag-none pointer-events-none", trackClass)}></div>

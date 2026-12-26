@@ -1,3 +1,5 @@
+import { dateFormat } from "./intl";
+
 export type ActivityData = { id: string; at?: string | number | Date; label?: string; color?: string };
 
 export type ActivityGroup<T extends ActivityData = ActivityData> = {
@@ -16,18 +18,11 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-const formats = new Map<string, Intl.DateTimeFormat | Intl.RelativeTimeFormat>();
-
-function dateFormat(locale: string | undefined, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
-  const key = `date|${locale ?? ""}|${JSON.stringify(options)}`;
-  let format = formats.get(key) as Intl.DateTimeFormat | undefined;
-  if (!format) formats.set(key, (format = new Intl.DateTimeFormat(locale, options)));
-  return format;
-}
+const formats = new Map<string, Intl.RelativeTimeFormat>();
 
 function relativeFormat(locale: string | undefined): Intl.RelativeTimeFormat {
-  const key = `relative|${locale ?? ""}`;
-  let format = formats.get(key) as Intl.RelativeTimeFormat | undefined;
+  const key = locale ?? "";
+  let format = formats.get(key);
   if (!format) formats.set(key, (format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" })));
   return format;
 }
@@ -132,61 +127,4 @@ export function subscribeClock(tick: () => void): () => void {
 
 export function untilTomorrow(now: Date = new Date()): number {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime() + 1000;
-}
-
-export class EndWatch {
-  private observer: IntersectionObserver | undefined;
-  private target: Element | undefined;
-  private visible = false;
-  private pending = false;
-  private shape: string | undefined;
-  private idle = false;
-
-  constructor(private readonly ask: () => void) {}
-
-  attach(target: Element | null | undefined) {
-    if ((target ?? undefined) === this.target) return;
-    this.stop();
-    this.target = target ?? undefined;
-    if (!this.target || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver((entries) => {
-      if (observer !== this.observer) return;
-      this.visible = entries[entries.length - 1].isIntersecting;
-      if (!this.visible) this.pending = false;
-      this.check();
-    });
-    this.observer = observer;
-    observer.observe(this.target);
-  }
-
-  update(items: readonly ActivityData[], idle: boolean) {
-    const shape = `${items.length}\n${items[0]?.id ?? ""}\n${items[items.length - 1]?.id ?? ""}`;
-    const changed = shape !== this.shape;
-    const woke = idle && !this.idle;
-    this.shape = shape;
-    this.idle = idle;
-    if (changed) this.pending = false;
-    if (!(changed || woke) || !this.observer || !this.target) return;
-    // An observer only reports changes, so observing again makes it report whether the sentinel is still in view.
-    this.observer.unobserve(this.target);
-    this.observer.observe(this.target);
-  }
-
-  more() {
-    this.pending = true;
-    this.ask();
-  }
-
-  stop() {
-    this.observer?.disconnect();
-    this.observer = undefined;
-    this.target = undefined;
-    this.visible = false;
-  }
-
-  private check() {
-    if (!this.visible || !this.idle || this.pending) return;
-    this.pending = true;
-    this.ask();
-  }
 }

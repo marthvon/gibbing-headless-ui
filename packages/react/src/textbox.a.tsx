@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, FocusEventHandler, FormEventHandler, ForwardedRef, InputHTMLAttributes } from "react";
+import type { CSSProperties, FocusEventHandler, FormEventHandler, ForwardedRef, InputHTMLAttributes, ReactNode } from "react";
 import { forwardRef, useId, useRef } from "react";
 import { useReveal, type ActionProps } from "./_internal/action";
 import { clearField, guardInput, type TextField, type TextGuard } from "./_internal/textbox";
@@ -13,7 +13,7 @@ type TextboxProps = {
   mode?: "text"|"search"|"none"|"tel"|"url"|"email"|"numeric"|"decimal", guard?: TextGuard,
   height?: number, wrap?: boolean, text_size?: string|"text-*", 
   border_active?: string|"border-*", border_error?: string|"border-*",
-  className ?: string, boxClass?: string, labelClass?: string, name?: string 
+  className ?: string, boxClass?: string, labelClass?: string, name?: string, lead?: ReactNode,
   error ?: string|null, onBlur ?: FocusEventHandler<HTMLInputElement | HTMLTextAreaElement>,
   onChange?: FormEventHandler<HTMLInputElement | HTMLTextAreaElement>,
 } & ActionProps & Omit<InputHTMLAttributes<HTMLInputElement | HTMLTextAreaElement>, "className" | "children" | "inputMode" | "placeholder" | "type" | "onChange" | "onBlur">;
@@ -24,7 +24,7 @@ const Textbox = forwardRef<HTMLInputElement | HTMLTextAreaElement, TextboxProps>
   mode="text", height=2.25, guard, maxLength,
   text_size="text-base", wrap=false, onChange,
   onBlur, formId, label, error, name,
-  secret=false, revealed, onReveal, action, style, ...rest
+  secret=false, revealed, onReveal, action, lead, style, ...rest
 } : TextboxProps, 
   ref : ForwardedRef<HTMLTextAreaElement | HTMLInputElement>) => 
 {
@@ -36,7 +36,8 @@ const Textbox = forwardRef<HTMLInputElement | HTMLTextAreaElement, TextboxProps>
   const guardCallback = guard ? guardInput(guard) : undefined
   const boxClasses = ify("peer textbox-a0",text_size,boxClass,!wrap && 'whitespace-nowrap',!!action && "textbox-action-space",error? border_error : ify('textbox-a1',border_active));
   return (
-    <div className={ify("relative flex flex-col m-2",className)} style={action ? { "--textbox-action-top": `${height / 2}rem` } as CSSProperties : undefined}>
+    <div className={ify("relative m-2", lead ? "textbox-a-led" : "flex flex-col", className)} style={action ? { "--textbox-action-top": `${height / 2}rem` } as CSSProperties : undefined}>
+      { lead ? <div className="textbox-a-lead">{lead}</div> : null }
       { height > 3.25 ?
         <textarea {...rest} name={name} className={boxClasses} onBeforeInput={guardCallback}
             ref={keep} style={{...style, height: `${height}rem`}} inputMode={mode} id={form_uuid} placeholder="ㅤ" onBlur={onBlur} onChange={onChange} maxLength={maxLength}></textarea>

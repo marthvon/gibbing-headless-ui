@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e3a8a"/>
+      <stop offset="0.5" stop-color="#7c3aed"/>
+      <stop offset="0.8" stop-color="#f472b6"/>
+      <stop offset="1" stop-color="#fdba74"/>
+    </linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f9a8d4"/>
+      <stop offset="0.35" stop-color="#6d28d9"/>
+      <stop offset="1" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fef3c7" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#fef3c7" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="envelope"><path d="M330 120c-70 0-118 52-118 116 0 58 52 104 92 142h52c40-38 92-84 92-142 0-64-48-116-118-116z"/></clipPath>
+  </defs>
+  <rect width="1200" height="520" fill="url(#sky)"/>
+  <g fill="#fff" opacity="0.8">
+    <circle cx="90" cy="70" r="2"/><circle cx="210" cy="40" r="1.5"/><circle cx="520" cy="60" r="2"/><circle cx="660" cy="110" r="1.5"/>
+    <circle cx="940" cy="50" r="2"/><circle cx="1080" cy="120" r="1.5"/><circle cx="1150" cy="40" r="2"/><circle cx="760" cy="30" r="1.5"/>
+  </g>
+  <circle cx="830" cy="440" r="210" fill="url(#glow)"/>
+  <circle cx="830" cy="450" r="88" fill="#fde68a"/>
+  <path d="M0 470 L130 340 L250 430 L400 290 L560 440 L700 330 L860 460 L1010 310 L1200 450 V520 H0Z" fill="#6d28d9" opacity="0.6"/>
+  <path d="M0 520 V440 L170 390 L320 480 L480 370 L640 500 L790 410 L960 505 L1100 430 L1200 480 V520Z" fill="#3b0764"/>
+  <rect y="520" width="1200" height="280" fill="url(#lake)"/>
+  <g fill="#fde68a" opacity="0.55">
+    <rect x="770" y="536" width="120" height="5" rx="2.5"/><rect x="790" y="556" width="80" height="4" rx="2"/>
+    <rect x="760" y="578" width="140" height="4" rx="2"/><rect x="800" y="602" width="60" height="3" rx="1.5"/>
+    <rect x="780" y="628" width="100" height="3" rx="1.5"/>
+  </g>
+  <g clip-path="url(#envelope)">
+    <rect x="200" y="110" width="260" height="280" fill="#ef4444"/>
+    <rect x="262" y="110" width="34" height="280" fill="#fbbf24"/>
+    <rect x="364" y="110" width="34" height="280" fill="#fbbf24"/>
+    <rect x="313" y="110" width="34" height="280" fill="#f8fafc"/>
+  </g>
+  <path d="M308 378 L318 420 M352 378 L342 420" stroke="#451a03" stroke-width="3"/>
+  <rect x="314" y="418" width="32" height="26" rx="4" fill="#92400e"/>
+  <path d="M0 800 V650 Q180 610 360 660 Q520 705 640 800Z" fill="#1e1b4b"/>
+  <g fill="#0f0a2e">
+    <path d="M60 660 L90 560 L120 660Z"/><path d="M110 650 L150 520 L190 650Z"/><path d="M180 660 L210 580 L240 660Z"/>
+    <path d="M250 668 L285 570 L320 668Z"/><path d="M1080 540 L1110 470 L1140 540Z"/><path d="M1130 545 L1160 455 L1190 545Z"/>
+  </g>
+  <path d="M1040 800 Q1100 700 1200 690 V800Z" fill="#1e1b4b"/>
+</svg>

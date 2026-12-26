@@ -35,7 +35,7 @@
 
   onMount(() => {
     const toggled = (event: Event) => {
-      placePopover(event, trigger ?? root.querySelector<HTMLElement>("input, textarea") ?? root, preset.endsWith("-end") ? "end" : "start", stretch);
+      placePopover(event, trigger ?? root.querySelector<HTMLElement>("[style*='--dropdown-b-anchor']") ?? root.querySelector<HTMLElement>("input, textarea") ?? root, preset.endsWith("-end") ? "end" : "start", stretch);
       const next = (event as ToggleEvent).newState === "open";
       if (next === open) return;
       open = next;
@@ -48,7 +48,7 @@
 
 <div bind:this={root} class={ify("dropdown-b", anchor && "dropdown-b-anchored", className)}>
   {#if anchor}
-    {@render anchor({ menuId, open, style: `anchor-name: ${scope}` })}
+    {@render anchor({ menuId, open, style: `anchor-name: ${scope}; --dropdown-b-anchor: ${scope}` })}
   {:else}
     <button bind:this={trigger} type="button" popovertarget={menuId} aria-label={label} aria-haspopup="true" aria-expanded={open}
       class={ify("dropdown-b-trigger", triggerClass)} style="anchor-name: {scope}">

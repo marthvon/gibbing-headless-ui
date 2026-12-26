@@ -18,6 +18,7 @@
   export let wrap: boolean = false;
   export let className: string | undefined = undefined;
   export let boxClass: string | undefined = undefined;
+  export let style: string | undefined = undefined;
   export let ref: TextField | undefined = undefined;
   let box: HTMLInputElement | HTMLTextAreaElement | undefined;
   $: ref = box;
@@ -25,6 +26,7 @@
   export let revealed: boolean = false;
   export let onreveal: ((revealed: boolean) => void) | undefined = undefined;
   export let action: Snippet<[TextboxAction]> | undefined = undefined;
+  export let lead: Snippet | undefined = undefined;
   export let caption: Snippet<[string, string]> | undefined = undefined;
   export let message: Snippet<[string | undefined, string]> | undefined = undefined;
 
@@ -33,14 +35,17 @@
   $: hidden = secret && height <= 3.25;
   $: control = { target: id, revealed, reveal: () => { revealed = !revealed; onreveal?.(revealed); }, clear: () => clearField(box) } satisfies TextboxAction;
   $: guarded = guard ? guardInput(guard) : undefined;
-  $: boxClasses = ify("textbox-b-box", !wrap && "whitespace-nowrap", action && "textbox-action-space", boxClass);
+  $: boxClasses = ify("textbox-b-box", !wrap && "whitespace-nowrap", action && !lead && "textbox-action-space", boxClass);
+  $: boxHeight = lead && height <= 3.25 ? undefined : `${height}rem`;
 </script>
 
 {#snippet defaultCaption(text: string, target: string)}<label for={target} class="textbox-b-label textbox-b-float">{text}</label>{/snippet}
 {#snippet defaultMessage(text: string | undefined, target: string)}<p id={target} aria-live="polite" class="textbox-b-message">{text || "ㅤ"}</p>{/snippet}
 
 <div class={ify("textbox-b", className)}>
-  <div class="textbox-b-frame">
+  <div class={ify("textbox-b-frame", lead && "textbox-b-lead", lead && action && "textbox-action-space")} data-invalid={lead && error ? "" : undefined}
+    style={lead ? style : undefined} style:min-height={lead ? `${height}rem` : undefined}>
+    {#if lead}{@render lead()}{/if}
     {#if height > 3.25}
       <textarea
         {...$$restProps}
@@ -53,7 +58,8 @@
         aria-invalid={!!error}
         aria-describedby={messageId}
         class={boxClasses}
-        style:height="{height}rem"
+        style={lead ? undefined : style}
+        style:height={boxHeight}
         onbeforeinput={guarded}
       ></textarea>
     {:else}
@@ -69,7 +75,8 @@
         aria-invalid={!!error}
         aria-describedby={messageId}
         class={boxClasses}
-        style:height="{height}rem"
+        style={lead ? undefined : style}
+        style:height={boxHeight}
         onbeforeinput={guarded}
       />
     {/if}

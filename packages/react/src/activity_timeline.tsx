@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import ActivityEntry from "./extensions/activity_entry";
 import ActivityMarker from "./extensions/activity_marker";
-import { EndWatch, activityDay, groupItems, untilTomorrow, type ActivityData, type ActivityFooterCtx, type ActivityGroup } from "./_internal/activity";
+import { activityDay, groupItems, untilTomorrow, type ActivityData, type ActivityFooterCtx, type ActivityGroup } from "./_internal/activity";
+import { EndWatch, listShape } from "./_internal/end_watch";
 import { ActivityPreset } from "./presets.client";
 import { ify, type Content } from "./utils";
 
@@ -59,7 +60,7 @@ export default function ActivityTimeline<T extends ActivityData = ActivityData>(
   }, []);
 
   useEffect(() => {
-    watch.current!.update(items, !ended && !loading);
+    watch.current!.update(listShape(items, (item) => item.id), !ended && !loading);
   }, [items, ended, loading]);
 
   useEffect(() => {

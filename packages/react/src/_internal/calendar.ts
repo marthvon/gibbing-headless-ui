@@ -1,4 +1,6 @@
 import { CalendarNav } from "../presets.client";
+import { ify } from "../utils";
+import { dateFormat } from "./intl";
 
 export type CalendarDay = {
   date: Date;
@@ -12,6 +14,8 @@ export type CalendarDay = {
   weekend: boolean;
   selected: boolean;
 };
+export type DateRange = { from: string; to: string };
+export type DateRangeMark = { inRange: boolean; start: boolean; end: boolean; preview: boolean };
 export type DayCtx = CalendarDay;
 export type WeekdayCtx = {
   dow: number;
@@ -25,6 +29,7 @@ export type CalendarViewKind = "month" | "week" | "day";
 export type CalendarWeekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 export type CalendarDayPart = "cell" | "heading" | "allday" | "column";
 export type HeadingPart = "title" | "prev" | "today" | "next";
+export type DayMarks = { selected: readonly string[]; today: string };
 export type HeadingCtx = {
   view: Date;
   date: Date;
@@ -141,7 +146,30 @@ export function weekendDays(locale?: string): number[] {
   return (weekInfo(locale)?.weekend ?? [6, 7]).map((day) => day % 7);
 }
 
-export function calendarDay(date: Date, month: number, weekend: readonly number[], selected: string | undefined, todayIso: string): CalendarDay {
+export function orderedRange(a: string, b: string): DateRange {
+  return a <= b ? { from: a, to: b } : { from: b, to: a };
+}
+
+export function rangeSpan(range: DateRange): DateRange | undefined {
+  if (range.from === "" && range.to === "") return undefined;
+  return orderedRange(range.from || range.to, range.to || range.from);
+}
+
+export function rangeMark(day: CalendarDay, span: DateRange | undefined, outside: boolean, preview: boolean): DateRangeMark {
+  const inRange = span !== undefined && (outside || day.inMonth) && span.from <= day.iso && day.iso <= span.to;
+  return { inRange, start: inRange && day.iso === span.from, end: inRange && day.iso === span.to, preview: inRange && preview };
+}
+
+export function rangeDayClass(_day: CalendarDay, mark: DateRangeMark): string | undefined {
+  if (!mark.inRange) return undefined;
+  return ify("daterange-day", mark.start && "daterange-start", mark.end && "daterange-end", mark.preview && "daterange-preview");
+}
+
+export function selectedList(selected: string | readonly string[] | undefined): readonly string[] {
+  return selected === undefined ? [] : typeof selected === "string" ? [selected] : selected;
+}
+
+export function calendarDay(date: Date, month: number, weekend: readonly number[], marks: DayMarks): CalendarDay {
   const iso = toIso(date);
   return {
     date,
@@ -151,38 +179,38 @@ export function calendarDay(date: Date, month: number, weekend: readonly number[
     day: date.getDate(),
     weekday: date.getDay(),
     inMonth: date.getMonth() === month,
-    today: iso === todayIso,
+    today: iso === marks.today,
     weekend: weekend.includes(date.getDay()),
-    selected: iso === selected
+    selected: marks.selected.includes(iso)
   };
 }
 
-export function calendarWeeks(view: Date, weekStart: number, weekend: readonly number[], selected: string | undefined, todayIso: string): CalendarDay[][] {
+export function calendarWeeks(view: Date, weekStart: number, weekend: readonly number[], marks: DayMarks): CalendarDay[][] {
   const first = startOfWeek(startOfMonth(view), weekStart);
   return Array.from({ length: 6 }, (_, week) => Array.from({ length: 7 }, (_, at) =>
-    calendarDay(addDays(first, week * 7 + at), view.getMonth(), weekend, selected, todayIso)));
+    calendarDay(addDays(first, week * 7 + at), view.getMonth(), weekend, marks)));
 }
 
-export function monthPanels(anchor: Date, weekStart: number, weekend: readonly number[], selected: string | undefined, todayIso: string, outside = true): MonthPanel[] {
+export function monthPanels(anchor: Date, weekStart: number, weekend: readonly number[], marks: DayMarks, outside = true): MonthPanel[] {
   return OFFSETS.map((offset) => {
     const month = new Date(anchor.getFullYear(), anchor.getMonth() + offset, 1);
-    const weeks = calendarWeeks(month, weekStart, weekend, selected, todayIso);
+    const weeks = calendarWeeks(month, weekStart, weekend, marks);
     return { key: toIso(month), offset, weeks: outside ? weeks : weeks.filter((week) => week.some((day) => day.inMonth)) };
   });
 }
 
-export function weekPanels(anchor: Date, weekStart: number, weekend: readonly number[], selected: string | undefined, todayIso: string): WeekPanel[] {
+export function weekPanels(anchor: Date, weekStart: number, weekend: readonly number[], marks: DayMarks): WeekPanel[] {
   const first = startOfWeek(anchor, weekStart);
   return OFFSETS.map((offset) => {
     const start = addDays(first, offset * 7);
-    return { key: toIso(start), offset, days: Array.from({ length: 7 }, (_, at) => calendarDay(addDays(start, at), anchor.getMonth(), weekend, selected, todayIso)) };
+    return { key: toIso(start), offset, days: Array.from({ length: 7 }, (_, at) => calendarDay(addDays(start, at), anchor.getMonth(), weekend, marks)) };
   });
 }
 
-export function dayPanels(anchor: Date, weekend: readonly number[], selected: string | undefined, todayIso: string): DayPanel[] {
+export function dayPanels(anchor: Date, weekend: readonly number[], marks: DayMarks): DayPanel[] {
   return OFFSETS.map((offset) => {
     const date = addDays(anchor, offset);
-    return { key: toIso(date), offset, day: calendarDay(date, date.getMonth(), weekend, selected, todayIso) };
+    return { key: toIso(date), offset, day: calendarDay(date, date.getMonth(), weekend, marks) };
   });
 }
 
@@ -207,9 +235,9 @@ export function calendarRange(anchor: Date, months: readonly MonthPanel[], weeks
 }
 
 export function weekdayLabels(locale: string | undefined, weekStart: number, weekend: readonly number[]): WeekdayCtx[] {
-  const short = new Intl.DateTimeFormat(locale, { weekday: "short" });
-  const narrow = new Intl.DateTimeFormat(locale, { weekday: "narrow" });
-  const long = new Intl.DateTimeFormat(locale, { weekday: "long" });
+  const short = dateFormat(locale, { weekday: "short" });
+  const narrow = dateFormat(locale, { weekday: "narrow" });
+  const long = dateFormat(locale, { weekday: "long" });
   return Array.from({ length: 7 }, (_, at) => {
     const dow = (weekStart + at) % 7;
     const date = new Date(2024, 0, 7 + dow);
@@ -223,13 +251,14 @@ export function headingOrder(nav: CalendarNav): HeadingPart[] {
   return ["title", "prev", "today", "next"];
 }
 
+
 export function headingParts(locale: string | undefined, date: Date, kind: CalendarViewKind): Intl.DateTimeFormatPart[] {
-  return new Intl.DateTimeFormat(locale, kind === "day" ? { day: "numeric", month: "long", year: "numeric" } : { month: "long", year: "numeric" }).formatToParts(date);
+  return dateFormat(locale, kind === "day" ? { day: "numeric", month: "long", year: "numeric" } : { month: "long", year: "numeric" }).formatToParts(date);
 }
 
 export function headingLabel(locale: string | undefined, date: Date, kind: CalendarViewKind): string {
   const title = headingParts(locale, date, kind).map((part) => part.value).join("");
-  return kind === "day" ? `${new Intl.DateTimeFormat(locale, { weekday: "long" }).format(date)}, ${title}` : title;
+  return kind === "day" ? `${dateFormat(locale, { weekday: "long" }).format(date)}, ${title}` : title;
 }
 
 export function dayOptions<R extends CalendarReminderData>(days: CalendarDays<R> | undefined, day: CalendarDay): CalendarDayOptions<R> | undefined {
@@ -280,22 +309,22 @@ export function splitReminders<R extends CalendarReminderData>(reminders: readon
 }
 
 export function clockText(locale: string | undefined, hours: number): string {
-  return new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" }).format(new Date(2024, 0, 1, Math.floor(hours), Math.round((hours % 1) * 60)));
+  return dateFormat(locale, { hour: "numeric", minute: "2-digit" }).format(new Date(2024, 0, 1, Math.floor(hours), Math.round((hours % 1) * 60)));
 }
 
 export function hourText(locale: string | undefined, hour: number): string {
-  return new Intl.DateTimeFormat(locale, { hour: "numeric" }).format(new Date(2024, 0, 1, hour));
+  return dateFormat(locale, { hour: "numeric" }).format(new Date(2024, 0, 1, hour));
 }
 
 export function wheelOptions(unit: "month" | "year", locale: string | undefined, value: number, from?: number, to?: number): WheelOption[] {
   if (unit === "month") {
-    const name = new Intl.DateTimeFormat(locale, { month: "long" });
+    const name = dateFormat(locale, { month: "long" });
     return Array.from({ length: 12 }, (_, at) => ({ value: at + 1, text: name.format(new Date(2024, at, 1)) }));
   }
   const now = new Date().getFullYear();
   const first = Math.min(from ?? now - 100, value);
   const last = Math.max(to ?? now + 100, value);
-  const name = new Intl.DateTimeFormat(locale, { year: "numeric" });
+  const name = dateFormat(locale, { year: "numeric" });
   return Array.from({ length: last - first + 1 }, (_, at) => ({ value: first + at, text: name.format(new Date(first + at, 6, 1)) }));
 }
 

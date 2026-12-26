@@ -20,6 +20,8 @@
     "@codemirror/state": "^6.0.0",
     "@codemirror/view": "^6.0.0",
     "@marthvon/frontail": ">=2.0.1",
+    "d3-scale": "^4.0.0",
+    "d3-shape": "^3.0.0",
     "markdown-it": "^14.0.0 || ^15.0.0",
     "qrcode-generator": "^2.0.0",
     "react": "^18.0.0",
@@ -46,9 +48,21 @@
       "import": "./dist/card.b.js",
       "types": "./types/card.b.d.ts"
     },
+    "./chart": {
+      "import": "./dist/chart.js",
+      "types": "./types/chart.d.ts"
+    },
+    "./color_picker": {
+      "import": "./dist/color_picker.js",
+      "types": "./types/color_picker.d.ts"
+    },
     "./combobox": {
       "import": "./dist/combobox.js",
       "types": "./types/combobox.d.ts"
+    },
+    "./crop": {
+      "import": "./dist/_internal/crop.js",
+      "types": "./types/_internal/crop.d.ts"
     },
     "./date_picker": {
       "import": "./dist/date_picker.js",
@@ -57,6 +71,14 @@
     "./date_picker_input": {
       "import": "./dist/date_picker_input.js",
       "types": "./types/date_picker_input.d.ts"
+    },
+    "./date_range_picker": {
+      "import": "./dist/date_range_picker.js",
+      "types": "./types/date_range_picker.d.ts"
+    },
+    "./date_range_picker_input": {
+      "import": "./dist/date_range_picker_input.js",
+      "types": "./types/date_range_picker_input.d.ts"
     },
     "./digitbox": {
       "import": "./dist/digitbox.js",
@@ -94,9 +116,21 @@
       "import": "./dist/image_carousel.js",
       "types": "./types/image_carousel.d.ts"
     },
+    "./image_cropper": {
+      "import": "./dist/image_cropper.js",
+      "types": "./types/image_cropper.d.ts"
+    },
+    "./long_list": {
+      "import": "./dist/long_list.js",
+      "types": "./types/long_list.d.ts"
+    },
     "./modal": {
       "import": "./dist/modal.js",
       "types": "./types/modal.d.ts"
+    },
+    "./multi_select": {
+      "import": "./dist/multi_select.js",
+      "types": "./types/multi_select.d.ts"
     },
     "./panel": {
       "import": "./dist/panel.js",
@@ -122,6 +156,10 @@
       "import": "./dist/rating.js",
       "types": "./types/rating.d.ts"
     },
+    "./reorder": {
+      "import": "./dist/_internal/reorder.js",
+      "types": "./types/_internal/reorder.d.ts"
+    },
     "./resource_table": {
       "import": "./dist/resource_table.js",
       "types": "./types/resource_table.d.ts"
@@ -146,6 +184,14 @@
       "import": "./dist/select.c.js",
       "types": "./types/select.c.d.ts"
     },
+    "./signature": {
+      "import": "./dist/_internal/signature.js",
+      "types": "./types/_internal/signature.d.ts"
+    },
+    "./signature_pad": {
+      "import": "./dist/signature_pad.js",
+      "types": "./types/signature_pad.d.ts"
+    },
     "./slider": {
       "import": "./dist/slider.js",
       "types": "./types/slider.d.ts"
@@ -153,6 +199,10 @@
     "./smart_grid_view": {
       "import": "./dist/smart_grid_view.js",
       "types": "./types/smart_grid_view.d.ts"
+    },
+    "./sortable": {
+      "import": "./dist/sortable.js",
+      "types": "./types/sortable.d.ts"
     },
     "./spinner": {
       "import": "./dist/spinner.js",
@@ -222,6 +272,10 @@
       "import": "./dist/tooltip.js",
       "types": "./types/tooltip.d.ts"
     },
+    "./tree": {
+      "import": "./dist/tree.js",
+      "types": "./types/tree.d.ts"
+    },
     "./upload_panel": {
       "import": "./dist/upload_panel.js",
       "types": "./types/upload_panel.d.ts"
@@ -253,6 +307,54 @@
     "./extensions/calendar_wheel": {
       "import": "./dist/extensions/calendar_wheel.js",
       "types": "./types/extensions/calendar_wheel.d.ts"
+    },
+    "./extensions/chart_axis": {
+      "import": "./dist/extensions/chart_axis.js",
+      "types": "./types/extensions/chart_axis.d.ts"
+    },
+    "./extensions/chart_bars": {
+      "import": "./dist/extensions/chart_bars.js",
+      "types": "./types/extensions/chart_bars.d.ts"
+    },
+    "./extensions/chart_cells": {
+      "import": "./dist/extensions/chart_cells.js",
+      "types": "./types/extensions/chart_cells.d.ts"
+    },
+    "./extensions/chart_dots": {
+      "import": "./dist/extensions/chart_dots.js",
+      "types": "./types/extensions/chart_dots.d.ts"
+    },
+    "./extensions/chart_layer": {
+      "import": "./dist/extensions/chart_layer.js",
+      "types": "./types/extensions/chart_layer.d.ts"
+    },
+    "./extensions/chart_legend": {
+      "import": "./dist/extensions/chart_legend.js",
+      "types": "./types/extensions/chart_legend.d.ts"
+    },
+    "./extensions/chart_line": {
+      "import": "./dist/extensions/chart_line.js",
+      "types": "./types/extensions/chart_line.d.ts"
+    },
+    "./extensions/chart_network": {
+      "import": "./dist/extensions/chart_network.js",
+      "types": "./types/extensions/chart_network.d.ts"
+    },
+    "./extensions/chart_pie": {
+      "import": "./dist/extensions/chart_pie.js",
+      "types": "./types/extensions/chart_pie.d.ts"
+    },
+    "./extensions/chart_rule": {
+      "import": "./dist/extensions/chart_rule.js",
+      "types": "./types/extensions/chart_rule.d.ts"
+    },
+    "./extensions/chart_tooltip": {
+      "import": "./dist/extensions/chart_tooltip.js",
+      "types": "./types/extensions/chart_tooltip.d.ts"
+    },
+    "./extensions/chart_treemap": {
+      "import": "./dist/extensions/chart_treemap.js",
+      "types": "./types/extensions/chart_treemap.d.ts"
     },
     "./extensions/clear_action": {
       "import": "./dist/extensions/clear_action.js",
@@ -339,9 +441,13 @@
     "@codemirror/commands": "^6.11.1",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.43.15",
+    "@types/d3-scale": "^4.0.9",
+    "@types/d3-shape": "^3.2.0",
     "@types/node": "^24.0.1",
     "@types/react": "^18.0.0",
     "@types/react-dom": "^18.0.0",
+    "d3-scale": "^4.0.3",
+    "d3-shape": "^3.2.1",
     "markdown-it": "^15.0.3",
     "qrcode-generator": "^2.0.4"
   },
@@ -353,6 +459,12 @@
       "optional": true
     },
     "@codemirror/view": {
+      "optional": true
+    },
+    "d3-scale": {
+      "optional": true
+    },
+    "d3-shape": {
       "optional": true
     },
     "markdown-it": {

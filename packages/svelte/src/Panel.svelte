@@ -1,6 +1,8 @@
 <script lang="ts">
   import { disable, ify } from "./utils";
-  import type { PanelPreset } from "./presets.client";
+  import { PanelLayout, type PanelPreset } from "./presets.client";
+
+  const SIDE_CLASS = { t: "panel-side-top", l: "panel-side-left", r: "panel-side-right", b: "panel-side-bottom" } as const;
 
   function scanPanelResize(value: number, ratio: (number | ("<" | "<=") | "x")[]) {
     const evalRatioComp = {
@@ -52,6 +54,7 @@
   }
 
   export let preset: PanelPreset;
+  export let layout: PanelLayout = PanelLayout.OVERLAY;
   export let className: string | undefined = undefined;
   export let modalClass: string | undefined = undefined;
   export let dragClass: string | undefined = undefined;
@@ -60,6 +63,7 @@
 
   const styles = preset.split(" ");
   const side = styles.pop() as "t" | "l" | "r" | "b";
+  const paneFirst = side == "l" || side == "t";
 
   let parentEl: HTMLDivElement;
   let containerEl: HTMLDivElement;
@@ -140,24 +144,27 @@
   $: if(containerEl) resize(containerEl, defaultSize(ratio, default_ratio));
 </script>
 
-<div bind:this={parentEl} class={ify("layers w-full h-full", className)}>
-  <div class="layer w-full h-full"><slot /></div>
-  <div draggable={false} bind:this={containerEl} class={ify("flex layer overflow-hidden transition-all border-slate-200", styles[0], modalClass)}>
-    <article draggable={false} class="flex flex-col grow basis-0 min-h-0 min-w-0 overflow-hidden select-none drag-none"><slot name="modal" /></article>
-    <button type="button" aria-label="Resize panel" bind:this={draggableEl} draggable={false}
-      on:dragstart={disable} on:mousedown={handleMouseDown} on:touchstart={handleTouchStart} on:click={(e) => e.preventDefault()}
-      class={ify("flex shrink-0 touch-none gap-1 p-1 bg-slate-100 border-slate-400", styles[1], dragClass)}>
-      {#if side == "l" || side == "r"}
-        <svg class={ify("my-auto h-1/4", side == "r" && "-scale-x-100")} height="100%" width="12" preserveAspectRatio="none" viewBox="0 0 16 80">
-          <line x1="4" y1="25" x2="4" y2="55" stroke="#64748b" stroke-width="4" stroke-linecap="round" />
-          <line x1="12" y1="10" x2="12" y2="70" stroke="#64748b" stroke-width="4" stroke-linecap="round" />
-        </svg>
-      {:else}
-        <svg class={ify("mx-auto w-1/8", side == "b" && "-scale-y-100")} height="14" width="100%" preserveAspectRatio="none" viewBox="0 0 320 20">
-          <line y1="5" x1="100" y2="5" x2="220" stroke="#64748b" stroke-width="4" stroke-linecap="round" />
-          <line y1="15" x1="40" y2="15" x2="280" stroke="#64748b" stroke-width="4" stroke-linecap="round" />
-        </svg>
-      {/if}
-    </button>
+<div bind:this={parentEl} class={ify("panel", layout, SIDE_CLASS[side], className)}>
+  <div class="panel-frame">
+    {#if !paneFirst}<div class="panel-content"><slot /></div>{/if}
+    <div draggable={false} bind:this={containerEl} class={ify("panel-pane", styles[0], modalClass)}>
+      <article draggable={false} class="panel-body"><slot name="modal" /></article>
+      <button type="button" aria-label="Resize panel" bind:this={draggableEl} draggable={false}
+        on:dragstart={disable} on:mousedown={handleMouseDown} on:touchstart={handleTouchStart} on:click={(e) => e.preventDefault()}
+        class={ify("panel-handle", styles[1], dragClass)}>
+        {#if side == "l" || side == "r"}
+          <svg class={ify("my-auto h-1/4", side == "r" && "-scale-x-100")} height="100%" width="12" preserveAspectRatio="none" viewBox="0 0 16 80">
+            <line x1="4" y1="25" x2="4" y2="55" stroke="#64748b" stroke-width="4" stroke-linecap="round" />
+            <line x1="12" y1="10" x2="12" y2="70" stroke="#64748b" stroke-width="4" stroke-linecap="round" />
+          </svg>
+        {:else}
+          <svg class={ify("mx-auto w-1/8", side == "b" && "-scale-y-100")} height="14" width="100%" preserveAspectRatio="none" viewBox="0 0 320 20">
+            <line y1="5" x1="100" y2="5" x2="220" stroke="#64748b" stroke-width="4" stroke-linecap="round" />
+            <line y1="15" x1="40" y2="15" x2="280" stroke="#64748b" stroke-width="4" stroke-linecap="round" />
+          </svg>
+        {/if}
+      </button>
+    </div>
+    {#if paneFirst}<div class="panel-content"><slot /></div>{/if}
   </div>
 </div>

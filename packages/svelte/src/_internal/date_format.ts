@@ -1,3 +1,4 @@
+import { orderedRange, type DateRange } from "./calendar";
 import { maskGuard, readMask, separateMask, type MaskPart, type MaskRead } from "./mask";
 import type { TextGuard } from "./textbox";
 
@@ -36,4 +37,33 @@ export function formatDate(iso: string, format: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
   if (!match) return "";
   return format.replace(/YYYY|MM|DD/g, (token) => (token === "YYYY" ? match[1] : token === "MM" ? match[2] : match[3]));
+}
+
+function rangePartsOf(format: string, separator: string): MaskPart[] {
+  const second = partsOf(format).map((part) => ("key" in part ? { ...part, key: part.key + "2" } : part));
+  return [...partsOf(format), { text: separator }, ...second];
+}
+
+function realRange(read: MaskRead): boolean {
+  return realDay(read) && realDay({ Y: read.Y2, M: read.M2, D: read.D2 });
+}
+
+export function rangeGuard(format: string, separator: string): TextGuard {
+  return maskGuard(rangePartsOf(format, separator), realRange);
+}
+
+export function completeRange(text: string, format: string, separator: string, eager: boolean): string {
+  return separateMask(rangePartsOf(format, separator), text, eager);
+}
+
+export function parseRange(text: string, format: string, separator: string): DateRange | undefined {
+  if (text.slice(format.length, format.length + separator.length) !== separator) return undefined;
+  const from = parseDate(text.slice(0, format.length), format);
+  const to = parseDate(text.slice(format.length + separator.length), format);
+  return from && to ? orderedRange(from, to) : undefined;
+}
+
+export function formatRange(range: DateRange, format: string, separator: string): string {
+  if (!range.from) return "";
+  return range.to ? formatDate(range.from, format) + separator + formatDate(range.to, format) : formatDate(range.from, format) + separator;
 }

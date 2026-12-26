@@ -16,7 +16,7 @@ export default defineConfig({
     dedupe: ["react", "react-dom"],
     alias: [
       ...Object.entries(frontail).map(([find, replacement]) => ({ find, replacement })),
-      { find: /^@marthvon\/gibbing-headless-ui\/(filters|phone|sorts)$/, replacement: `${source}_internal/$1` },
+      { find: /^@marthvon\/gibbing-headless-ui\/(filters|phone|sorts|reorder|signature|crop)$/, replacement: `${source}_internal/$1` },
       { find: /^@marthvon\/gibbing-headless-ui\/(.+)$/, replacement: `${source}$1` }
     ]
   }

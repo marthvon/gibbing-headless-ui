@@ -1,4 +1,5 @@
 <script lang="ts" module>
+  import type { Snippet } from "svelte";
   export type { ComboOption, ComboSource } from "./_internal/combobox";
   export type ComboInput = {
     label: string;
@@ -10,20 +11,21 @@
     "aria-controls": string;
     "aria-activedescendant": string | undefined;
     style: string;
+    lead?: Snippet;
   };
 </script>
 
 <script lang="ts" generics="T extends ComboOption">
-  import { onDestroy, tick, type Snippet } from "svelte";
+  import { onDestroy, tick } from "svelte";
   import DropdownB from "./DropdownB.svelte";
   import Spinner from "./Spinner.svelte";
-  import { Lookup, fieldOf, fillField, type ComboOption, type ComboSource, type ComboState } from "./_internal/combobox";
+  import { Lookup, fieldOf, fillField, isField, type ComboOption, type ComboSource, type ComboState } from "./_internal/combobox";
   import { DropdownBPreset } from "./presets.client";
   import { ify, twId } from "./utils";
 
   export let label: string;
   export let options: ComboSource<T>;
-  export let value: string = "";
+  export let value: string | readonly string[] = "";
   export let formId: string | undefined = undefined;
   export let preset: DropdownBPreset = DropdownBPreset.BOTTOM;
   export let delay: number = 250;
@@ -32,6 +34,7 @@
   export let listClass: string | undefined = undefined;
   export let optionClass: string | undefined = undefined;
   export let field: Snippet<[ComboInput]>;
+  export let lead: Snippet | undefined = undefined;
   export let option: Snippet<[T, boolean]> | undefined = undefined;
   export let loading: Snippet | undefined = undefined;
   export let empty: Snippet<[string]> | undefined = undefined;
@@ -57,6 +60,7 @@
     "aria-expanded": open,
     "aria-controls": listId,
     "aria-activedescendant": open && active >= 0 ? `${listId}-${active}` : undefined,
+    ...(lead ? { lead } : {}),
   } satisfies Omit<ComboInput, "style">;
   $: if (state) active = Math.min(active, state.results.length - 1);
   onDestroy(() => lookup.stop());
@@ -72,14 +76,14 @@
   }
 
   function typed(event: Event) {
-    if (settling || !(event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement)) return;
+    if (settling || !isField(event.target)) return;
     query = event.target.value;
     active = -1;
     search();
   }
 
-  function entered() {
-    if (focused) return;
+  function entered(event: FocusEvent) {
+    if (focused || !isField(event.target)) return;
     focused = true;
     query = fieldOf(root)?.value ?? "";
     search();
@@ -92,14 +96,26 @@
     lookup.stop();
   }
 
-  function pick(choice: T) {
-    value = choice.value;
-    onchange?.(choice.value, choice);
-    query = choice.label;
+  function settle(text: string) {
+    query = text;
     settling = true;
-    fillField(fieldOf(root), choice.label);
+    fillField(fieldOf(root), text);
     settling = false;
     active = -1;
+  }
+
+  function pick(choice: T) {
+    if (typeof value !== "string") {
+      value = value.includes(choice.value) ? value.filter((item) => item !== choice.value) : [...value, choice.value];
+      onchange?.(choice.value, choice);
+      if (!query) return;
+      settle("");
+      search();
+      return;
+    }
+    value = choice.value;
+    onchange?.(choice.value, choice);
+    settle(choice.label);
     lookup.clear();
   }
 
@@ -112,6 +128,7 @@
   }
 
   function pressed(event: KeyboardEvent) {
+    if (!isField(event.target)) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       if (!open) {
@@ -139,10 +156,10 @@
   <DropdownB {open} ontoggle={(shown) => shown || dismiss()} {preset} {label} {formId} stretch menuClass={ify("combobox-list", listClass)}>
     {#snippet anchor(at)}{@render field({ ...input, style: at.style })}{/snippet}
     {#snippet menu()}
-      <ul id={listId} role="listbox" aria-label={label}>
+      <ul id={listId} role="listbox" aria-label={label} aria-multiselectable={typeof value === "string" ? undefined : true}>
         {#each state.results as choice, at (choice.value)}
           <!-- svelte-ignore a11y_click_events_have_key_events -->
-          <li id="{listId}-{at}" role="option" aria-selected={choice.value === value} data-active={at === active || undefined}
+          <li id="{listId}-{at}" role="option" aria-selected={typeof value === "string" ? choice.value === value : value.includes(choice.value)} data-active={at === active || undefined}
             class={ify("combobox-option", optionClass)} onclick={() => pick(choice)}>
             {#if option}{@render option(choice, at === active)}{:else}{choice.label}{/if}
           </li>

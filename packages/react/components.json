@@ -4,15 +4,15 @@
   "conventions": [
     "**Styles come from frontail.** Import `@marthvon/frontail/components/index.css` once, or import only the stylesheets each component lists under **Stylesheet**, including the ones it depends on. Without them the components render unstyled.",
     "**Import frontail's utilities too.** Many components rely on its utility stylesheets (`utilities/layouts.css`, `modal.css`, `3d.css`, `animate.css`, `layers.css`, plus `theme/keyframes.css`). Import them all once next to the component stylesheets.",
-    "**Class props are for containers only.** `className` styles the root and `xxxClass` props style named inner boxes. Text pieces are never styled by a class prop; replace them with a render prop / snippet instead. The exceptions are on Calendar, DatePicker and DatePickerInput: `monthTextClass` and `todayTextClass` colour the month name in the heading and today's date number, and `dayTextClass` and `weekdayTextClass` are functions that return a class for each date number and each weekday name.",
+    "**Class props are for containers only.** `className` styles the root and `xxxClass` props style named inner boxes. Text pieces are never styled by a class prop; replace them with a render prop / snippet instead. The exceptions are on Calendar, DatePicker, DatePickerInput, DateRangePicker and DateRangePickerInput: `monthTextClass` and `todayTextClass` colour the month name in the heading and today's date number, and `dayTextClass` and `weekdayTextClass` are functions that return a class for each date number and each weekday name. On the chart layers, functions such as `barClass`, `dotClass` and `tickClass` return a class for each mark or axis label.",
     "**`Content` props take a string or a render function.** Props typed `Content` (or `Content<[args]>`) accept a plain string, which keeps the default element and only changes its text, or a function / snippet, which replaces the element entirely and receives the listed arguments.",
     "**State is controlled by you.** Components report changes through callbacks and render what you pass back. Select, FilterRow, SortHeading and ResourceTable keep no copy of `value`, `values`, `query`, `sorts`, `page` or `selected`; update your state in the callback or nothing changes.",
     "**Ids.** `formId` prefixes generated ids so labels and error messages stay linked; every instance still gets a unique id, so repeating the same `label` is safe.",
-    "**Presets are const enums.** `DropdownPreset`, `DropdownBPreset`, `TooltipPreset`, `LoaderPreset`, `PanelPreset`, `CardPreset`, `CalendarPreset`, `CalendarLayout`, `CalendarNav`, `CalendarTransition`, `ModalPreset`, `ToastPreset`, `TabPreset`, `DisclosurePreset`, `RadioPreset`, `RadioLayout`, `RadioFrame`, `SpinnerPreset`, `ActivityPreset` and `Interact` come from the `presets.client` module. Each preset is a set of class names, so pass the enum member, never a string you typed yourself or built by joining pieces: Tailwind only keeps classes it finds written out in full.",
+    "**Presets are const enums.** `DropdownPreset`, `DropdownBPreset`, `TooltipPreset`, `LoaderPreset`, `PanelPreset`, `CardPreset`, `CalendarPreset`, `CalendarLayout`, `CalendarNav`, `CalendarTransition`, `ModalPreset`, `ToastPreset`, `TabPreset`, `DisclosurePreset`, `RadioPreset`, `RadioLayout`, `RadioFrame`, `SpinnerPreset`, `ActivityPreset`, `PanelLayout`, `LongListPreset`, `SortablePreset`, `ImageCropperPreset`, `ChartTransition`, `ChartHover`, `ChartCursor`, `ChartPalette`, `ChartSide`, `ChartBarPreset`, `ChartArea`, `ChartTooltipPreset`, `ChartLegendPreset` and `Interact` come from the `presets.client` module. Each preset is a set of class names, so pass the enum member, never a string you typed yourself or built by joining pieces: Tailwind only keeps classes it finds written out in full.",
     "**Layering.** Toasts use `--z-toast` (70), dialogs `--z-modal` (60), popovers `--z-popover` (50), their click-out backdrops `--z-backdrop` (40) and sticky headers `--z-sticky` (2). The `Z` export from `utils` holds the same scale.",
-    "**`zIndex` for layers opened from other layers.** DropdownB, Select (and SelectA/B/C), Combobox, DatePickerInput, TimePickerB, CalendarWheel, PhoneField and ResourceTable's row menu open their menus as native popovers in the top layer, so they always stack above whatever opened them and take no `zIndex`. Dropdown, Tooltip, TextEditor and Modal take `zIndex`, which sets the popups, backdrops and dialogs of that component (and of everything rendered inside it) to that value. When a component opens from inside a dialog or another popup, pass the opener's z-index plus one, e.g. `zIndex={Z.modal + 1}` inside a dialog at `Z.modal`, and keep counting up for each deeper level, so the newest layer is always on top. Never put a dropdown inside a parent with `transform`, `filter`, `opacity` below 1 or its own `z-index`, because that parent traps the popover underneath later content.",
+    "**`zIndex` for layers opened from other layers.** DropdownB, Select (and SelectA/B/C), Combobox, MultiSelect, DatePickerInput, DateRangePickerInput, TimePickerB, CalendarWheel, PhoneField and ResourceTable's row menu open their menus, and ChartTooltip its card, as native popovers in the top layer, so they always stack above whatever opened them and take no `zIndex`. Dropdown, Tooltip, TextEditor and Modal take `zIndex`, which sets the popups, backdrops and dialogs of that component (and of everything rendered inside it) to that value. When a component opens from inside a dialog or another popup, pass the opener's z-index plus one, e.g. `zIndex={Z.modal + 1}` inside a dialog at `Z.modal`, and keep counting up for each deeper level, so the newest layer is always on top. Never put a dropdown inside a parent with `transform`, `filter`, `opacity` below 1 or its own `z-index`, because that parent traps the popover underneath later content.",
     "**Containers do not fetch.** TabA, TabB, the steppers, Disclosure and Modal never load data and draw no loading or error states. They give your content only their own state (`active` for a tab or step, `open` for a Disclosure or Modal), and `mount` decides when the content exists: `\"always\"` (the default) with the page, `\"lazy\"` from the first time it is shown, or `\"shown\"` only while it is shown (kept until its closing transition ends). Put the fetch, its spinner and its Retry in your own content, such as a component that fetches when it mounts. Lists that load more as they scroll, ActivityTimeline and SmartGridView, only ask: they call you as their end comes near, and you fetch the page, set `loading` and pass the longer list back.",
-    "**Optional peers.** TextEditor needs `@codemirror/commands`, `@codemirror/state`, `@codemirror/view` and `markdown-it`; QrCode needs `qrcode-generator`. Install them only if you use those components.",
+    "**Optional peers.** TextEditor needs `@codemirror/commands`, `@codemirror/state`, `@codemirror/view` and `markdown-it`; QrCode needs `qrcode-generator`; Chart and its layers need `d3-scale` and `d3-shape`. Install them only if you use those components.",
     "Callbacks are camelCase (`onChange`, `onToggle`, `onSelect`). Render props are functions returning `ReactNode`, for example `option={(option) => <b>{option.label}</b>}`.",
     "Where the Svelte package uses a named slot, React takes a prop of the same name: CardA and CardB `image`, Panel `modal`.",
     "Components are client components (`\"use client\"`). In server-rendered or static pages import presets from `presets.server`; on client-only pages `presets.client` lets the compiler inline the class names.",
@@ -33,7 +33,7 @@
     },
     {
       "need": "Pick from a list",
-      "use": "Select for a form value (single or `multiple`); SelectA, SelectB or SelectC when the form uses TextboxA, B or C, so the select matches them. Combobox when the list is long or comes from an API, so the user types to filter it. DropdownB for a free-form menu of your own markup (actions, account menu); it opens in the top layer, so no overflow container clips it. Dropdown when the menu must open on hover. Neither holds a value."
+      "use": "Select for a form value (single or `multiple`); SelectA, SelectB or SelectC when the form uses TextboxA, B or C, so the select matches them. Combobox when the list is long or comes from an API, so the user types to filter it. MultiSelect when several can be picked: the picks show as removable chips in the text box, and offering the typed text as an option turns it into a tag input. DropdownB for a free-form menu of your own markup (actions, account menu); it opens in the top layer, so no overflow container clips it. Dropdown when the menu must open on hover. Neither holds a value."
     },
     {
       "need": "One choice from a few options, a quiz question or an answer sheet",
@@ -41,11 +41,11 @@
     },
     {
       "need": "A date",
-      "use": "DatePickerInput for a form field that opens a calendar; DatePicker for an always-visible calendar that holds the picked date."
+      "use": "DatePickerInput for a form field that opens a calendar; DatePicker for an always-visible calendar that holds the picked date. For a from–to range, such as a stay or a report period, DateRangePickerInput (a form field) or DateRangePicker (always visible): two clicks on one calendar, with a band whose look comes from `rangeClass`."
     },
     {
       "need": "A calendar, agenda or schedule",
-      "use": "Calendar: one component with a month, a week and a day view. The month fills its container as a mini month (dots for reminders) when narrow and a full month grid (reminder pills) when wide; the week and day views place timed reminders on an hour grid. `layout={CalendarLayout.AUTO}` shows the month, week or day by the calendar's width, by CSS alone, keeping the date between them. `days` marks dates with reminders and can give a date its own click handler; every other click reports the day's year, month, weekday and ISO date. `weekStart` picks the first day of the week, `outsideDays` hides other months' days and `dayClass` styles any date, weekends included, which look like other days by default. DatePicker and DatePickerInput are built on its month view and take the same `days`."
+      "use": "Calendar: one component with a month, a week and a day view. The month fills its container as a mini month (dots for reminders) when narrow and a full month grid (reminder pills) when wide; the week and day views place timed reminders on an hour grid. `layout={CalendarLayout.AUTO}` shows the month, week or day by the calendar's width, by CSS alone, keeping the date between them. `days` marks dates with reminders and can give a date its own click handler; every other click reports the day's year, month, weekday and ISO date. `weekStart` picks the first day of the week, `outsideDays` hides other months' days and `dayClass` styles any date, weekends included, which look like other days by default. DatePicker, DatePickerInput, DateRangePicker and DateRangePickerInput are built on its month view and take the same `days`."
     },
     {
       "need": "A time",
@@ -54,6 +54,18 @@
     {
       "need": "A number in a range",
       "use": "Slider for one value, DualSlider for a min/max pair. Both snap to `step` and keep their labels a fixed width."
+    },
+    {
+      "need": "A signature",
+      "use": "SignaturePad: drawn with a mouse, pen or finger, kept as points you can save as JSON, and turned into an SVG or a PNG by the `signature` module."
+    },
+    {
+      "need": "Cropping a photo or an avatar",
+      "use": "ImageCropper: a crop box over the image to move and resize with a pointer or the arrow keys, free or locked to `aspect`, square or round. It holds the crop as fractions of the image; the `crop` module cuts the image to a Blob or gives the pixels for your server."
+    },
+    {
+      "need": "A colour",
+      "use": "ColorPicker: a saturation and brightness pad with a hue slider, plus opacity, swatches and a hex box when you want them. Put it in a DropdownB to open it from a button."
     },
     {
       "need": "A star rating",
@@ -70,6 +82,14 @@
     {
       "need": "A list of records",
       "use": "ResourceTable (sorting, paging, selection, row actions, stacks into cards on narrow screens). Put a FilterRow above it for search and filters, and render SortHeading in its `sortHeading` slot. Its pager is OffsetPaginationA (CursorPagination with `cursor`); pass OffsetPaginationB as `pager` to let users type a page number. The three pagers also work on their own, under a GridView for example."
+    },
+    {
+      "need": "A chart or graph",
+      "use": "Chart with layers inside it: ChartBars (bar, grouped, stacked, horizontal and negative bars, ranges, histograms, Gantt, funnel and bullet charts), ChartLine (line, area, stacked, stream and radar charts), ChartDots (scatter plots, bubble and lollipop charts, timelines), ChartCells (heat maps), ChartPie (pies, donuts, gauges, nested rings), ChartNetwork and ChartTreemap. ChartAxis adds labels and a grid, ChartLegend the series, ChartTooltip a card on hover, ChartRule goals, averages and periods, and ChartLayer your own markup on the plot. Any of them overlay in one Chart. See the recipes for Gantt, timeline, funnel, bullet and radar charts."
+    },
+    {
+      "need": "A small trend beside a number",
+      "use": "A Chart with one ChartLine and no axes, such as `<Chart className=\"h-10 text-emerald-600\" tracking=\"none\" …>`; it takes its colour from the text class."
     },
     {
       "need": "An activity feed, history, audit log or notification list",
@@ -92,12 +112,12 @@
       "use": "CardA flips to its back on hover/click; CardB slides a gradient panel over an image."
     },
     {
-      "need": "A resizable drawer",
-      "use": "Panel: a side or bottom sheet the user drags to resize, optionally snapping to set sizes."
+      "need": "A resizable drawer or split panes",
+      "use": "Panel: a pane the user drags to resize, optionally snapping to set sizes. `layout` makes it a sheet over the content (`PanelLayout.OVERLAY`), a split pane that shrinks the content beside it (`PanelLayout.SPLIT`), or a split when wide and a sheet when narrow (`PanelLayout.AUTO`)."
     },
     {
       "need": "A dialog",
-      "use": "Modal: it opens without JavaScript. Its content renders with the page; `mount=\"lazy\"` or `\"shown\"` waits until the dialog opens, for content that fetches its own data."
+      "use": "Modal: it opens without JavaScript. Its content renders with the page; `mount=\"lazy\"` or `\"shown\"` waits until the dialog opens, for content that fetches its own data. For a command palette (⌘K), put a Combobox in a Modal; see the recipe."
     },
     {
       "need": "Tabs",
@@ -106,6 +126,18 @@
     {
       "need": "Steps of a form or a wizard",
       "use": "StepperA (panels slide) or StepperB (panels fade) show one step at a time; StepperZ stacks every step in one scrolling box and highlights the step being read. Pass StepperHeader as `header`, horizontal or `vertical`, and lock steps the user has not reached with `disabled`."
+    },
+    {
+      "need": "A long list or feed",
+      "use": "LongList: items stay in the page, so find-in-page, anchors and screen readers keep working, while the browser skips drawing the ones off screen (`content-visibility`), with no JavaScript virtualization. Pass `load` to fetch more as its end nears: it returns a skeleton to show now and a promise of the items that replace it. ActivityTimeline for a dated activity feed. frontail's `lazy-paint` utility does the same on any other list's items, such as SmartGridView's `cardClass`."
+    },
+    {
+      "need": "A list the user reorders, or a Kanban board",
+      "use": "Sortable: cards are dragged with the pointer or moved with the keyboard, a ghost marks where one will land, and holding a card near an edge scrolls the list. Lists that share a `group` trade cards, which makes a board of columns. Each card is your own markup."
+    },
+    {
+      "need": "A tree, file browser or nested navigation",
+      "use": "Tree: the tree roles, arrow keys and type-ahead, with each node rendered by you: the default row, a Disclosure, or your own markup. It never fetches; load a branch's children when it opens, in `onexpand` (`onExpand` in React)."
     },
     {
       "need": "Collapsible sections or a sidebar",
@@ -146,8 +178,36 @@
       "code": "{faq.map((item) => (\n  <Disclosure key={item.key} summary={item.question} name=\"faq\">\n    <p className=\"pb-3 text-sm text-zinc-600\">{item.answer}</p>\n  </Disclosure>\n))}"
     },
     {
+      "title": "Command palette (⌘K)",
+      "code": "const [open, setOpen] = useState(false);\n\nuseEffect(() => {\n  const shortcut = (event: KeyboardEvent) => {\n    if (event.key.toLowerCase() !== \"k\" || !(event.metaKey || event.ctrlKey)) return;\n    event.preventDefault();\n    setOpen((shown) => !shown);\n  };\n  addEventListener(\"keydown\", shortcut);\n  return () => removeEventListener(\"keydown\", shortcut);\n}, []);\n\n<Modal id=\"command-palette\" label=\"Command palette\" open={open} onToggle={setOpen} mount=\"shown\"\n  preset={ModalPreset.TOP_MIDDLE} modalClass=\"w-[28rem] max-w-full\" close={() => null}>\n  <Combobox label=\"Type a command\" options={commands} onChange={(value) => { setOpen(false); run(value); }}\n    field={(input) => <TextboxB {...input} autoFocus />}\n    option={(command) => <span className=\"flex w-full justify-between gap-4\">{command.label}<kbd>{command.hint}</kbd></span>} />\n</Modal>"
+    },
+    {
       "title": "Activity feed that loads as it scrolls",
       "code": "const [items, setItems] = useState<Activity[]>([]);\nconst [next, setNext] = useState<string | null>();\nconst [loading, setLoading] = useState(false);\nconst [error, setError] = useState(\"\");\n\nconst loadMore = async () => {\n  setLoading(true);\n  setError(\"\");\n  try {\n    const page = await api.activity({ after: next });\n    setItems((list) => [...list, ...page.items]);\n    setNext(page.next);\n  } catch {\n    setError(\"Could not load more activity.\");\n  } finally {\n    setLoading(false);\n  }\n};\n\n<div className=\"h-96 overflow-y-auto\">\n  <ActivityTimeline\n    items={items}\n    loading={loading}\n    hasNext={next !== null}\n    onMore={loadMore}\n    end=\"You're all caught up\"\n    entry={(item) => <ActivityEntry at={item.at}><b>{item.actor}</b> {item.action}</ActivityEntry>}\n    placeholder={<ActivitySkeleton />}\n    footer={({ more }) => error ? <p role=\"alert\">{error} <button type=\"button\" onClick={more}>Retry</button></p> : null}\n  />\n</div>"
+    },
+    {
+      "title": "Two charts in step, instead of two scales in one",
+      "code": "const [month, setMonth] = useState<ChartValue | null>(null);\nconst follow = (active: ChartActive | null) => setMonth(active?.value ?? null);\n\n<Chart label=\"Sales by month\" data={months} x=\"month\" y=\"sales\" yFormat={money} active={month} onHover={follow} padding={0.5} className=\"h-40\">\n  <ChartAxis className=\"w-12\" />\n  <ChartLine />\n  <ChartTooltip />\n</Chart>\n<Chart label=\"Visits by month\" data={months} x=\"month\" y=\"visits\" active={month} onHover={follow} className=\"mt-4 h-40\">\n  <ChartAxis className=\"w-12\" />\n  <ChartAxis side={ChartSide.BOTTOM} />\n  <ChartBars />\n  <ChartTooltip />\n</Chart>"
+    },
+    {
+      "title": "Gantt chart",
+      "code": "<Chart label=\"Release plan\" data={tasks} y=\"task\" x={[\"start\", \"end\"]} palette={ChartPalette.HUES}>\n  <ChartAxis />\n  <ChartAxis side={ChartSide.BOTTOM} />\n  <ChartLegend toggle />\n  <ChartBars colorBy=\"owner\" label={(bar) => bar.row.owner} labelAt=\"middle\" />\n  <ChartRule x={today} label=\"Today\" />\n  <ChartTooltip />\n</Chart>"
+    },
+    {
+      "title": "Timeline of milestones",
+      "code": "<Chart label=\"Milestones\" data={milestones} x=\"day\" y={() => 0} xDomain={[\"2026-01-01\", \"2026-12-31\"]} yDomain={[-1, 1]}\n  tracking=\"item\" minStep={120} transition={ChartTransition.FROM_LEFT} className=\"h-40\">\n  <ChartAxis side={ChartSide.BOTTOM} grid={false} />\n  <ChartRule y={0} className=\"border-solid\" />\n  <ChartDots dot={({ row, index }) => (\n    <div className=\"relative size-3 rounded-full bg-indigo-600\">\n      <b className={index % 2 ? \"absolute top-5 left-1/2 w-28 -translate-x-1/2 text-center text-xs\" : \"absolute bottom-5 left-1/2 w-28 -translate-x-1/2 text-center text-xs\"}>{row.what}</b>\n    </div>\n  )} />\n</Chart>"
+    },
+    {
+      "title": "Funnel chart",
+      "code": "<Chart label=\"From visit to purchase\" data={stages} y=\"stage\" x=\"people\" stacking=\"center\" padding={0.04}>\n  <ChartAxis />\n  <ChartBars stack preset={ChartBarPreset.TAPER} label />\n  <ChartTooltip />\n</Chart>"
+    },
+    {
+      "title": "Bullet chart",
+      "code": "<Chart label=\"Goals\" data={goals} y=\"goal\" className=\"h-44\">\n  <ChartAxis />\n  <ChartAxis side={ChartSide.BOTTOM} />\n  <ChartBars x=\"good\" overlay quiet preset={ChartBarPreset.SQUARE} color=\"var(--color-zinc-100)\" />\n  <ChartBars x=\"fair\" overlay quiet preset={ChartBarPreset.SQUARE} color=\"var(--color-zinc-200)\" />\n  <ChartBars x=\"poor\" overlay quiet preset={ChartBarPreset.SQUARE} color=\"var(--color-zinc-300)\" />\n  <ChartBars x=\"actual\" overlay size={0.35} />\n  <ChartBars x=\"target\" overlay size={0.7} preset={ChartBarPreset.TICK} color=\"var(--color-red-600)\" />\n  <ChartTooltip />\n</Chart>"
+    },
+    {
+      "title": "Radar chart",
+      "code": "<Chart label=\"Plans compared\" data={plans} x=\"quality\" polar yDomain={[0, 100]} palette={ChartPalette.HUES}>\n  <ChartAxis ticks={[25, 50, 75, 100]} />\n  <ChartAxis side={ChartSide.BOTTOM} />\n  <ChartLegend toggle />\n  <ChartLine y=\"basic\" name=\"Basic\" area={ChartArea.TINT} />\n  <ChartLine y=\"team\" name=\"Team\" area={ChartArea.TINT} />\n  <ChartTooltip />\n</Chart>"
     }
   ],
   "components": [
@@ -527,7 +587,7 @@
       "props": [
         {
           "name": "selected",
-          "type": "string",
+          "type": "string | readonly string[]",
           "required": false
         },
         {
@@ -639,12 +699,16 @@
         {
           "name": "hourLabel",
           "type": "((hour: number) => string)",
-          "required": false,
-          "default": "(hour) => hourText(locale, hour)"
+          "required": false
         },
         {
           "name": "onDay",
           "type": "((day: CalendarDay) => void)",
+          "required": false
+        },
+        {
+          "name": "onHover",
+          "type": "((day: CalendarDay | undefined) => void)",
           "required": false
         },
         {
@@ -738,11 +802,11 @@
         "`preset` places the day numbers, weekday names and reminders of the full month grid: `CalendarPreset.LEFT` (the default), `CalendarPreset.MIDDLE` or `CalendarPreset.RIGHT`. The mini month always centres them. The `--calendar-align` variable (`start`, `center` or `end`) overrides the preset from CSS.",
         "`days` marks dates, either as an object keyed by ISO date or as a function that receives each `CalendarDay` and returns that date's options or `undefined`. The options are `reminders`, a list of `{ label, color?, start?, end? }` (extra fields are kept and reach your `reminder` render function), and a click handler for that date alone, which runs instead of the general one.",
         "No colour is built in: the month name has none, today's number is only bold and weekends look like every other day. Pass text classes such as `monthTextClass=\"text-red-500\"` and `todayTextClass=\"text-red-500\"` (or `\"bg-red-500 text-white\"` for a filled circle) to colour them. `monthTextClass` is ignored when you replace the title with `heading`, and `todayTextClass` where you replace the date with `day` or `dayHeading`.",
-        "To style dates by their weekday or anything else in `CalendarDay`, pass functions that return a class, or `undefined`, `null` or `false` for none. `dayClass(day, part)` styles the date's box: the month cell (`\"cell\"`), the week view's day heading (`\"heading\"`), and the all-day cell (`\"allday\"`) and hour column (`\"column\"`) of the week and day views, so `dayClass={(day) => day.weekend && \"bg-zinc-50\"}` tints weekends in every view and `part` lets you skip one. `dayTextClass(day)` styles each date number (ignored where `day` or `dayHeading` replace the date) and `weekdayTextClass(weekday)` each weekday name, in the month's header and the week's headings; it receives a `WeekdayCtx`, whose `weekday` is 0 for Sunday like `CalendarDay`'s. Every other day of the month view keeps its `data-weekend`, `data-today`, `data-selected` and `data-outside` attributes for CSS too.",
+        "To style dates by their weekday or anything else in `CalendarDay`, pass functions that return a class, or `undefined`, `null` or `false` for none. `dayClass(day, part)` styles the date's box: the month cell (`\"cell\"`), the week view's day heading (`\"heading\"`), and the all-day cell (`\"allday\"`) and hour column (`\"column\"`) of the week and day views, so `dayClass={(day) => day.weekend && \"bg-zinc-50\"}` tints weekends in every view and `part` lets you skip one. `dayTextClass(day)` styles each date number (ignored where `day` or `dayHeading` replace the date) and `weekdayTextClass(weekday)` each weekday name, in the month's header and the week's headings; it receives a `WeekdayCtx`, whose `weekday` is 0 for Sunday like `CalendarDay`'s. Every other day of the month view keeps its `data-weekend`, `data-today`, `data-selected` and `data-outside` attributes for CSS too. The function runs on every render, so a range or any other span is a comparison of `day.iso` with your own dates: `dayClass={(day, part) => part === \"cell\" && day.iso >= from && day.iso <= to && \"bg-sky-50\"}`.",
         "A `CalendarDay` holds `iso`, `date`, `year`, `month` (1 to 12), `day`, `weekday` (0 is Sunday), `inMonth`, `today`, `weekend` and `selected`.",
         "The default reminder is CalendarReminder, one element whose look changes with the width alone. In the month view: from 44rem a pill that ends in an ellipsis; from 30rem to 44rem a dot that opens in place into a pill with the whole label when hovered, without moving the dot; below 30rem a dot that shows its label as a tooltip when hovered, with at most three dots per day drawn and the rest left to screen readers. In the week and day views it is a pill that fills its time, its label wrapping.",
         "`reminder` replaces the reminder in every view and at every width. `reminderMini` draws a different reminder in the mini month only; without it the full one is used at every width. `day` and `dayMini` do the same for the month view's date. Both versions are in the page and CSS shows one, so nothing re-renders on resize.",
-        "`selected` marks one ISO date and moves the view to it. Calendar holds no value of its own: DatePicker picks dates with it.",
+        "`selected` marks an ISO date, or a list of them, and moves the view to the first. Marked dates are filled (`--calendar-selected`), `aria-selected` and `data-selected`. Calendar holds no value of its own: DatePicker picks one date with it, and DateRangePicker marks both ends of its range.",
         "The week starts on the locale's first day unless `weekStart` names one: 0 for Sunday, 1 for Monday, up to 6 for Saturday. It sets the month's columns and the week view's days. The weekend days come from the locale; `locale` defaults to the browser's. Where the browser has no week data the week starts on Sunday and the weekend is Saturday and Sunday.",
         "`outsideDays={false}` leaves other months' days out of the month view: their cells stay, empty, so the columns hold, and a week with no day of the month is dropped, so a month takes four to six rows. The range reported on each move then starts and ends with the month's own days.",
         "A reminder in the week and day views that is clipped by its time or its lane grows to fit its whole label while it is hovered or focused, keeping its width and drawn above its neighbours on `--calendar-surface`; an all-day reminder wraps instead of ending in an ellipsis.",
@@ -752,6 +816,7 @@
         "`onView(range)` reports `{ iso, year, month, day, from, to }` when the calendar mounts and whenever the shown date or the rendered dates change. `iso` and its parts are the shown date; `from` and `to` are the first and last ISO dates rendered in any view, the periods either side included, so fetch reminders for that range there and the next step already has them.",
         "The pickers' callback is `onPick`, so `monthPicker={(picker) => <CalendarWheel {...picker} />}` wires a wheel.",
         "`onReminder(reminder, day)` makes each reminder of the week and day views, timed or all-day, a button that calls it with the reminder and its `CalendarDay`. Without it they are not interactive. Month reminders stay inside the day's button and never call it.",
+        "`onHover(day)` reports the day under the pointer or keyboard focus, on the month view's days and the week view's day headings, and `onHover(undefined)` when it leaves. DateRangePicker previews its range with it.",
         "Render props receive the item and its day: `reminder={(item, day) => …}`, `day={(day) => …}`. Calendar is generic over the reminder type, so extra fields on reminders are typed in `reminder`."
       ],
       "importPath": "@marthvon/gibbing-headless-ui/calendar"
@@ -959,6 +1024,1184 @@
       "importPath": "@marthvon/gibbing-headless-ui/card.b"
     },
     {
+      "name": "Chart",
+      "summary": "A chart you compose from layers: bars, lines, areas, dots, heat maps, pies, networks and treemaps, with axes, goals, a legend and a card on hover, all reading the same rows and sharing one set of scales.",
+      "css": "`chart.css`",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "data",
+          "type": "readonly T[]",
+          "required": false
+        },
+        {
+          "name": "x",
+          "type": "ChartSpan<T>",
+          "required": false
+        },
+        {
+          "name": "y",
+          "type": "ChartSpan<T>",
+          "required": false
+        },
+        {
+          "name": "itemKey",
+          "type": "((row: T, index: number) => string | number)",
+          "required": false
+        },
+        {
+          "name": "xDomain",
+          "type": "ChartDomain",
+          "required": false
+        },
+        {
+          "name": "yDomain",
+          "type": "ChartDomain",
+          "required": false
+        },
+        {
+          "name": "xScale",
+          "type": "ChartScale",
+          "required": false
+        },
+        {
+          "name": "yScale",
+          "type": "ChartScale",
+          "required": false
+        },
+        {
+          "name": "xFormat",
+          "type": "ChartFormat",
+          "required": false
+        },
+        {
+          "name": "yFormat",
+          "type": "ChartFormat",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "padding",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "stacking",
+          "type": "ChartStacking",
+          "required": false
+        },
+        {
+          "name": "polar",
+          "type": "boolean | ChartPolar",
+          "required": false
+        },
+        {
+          "name": "tracking",
+          "type": "ChartTrack",
+          "required": false
+        },
+        {
+          "name": "minStep",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "hidden",
+          "type": "readonly string[]",
+          "required": false
+        },
+        {
+          "name": "active",
+          "type": "ChartValue | null",
+          "required": false
+        },
+        {
+          "name": "transition",
+          "type": "ChartTransition",
+          "required": false,
+          "default": "ChartTransition.RISE"
+        },
+        {
+          "name": "hover",
+          "type": "ChartHover",
+          "required": false,
+          "default": "ChartHover.DIM"
+        },
+        {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "default": "ChartPalette.INK"
+        },
+        {
+          "name": "cursor",
+          "type": "ChartCursor",
+          "required": false
+        },
+        {
+          "name": "messages",
+          "type": "Partial<ChartMessages>",
+          "required": false
+        },
+        {
+          "name": "empty",
+          "type": "Content",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "onHover",
+          "type": "((active: ChartActive<T> | null) => void)",
+          "required": false
+        },
+        {
+          "name": "onSelect",
+          "type": "((active: ChartActive<T>) => void)",
+          "required": false
+        },
+        {
+          "name": "onHide",
+          "type": "((hidden: string[], name: string, hide: boolean) => void)",
+          "required": false
+        }
+      ],
+      "native": false,
+      "example": "<Chart label=\"Sales and costs by month\" data={months} x=\"month\" yFormat={money} palette={ChartPalette.HUES} className=\"h-72\">\n  <ChartAxis />\n  <ChartAxis side={ChartSide.BOTTOM} />\n  <ChartLegend toggle />\n  <ChartBars y=\"sales\" name=\"Sales\" />\n  <ChartLine y=\"costs\" name=\"Costs\" curve=\"smooth\" transition={ChartTransition.TRACE} />\n  <ChartRule y={60} label=\"Goal\" />\n  <ChartTooltip />\n</Chart>",
+      "notes": [
+        "Everything is a layer you put inside. ChartBars, ChartLine, ChartDots, ChartCells, ChartPie, ChartNetwork and ChartTreemap draw the data; ChartAxis and ChartRule draw around it; ChartLayer holds your own markup; ChartLegend and ChartTooltip add a legend and a card on hover. Combine them freely: they paint in the order you write them, so axes usually come first, and a line written after bars runs over them.",
+        "`data`, `x` and `y` are defaults for every layer, and a layer's own win. A field is a key of the row, a function `(row, index) => value`, or a pair such as `x={[\"start\", \"end\"]}` for marks that reach from one value to another. A missing value (`null`, `undefined`, `\"\"` or `NaN`) leaves its mark out and breaks a line.",
+        "The values decide the scale. Texts get one slot each in order of appearance, numbers a linear scale with round ends, and `Date`s or ISO strings a time scale, where a date alone (`YYYY-MM-DD`) is local midnight. Categories on `x` give upright bars, categories on `y` horizontal ones. When only one of `x` and `y` is on Chart, that is the side its layers share, which settles it when both sides hold numbers: `<Chart x=\"year\"><ChartBars y=\"total\" /></Chart>`.",
+        "Bars and filled areas always include zero, unless a pair of fields gives them both ends. `xDomain` and `yDomain` set the two ends, `null` leaving one automatic, as in `[0, null]`; for texts they list which ones to show and in what order. Marks outside are clipped, so changing a domain zooms. `xScale` and `yScale` take a D3 scale such as `scaleLog()`, whose domain and range Chart sets.",
+        "`padding` is the empty share of each slot: 0.25 with bars, 0.06 with cells. A chart of only lines or dots over texts on `x` puts its first and last point on the edges of the plot; `padding={0.5}` moves every point to the middle of its slot, where a bar would stand.",
+        "`xFormat` and `yFormat` write a side's values everywhere: ticks, labels, the card and the screen reader text. Without them numbers and dates follow `locale`, or the browser's language.",
+        "`stacking` says how layers with `stack` add up: `\"sum\"` (the default), `\"share\"` as percentages of the whole, or `\"center\"` around the middle, for a stream or a funnel chart.",
+        "`polar` bends the chart round a centre: a line becomes a radar chart, bars a rose chart, and bars with their categories on `y` a set of rings. `{ start, end, inner, outer }` takes the angles in degrees clockwise from the top, the hole as a share of the radius and the radius as a share of the space.",
+        "`tracking` is what the pointer picks: `\"shared\"` every mark at the nearest category or date, `\"item\"` the single nearest mark, `\"none\"` nothing, which makes the chart a plain picture without a tab stop. Left out, it is shared with bars, lines, or dots over named categories, and item otherwise. `hover` styles the picked marks (DIM, LIFT, SPOTLIGHT, NONE) and `cursor` draws a guide behind them (LINE, BAND, CROSS, NONE; left out, a line when lines are tracked together).",
+        "The hover callback receives `{ value, heading, marks }`, or `null` when the pointer leaves; the select callback receives the same on a click, a tap, Enter or Space. `active` picks marks from outside: pass it the `value` another chart reported to show the same place in both. A chart has one scale per side on purpose, so put two units in two charts linked like that; see the recipe.",
+        "By touch, a tap or a short hold picks the nearest marks, a sideways drag follows the finger, a vertical swipe still scrolls the page, and a tap elsewhere lets go. By keyboard the chart is one tab stop: the arrow keys step through the marks, Page Up and Page Down by a tenth of them, Home and End go to the ends, and Escape lets go.",
+        "`transition` is how marks arrive, for all layers or, set on a layer, for that one: RISE (from the base line, the default), DROP (from the top), FROM_LEFT, FROM_RIGHT, TRACE (drawn from left to right), TRACE_BACK, SPREAD (from the middle outwards), SCATTER (popping up at random), SPRING, FADE or NONE. The entrance waits until the chart scrolls into view and also plays when rows arrive after an empty start. Remount the chart to play it again (`key` in React, `{#key}` in Svelte).",
+        "After the entrance, new rows, domains and sizes move every mark from where it was to its new place, and marks that are new grow or fade in. Marks are matched by their category or date; pass `itemKey(row)` when several rows share one, or when both sides are numbers. NONE only drops the entrance: `[--chart-move:0ms]` also stops the later moves. Readers who prefer reduced motion get neither.",
+        "Marks move by transform on the GPU, all of a layer starting and ending together, so entrances stay smooth. Line paths, slices and polar bars are redrawn while they change. A layer with more than 200 marks enters as one piece instead of mark by mark, and above 1,000 marks, or 2,000 points on a line, new data shows at once.",
+        "Each series takes the next palette colour and keeps it while others are hidden; layers with the same `name` share a colour, a legend entry and its toggle. `ChartPalette.INK` (the default) is shades of the text colour, so `text-emerald-700` on the chart tints all of it. `ChartPalette.HUES` is eight colours checked for colour blindness, with their own set under Tailwind's `dark` variant; from the ninth on series share a grey, so group small ones yourself. A layer's `color` takes any CSS colour or a function of the row; text inside a mark with your own colour is `--chart-ink`.",
+        "Set `--chart-surface` to the background behind the chart (`Canvas` by default). The rings around dots, the plates behind labels and the fixed axis of a scrolling chart are painted with it, and INK mixes its shades into it.",
+        "The chart fills the width it is given and is `--chart-height` (18rem) tall; size it with a class such as `h-64`. `minStep` is the least room in pixels for each category, or for each column of a heat map: when they do not fit, the chart scrolls sideways while a left or right axis stays in view, and with categories on `y` it grows taller. Use about 30 for bars to touch on a phone.",
+        "`hidden` lists the names of the series that are left out. A ChartLegend with `toggle` changes it.",
+        "`label` names the chart for screen readers, which hear each mark as the arrow keys reach it. `messages` words those texts: `chart` (what it is called), `point(active)` (a picked place) and `toggle(name)` (a legend button). When readers need the exact numbers, offer the rows as a table too, such as a ResourceTable.",
+        "`empty` shows while there is nothing to draw. Chart never fetches, so draw your own skeleton while the rows load. On the server it renders an empty frame of its final size, and the marks arrive in the browser.",
+        "Render props and class callbacks receive a mark: `row`, `index`, `value`, `label` (the value as text), `name` (its series), `heading` (its category or date as text), `share` (of its stack, pie or treemap, 0 to 1), `color`, `negative`, `active`, and `path` (SVG path data) for slices and polar bars. Class callbacks such as `barClass` style the coloured part of the mark; its moving wrapper is separate, so your classes cannot break an animation.",
+        "Every layer that draws data also takes `color`, `transition`, `className` and `quiet`, which keeps it out of the legend, the card and the keyboard, for a background layer; the scales still count it.",
+        "Variables, all optional: `--chart-height`, `--chart-inset` (the space around the plot), `--chart-surface`; `--chart-1` to `--chart-8` and `--chart-other` (the palette) with `--chart-1-ink` and so on (text on them); `--chart-line` (grid), `--chart-axis` (axis line), `--chart-focus`; `--chart-dim` and `--chart-faint` (the opacity of marks not picked and of series not pointed at in the legend); `--chart-cursor` and `--chart-cursor-band`; `--chart-duration`, `--chart-delay`, `--chart-spread` (how far apart marks start) and `--chart-ease` for the entrance; `--chart-move` (450ms) and `--chart-move-ease` for the moves after it.",
+        "The callbacks are `onHover(active)`, `onSelect(active)` and `onHide(hidden, name, hide)`. Without `hidden` the chart keeps the hidden names itself; pass both `hidden` and `onHide` to keep them yourself.",
+        "Keep the row objects stable between renders (a constant, state or `useMemo`), because marks whose row changed are drawn again. Inline functions for fields, formats, classes and render props are fine."
+      ],
+      "importPath": "@marthvon/gibbing-headless-ui/chart"
+    },
+    {
+      "name": "ChartAxis",
+      "summary": "The labels along one side of a Chart, with its grid and its line.",
+      "css": "`chart.css`",
+      "props": [
+        {
+          "name": "side",
+          "type": "ChartSide",
+          "required": false,
+          "default": "ChartSide.LEFT"
+        },
+        {
+          "name": "ticks",
+          "type": "number | readonly ChartValue[]",
+          "required": false
+        },
+        {
+          "name": "format",
+          "type": "ChartFormat",
+          "required": false
+        },
+        {
+          "name": "grid",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "line",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "inside",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "title",
+          "type": "Content",
+          "required": false
+        },
+        {
+          "name": "tick",
+          "type": "((tick: ChartTick) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "gridClass",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tickClass",
+          "type": "((tick: ChartTick) => string | undefined)",
+          "required": false
+        }
+      ],
+      "native": false,
+      "example": "<Chart label=\"Visits by day\" data={days} x=\"day\" y=\"visits\">\n  <ChartAxis title=\"Visits\" ticks={4} />\n  <ChartAxis side={ChartSide.BOTTOM} tickClass={({ index }) => index === 0 ? \"font-semibold\" : undefined} />\n  <ChartLine />\n</Chart>",
+      "notes": [
+        "`side` is LEFT (the default) or RIGHT for the `y` values, and TOP or BOTTOM for the `x` values. Every axis is optional: a sparkline has none, a wide chart can have one on each side.",
+        "`ticks` is about how many labels to show, or the exact values. Left out, it follows the size: about one per 90px across and one per 48px up. Labels that would touch are skipped, and the first and last move inwards instead of out of the chart.",
+        "`grid` draws a line across the plot at each tick and `line` the axis line itself. By default the value side has a grid and the side with the categories or dates a line; scatter plots have a grid both ways and heat maps none.",
+        "`inside` puts the labels on the plot, above their grid line, so a chart can fill its card from edge to edge: `<ChartAxis side={ChartSide.RIGHT} inside />` in a Chart with `[--chart-inset:1.5rem_0_0.5rem]`.",
+        "`format(value)` writes this axis's labels when they should differ from `xFormat` or `yFormat`. `tick({ value, label, index })` replaces a label with your own element, `tickClass` returns a class for each label, and `gridClass` styles the grid: `[--chart-line:var(--color-zinc-100)]` for its colour, `*:border-dashed` for dashed lines.",
+        "`title` is `Content` and stands outside the labels, turned sideways on the left and right.",
+        "Charts under each other line up when their axes have one width, such as `className=\"w-12\"`. Long category names wrap at `--chart-label` (40% of the chart's width).",
+        "In a `polar` chart the `y` labels climb the rings and the `x` labels run round the rim.",
+        "`tick` is a render prop and `title` a string or a function."
+      ],
+      "importPath": "@marthvon/gibbing-headless-ui/extensions/chart_axis"
+    },
+    {
+      "name": "ChartBars",
+      "summary": "Every kind of bar in a Chart: upright, horizontal, grouped, stacked, negative, ranges, histograms, Gantt, funnel and bullet charts.",
+      "css": "`chart.css`",
+      "props": [
+        {
+          "name": "data",
+          "type": "readonly T[]",
+          "required": false
+        },
+        {
+          "name": "x",
+          "type": "ChartSpan<T>",
+          "required": false
+        },
+        {
+          "name": "y",
+          "type": "ChartSpan<T>",
+          "required": false
+        },
+        {
+          "name": "itemKey",
+          "type": "((row: T, index: number) => string | number)",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "color",
+          "type": "ChartColor<T>",
+          "required": false
+        },
+        {
+          "name": "quiet",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "transition",
+          "type": "ChartTransition",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "stack",
+          "type": "string | boolean",
+          "required": false
+        },
+        {
+          "name": "overlay",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "colorBy",
+          "type": "ChartField<T>",
+          "required": false
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "required": false,
+          "default": "1"
+        },
+        {
+          "name": "track",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "preset",
+          "type": "ChartBarPreset",
+          "required": false,
+          "default": "ChartBarPreset.ROUND"
+        },
+        {
+          "name": "label",
+          "type": "boolean | ((bar: ChartMark<T>) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "labelAt",
+          "type": "\"end\" | \"inside\" | \"middle\"",
+          "required": false
+        },
+        {
+          "name": "bar",
+          "type": "((bar: ChartMark<T>) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "barClass",
+          "type": "((bar: ChartMark<T>) => string | undefined)",
+          "required": false
+        }
+      ],
+      "native": false,
+      "example": "<Chart label=\"Orders by channel\" data={months} x=\"month\" palette={ChartPalette.HUES}>\n  <ChartAxis />\n  <ChartAxis side={ChartSide.BOTTOM} />\n  <ChartLegend toggle />\n  <ChartBars y=\"online\" name=\"Online\" stack />\n  <ChartBars y=\"shop\" name=\"Shop\" stack />\n  <ChartTooltip />\n</Chart>\n\n<Chart label=\"Returns by reason\" data={reasons} y=\"reason\" x=\"count\">\n  <ChartAxis />\n  <ChartBars label barClass={({ row }) => row.count > 40 ? \"bg-rose-500\" : undefined} />\n</Chart>",
+      "notes": [
+        "Upright or horizontal follows the data: categories on `x` stand the bars up, categories on `y` lay them down. Negative values hang from zero. Several ChartBars share each slot side by side, in the order you write them.",
+        "`stack` puts layers on top of each other; a string names the stack, so `stack=\"2025\"` and `stack=\"2026\"` make two stacks that stand side by side. Chart's `stacking` turns stacks into shares or centres them.",
+        "`overlay` gives the layer the whole slot instead of a place beside the others, and `size` is the share of its room each bar takes (1). A bullet chart is a few overlaid layers of different `size`; see the recipe.",
+        "A pair of fields gives a bar two ends: `x={[\"start\", \"end\"]}` for a Gantt chart, `y={[\"low\", \"high\"]}` for a range. Spans that overlap in one row take lanes of their own. A pair on the category side makes each bar as wide as its range, for a histogram: `x={[\"from\", \"to\"]} y=\"people\"`.",
+        "`colorBy` gives each value of a field its own colour, legend entry and toggle. `color` also takes a function of the row, for example for negative values.",
+        "`preset` is ROUND (round at the value end, the default), SQUARE, PILL, TAPER (each bar narrows to the size of the next, for a funnel) or TICK (only a line at the value, for a target).",
+        "`label` writes each bar's value, or what your function returns. `labelAt` is `\"end\"` (past the bar, the default), `\"inside\"` (in the bar, at its end) or `\"middle\"` (the default with `stack`); labels in a bar hide when it is too small for them.",
+        "`track` draws a pale bar of the full length behind each one, for progress and activity rings.",
+        "`barClass(bar)` styles a bar and `bar(bar)` replaces it with your own element: give it `size-full`, and Chart still places, sizes and animates it.",
+        "Variables: `--chart-bar-max` (2rem, the thickest a bar gets), `--chart-gap` (2px between bars), `--chart-radius`, `--chart-tick` (3px, the TICK preset) and `--chart-track`.",
+        "`label={(bar) => …}` and `bar={(bar) => …}` are render props; plain `label` writes the value."
+      ],
+      "importPath": "@marthvon/gibbing-headless-ui/extensions/chart_bars"
+    },
+    {
+      "name": "ChartCells",
+      "summary": "A heat map in a Chart: one cell for each pair of `x` and `y`, coloured by a value.",
+      "css": "`chart.css`",
+      "props": [
+        {
+          "name": "data",
+          "type": "readonly T[]",
+          "required": false
+        },
+        {
+          "name": "x",
+          "type": "ChartSpan<T>",
+          "required": false
+        },
+        {
+          "name": "y",
+          "type": "ChartSpan<T>",
+          "required": false
+        },
+        {
+          "name": "itemKey",
+          "type": "((row: T, index: number) => string | number)",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "color",
+          "type": "ChartColor<T>",
+          "required": false
+        },
+        {
+          "name": "quiet",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "transition",
+          "type": "ChartTransition",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "ChartValueField<T>",
+          "required": true
+        },
+        {
+          "name": "range",
+          "type": "readonly [number | undefined, number | undefined]",
+          "required": false
+        },
+        {
+          "name": "middle",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "boolean | ((cell: ChartCell<T>) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "cell",
+          "type": "((cell: ChartCell<T>) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "cellClass",
+          "type": "((cell: ChartCell<T>) => string | undefined)",
+          "required": false
+        }
+      ],
+      "native": false,
+      "example": "<Chart label=\"Orders by hour\" data={hours} x=\"hour\" y=\"day\" minStep={24} palette={ChartPalette.HUES}>\n  <ChartAxis />\n  <ChartAxis side={ChartSide.BOTTOM} />\n  <ChartLegend />\n  <ChartCells value=\"orders\" />\n  <ChartTooltip />\n</Chart>",
+      "notes": [
+        "`value` is the field behind a cell's heat. Its colour runs from the neutral `--chart-calm` at the lowest value to `--chart-hot`, or the layer's `color`, at the highest. `range={[0, 100]}` fixes the two ends; leave one `undefined` to keep it automatic.",
+        "`middle` parts the scale in two: values below it warm up in `--chart-cold` instead, e.g. `middle={0}` for gains and losses. When you set `--chart-hot` or `--chart-cold`, set the text on them too: `--chart-hot-ink` and `--chart-cold-ink`.",
+        "A ChartLegend shows the colour scale with its lowest and highest value. Set `minStep` on Chart so a wide map scrolls on a phone while its row names stay in view.",
+        "`label` writes the value in each cell that has room, in a colour that stays readable on it, or what your function returns. `cellClass(cell)` styles a cell and `cell(cell)` replaces it; both also receive `heat` (0 to 1) and `cold`.",
+        "`--chart-radius` (3px) rounds the cells and Chart's `padding` (0.06) spaces them.",
+        "Entrances warm the cells up from the neutral colour in the preset's order; SCATTER pops them up at random.",
+        "`label={(cell) => …}` and `cell={(cell) => …}` are render props."
+      ],
+      "importPath": "@marthvon/gibbing-headless-ui/extensions/chart_cells"
+    },
+    {
+      "name": "ChartDots",
+      "summary": "Points in a Chart: a scatter plot, a bubble chart, a lollipop chart or a timeline of milestones.",
+      "css": "`chart.css`",
+      "props": [
+        {
+          "name": "data",
+          "type": "readonly T[]",
+          "required": false
+        },
+        {
+          "name": "x",
+          "type": "ChartSpan<T>",
+          "required": false
+        },
+        {
+          "name": "y",
+          "type": "ChartSpan<T>",
+          "required": false
+        },
+        {
+          "name": "itemKey",
+          "type": "((row: T, index: number) => string | number)",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "color",
+          "type": "ChartColor<T>",
+          "required": false
+        },
+        {
+          "name": "quiet",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "transition",
+          "type": "ChartTransition",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "ChartValueField<T>",
+          "required": false
+        },
+        {
+          "name": "colorBy",
+          "type": "ChartField<T>",
+          "required": false
+        },
+        {
+          "name": "sizes",
+          "type": "readonly [number, number]",
+          "required": false
+        },
+        {
+          "name": "stack",
+          "type": "string | boolean",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "boolean | ((dot: ChartMark<T>) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "dot",
+          "type": "((dot: ChartMark<T>) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "dotClass",
+          "type": "((dot: ChartMark<T>) => string | undefined)",
+          "required": false
+        }
+      ],
+      "native": false,
+      "example": "<Chart label=\"Income and life expectancy\" data={countries} x=\"income\" y=\"years\" itemKey={(row) => row.name}\n  transition={ChartTransition.SCATTER} cursor={ChartCursor.CROSS} palette={ChartPalette.HUES}>\n  <ChartAxis title=\"Years\" />\n  <ChartAxis side={ChartSide.BOTTOM} title=\"Income per person\" />\n  <ChartLegend toggle />\n  <ChartDots value=\"people\" colorBy=\"region\" />\n  <ChartTooltip>{({ marks: [dot] }) => <><b>{dot.row.name}</b><span>{dot.row.people} million people</span></>}</ChartTooltip>\n</Chart>",
+      "notes": [
+        "Numbers on both sides make a scatter plot. `value` adds a third number as the area of each dot, a bubble chart, and `sizes` is the smallest and largest diameter in pixels (`[6, 40]`).",
+        "`colorBy` gives each group its own colour, legend entry and toggle.",
+        "Over thin ChartBars the dots make a lollipop chart. With dates on `x`, `y={() => 0}` and Chart's `tracking=\"item\"` they make a timeline of milestones, each one your own `dot`.",
+        "The pointer picks the nearest dot within 20px, a finger within 32px, so small dots stay easy to reach.",
+        "`dotClass(dot)` styles a dot and `dot(dot)` replaces it with your own element, centred on the point. `label` writes the value above each dot, or what your function returns.",
+        "Give Chart an `itemKey` such as `(row) => row.id`, so a dot is followed to its new place when the rows change or are sorted. A layer with its own `data` takes its own `itemKey`.",
+        "Variables: `--chart-dot` (0.5rem, the size without `value`), `--chart-ring` (2px, the ring in the background colour) and `--chart-bubble` (how solid bubbles are, 45%).",
+        "`label={(dot) => …}` and `dot={(dot) => …}` are render props."
+      ],
+      "importPath": "@marthvon/gibbing-headless-ui/extensions/chart_dots"
+    },
+    {
+      "name": "ChartLayer",
+      "summary": "A layer of your own markup in a Chart that gets the scales, for notes, pictures or a drawing pinned to values.",
+      "css": "`chart.css`",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "(space: ChartSpace<T>) => ReactNode",
+          "required": true
+        }
+      ],
+      "native": false,
+      "example": "<Chart label=\"Sales by month\" data={months} x=\"month\" y=\"sales\">\n  <ChartAxis />\n  <ChartAxis side={ChartSide.BOTTOM} />\n  <ChartLine />\n  <ChartLayer>\n    {({ x, y }) => (\n      <span className=\"absolute -translate-x-1/2 -translate-y-[calc(100%+0.5rem)] rounded bg-zinc-900 px-2 py-1 text-xs text-white\"\n        style={{ left: `${x(\"Mar\") * 100}%`, top: `${y(72) * 100}%` }}>New shop</span>\n    )}\n  </ChartLayer>\n</Chart>",
+      "notes": [
+        "Its content receives `{ x, y, width, height, active }`. `x(value)` and `y(value)` turn a value into a share of the plot from its left and top edge, 0 to 1, so place with percentages: `left: x(\"Jun\") * 100%`. `width` and `height` are the plot's size in pixels, and `active` is what the pointer picked, or `null`.",
+        "It fills the plot and paints where you write it among the layers. It adds nothing to the scales, so a value outside the data lands outside the plot.",
+        "The pointer passes through it. Add `pointer-events-auto` to a button or a link inside.",
+        "It shows with the chart's entrance but has none itself; animate your own markup if you want one.",
+        "The content is a function: `{({ x, y }) => …}`."
+      ],
+      "importPath": "@marthvon/gibbing-headless-ui/extensions/chart_layer"
+    },
+    {
+      "name": "ChartLegend",
+      "summary": "The names and colours of a Chart's series, or the colour scale of its heat map. Its names can switch series on and off.",
+      "css": "`chart.css`",
+      "props": [
+        {
+          "name": "preset",
+          "type": "ChartLegendPreset",
+          "required": false,
+          "default": "ChartLegendPreset.TOP"
+        },
+        {
+          "name": "toggle",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "item",
+          "type": "((series: ChartSeries) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "itemClass",
+          "type": "((series: ChartSeries) => string | undefined)",
+          "required": false
+        }
+      ],
+      "native": false,
+      "example": "<Chart label=\"Visits by device\" data={devices} x=\"device\" y=\"visits\" palette={ChartPalette.HUES}>\n  <ChartLegend preset={ChartLegendPreset.RIGHT} toggle />\n  <ChartPie inner={0.6} />\n</Chart>",
+      "notes": [
+        "It lists every layer with a `name` and every value of a `colorBy`, slice names included, and it renders nothing when there is nothing to list. Pointing at a name fades the other series.",
+        "`toggle` makes each name a button that hides its series; the scales, stacks and slices then close up around the rest. Chart's `hidden` holds the hidden names.",
+        "`preset` places it: TOP (the default), BOTTOM, LEFT or RIGHT. LEFT and RIGHT move below a chart narrower than 28rem.",
+        "`item(series)` replaces a name's content and `itemClass(series)` styles it; both receive `{ name, color, mark, hidden }`.",
+        "A chart with one series rarely needs a legend, and lines can carry their name at the end with a ChartLine `label` instead.",
+        "`item={(series) => …}` is a render prop."
+      ],
+      "importPath": "@marthvon/gibbing-headless-ui/extensions/chart_legend"
+    },
+    {
+      "name": "ChartLine",
+      "summary": "A line in a Chart, plain or filled to an area, stacked, stepped or as a radar chart.",
+      "css": "`chart.css`",
+      "props": [
+        {
+          "name": "data",
+          "type": "readonly T[]",
+          "required": false
+        },
+        {
+          "name": "x",
+          "type": "ChartSpan<T>",
+          "required": false
+        },
+        {
+          "name": "y",
+          "type": "ChartSpan<T>",
+          "required": false
+        },
+        {
+          "name": "itemKey",
+          "type": "((row: T, index: number) => string | number)",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "color",
+          "type": "ChartColor<T>",
+          "required": false
+        },
+        {
+          "name": "quiet",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "transition",
+          "type": "ChartTransition",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "curve",
+          "type": "ChartCurve",
+          "required": false,
+          "default": "\"linear\""
+        },
+        {
+          "name": "area",
+          "type": "ChartArea",
+          "required": false
+        },
+        {
+          "name": "stack",
+          "type": "string | boolean",
+          "required": false
+        },
+        {
+          "name": "connectNulls",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "dots",
+          "type": "\"none\" | \"hover\" | \"always\"",
+          "required": false,
+          "default": "\"hover\""
+        },
+        {
+          "name": "label",
+          "type": "boolean | ((point: ChartMark<T>) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "line",
+          "type": "((line: ChartPath<T>) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "dot",
+          "type": "((point: ChartMark<T>) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "lineClass",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "areaClass",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "dotClass",
+          "type": "((point: ChartMark<T>) => string | undefined)",
+          "required": false
+        }
+      ],
+      "native": false,
+      "example": "<Chart label=\"Visits by day\" data={days} x=\"day\" y=\"visits\" transition={ChartTransition.TRACE}>\n  <ChartAxis />\n  <ChartAxis side={ChartSide.BOTTOM} />\n  <ChartLine area={ChartArea.FADE} curve=\"smooth\" />\n  <ChartTooltip />\n</Chart>\n\n<Chart label=\"Visits, up 12%\" data={days} x=\"day\" y=\"visits\" tracking=\"none\" className=\"h-10 text-emerald-600\">\n  <ChartLine />\n</Chart>",
+      "notes": [
+        "`curve` is `\"linear\"`, `\"smooth\"` (through every point, without overshooting), `\"step\"`, `\"step-before\"`, `\"step-after\"` or a D3 curve.",
+        "`area` fills below the line: `ChartArea.TINT`, `FADE` (fading towards the base) or `SOLID`. With `stack` the areas add up. A pair of fields fills between two values: `y={[\"low\", \"high\"]} area={ChartArea.TINT}`.",
+        "A missing value breaks the line and `connectNulls` bridges it. A point alone between two gaps shows as a dot.",
+        "`dots` is `\"hover\"` (a dot on the picked point, the default), `\"always\"` or `\"none\"`. `dotClass(point)` styles a dot, `dot(point)` replaces it, and `label` writes each point's value, or what your function returns: return text for the last point only to name the line at its end.",
+        "`lineClass` and `areaClass` style the two paths, e.g. `[stroke-dasharray:5_5]` for a forecast. `line({ path, area, name, color, marks })` replaces them with your own SVG, such as a gradient stroke; give its paths `vector-effect: non-scaling-stroke`, because the drawing is stretched over the plot.",
+        "A sparkline is one ChartLine without axes: a class such as `h-10 text-emerald-600` on Chart, and `tracking=\"none\"` when the number beside it says enough.",
+        "Variables: `--chart-line-width` (2px), `--chart-area-opacity`, `--chart-dot` (0.5rem) and `--chart-ring` (2px).",
+        "`line`, `dot` and `label={(point) => …}` are render props."
+      ],
+      "importPath": "@marthvon/gibbing-headless-ui/extensions/chart_line"
+    },
+    {
+      "name": "ChartNetwork",
+      "summary": "A network in a Chart: rows as nodes that arrange themselves, joined by links, which readers can drag about.",
+      "css": "`chart.css`",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "data",
+          "type": "readonly T[]",
+          "required": false
+        },
+        {
+          "name": "x",
+          "type": "ChartSpan<T>",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "color",
+          "type": "ChartColor<T>",
+          "required": false
+        },
+        {
+          "name": "quiet",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "transition",
+          "type": "ChartTransition",
+          "required": false
+        },
+        {
+          "name": "links",
+          "type": "readonly L[]",
+          "required": true
+        },
+        {
+          "name": "source",
+          "type": "ChartField<L>",
+          "required": false
+        },
+        {
+          "name": "target",
+          "type": "ChartField<L>",
+          "required": false
+        },
+        {
+          "name": "weight",
+          "type": "ChartValueField<L>",
+          "required": false
+        },
+        {
+          "name": "colorBy",
+          "type": "ChartField<T>",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "ChartValueField<T>",
+          "required": false
+        },
+        {
+          "name": "sizes",
+          "type": "readonly [number, number]",
+          "required": false
+        },
+        {
+          "name": "still",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "flow",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "boolean | ((node: ChartMark<T>) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "node",
+          "type": "((node: ChartMark<T>) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "nodeClass",
+          "type": "((node: ChartMark<T>) => string | undefined)",
+          "required": false
+        },
+        {
+          "name": "linkClass",
+          "type": "((link: ChartLink<L>) => string | undefined)",
+          "required": false
+        }
+      ],
+      "native": false,
+      "example": "<Chart label=\"Who works with whom\" data={people} x=\"name\" palette={ChartPalette.HUES} className=\"h-96\">\n  <ChartLegend toggle />\n  <ChartNetwork links={pairs} source=\"from\" target=\"to\" weight=\"projects\" colorBy=\"team\" label />\n  <ChartTooltip />\n</Chart>",
+      "notes": [
+        "Chart's `data` holds the nodes and `x` is their name, unique in the chart. `links` joins them by name: `source` and `target` are fields of a link (`\"source\"` and `\"target\"` by default), and `weight` sets its width.",
+        "`value` sizes the nodes between the two diameters of `sizes` (`[10, 36]` pixels) and `colorBy` groups them by colour, with a legend entry and a toggle for each group.",
+        "The nodes find their places before the first paint. Drag one by mouse or finger and the rest give way; `still` turns that off. Placing them takes time that grows with the square of their number, so keep to a few hundred.",
+        "Picking a node lights up its links and the nodes they lead to.",
+        "`flow` makes the links run from source to target. When you give them another dash pattern, set `--chart-flow` (12px) to a multiple of its length so the run stays seamless.",
+        "`label` writes each node's name below it, or what your function returns. `nodeClass(node)` styles a node, `node(node)` replaces it with your own element, and `linkClass(link)` styles a link from `{ row, from, to, width, active }`.",
+        "Variables: `--chart-link`, `--chart-link-active` and `--chart-link-width`.",
+        "`label={(node) => …}` and `node={(node) => …}` are render props."
+      ],
+      "importPath": "@marthvon/gibbing-headless-ui/extensions/chart_network"
+    },
+    {
+      "name": "ChartPie",
+      "summary": "Slices in a Chart: a pie, a donut with something in its hole, a gauge or nested rings.",
+      "css": "`chart.css`",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "y",
+          "type": "ChartSpan<T>",
+          "required": false
+        },
+        {
+          "name": "data",
+          "type": "readonly T[]",
+          "required": false
+        },
+        {
+          "name": "x",
+          "type": "ChartSpan<T>",
+          "required": false
+        },
+        {
+          "name": "color",
+          "type": "ChartColor<T>",
+          "required": false
+        },
+        {
+          "name": "quiet",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "transition",
+          "type": "ChartTransition",
+          "required": false
+        },
+        {
+          "name": "inner",
+          "type": "number",
+          "required": false,
+          "default": "0"
+        },
+        {
+          "name": "outer",
+          "type": "number",
+          "required": false,
+          "default": "label && labelAt === \"outside\" ? 0.8 : 1"
+        },
+        {
+          "name": "start",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "end",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "gap",
+          "type": "number",
+          "required": false,
+          "default": "0.015"
+        },
+        {
+          "name": "corner",
+          "type": "number",
+          "required": false,
+          "default": "0"
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "track",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "boolean | ((slice: ChartMark<T>) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "labelAt",
+          "type": "\"inside\" | \"outside\"",
+          "required": false,
+          "default": "\"inside\""
+        },
+        {
+          "name": "slice",
+          "type": "((slice: ChartMark<T>) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "sliceClass",
+          "type": "((slice: ChartMark<T>) => string | undefined)",
+          "required": false
+        },
+        {
+          "name": "center",
+          "type": "ReactNode | ((slice: ChartMark<T> | null) => ReactNode)",
+          "required": false
+        }
+      ],
+      "native": false,
+      "example": "<Chart label=\"Visits by device\" data={devices} x=\"device\" y=\"visits\" palette={ChartPalette.HUES} hover={ChartHover.LIFT}>\n  <ChartPie inner={0.7} corner={0.03} label={(slice) => slice.name} labelAt=\"outside\"\n    center={(slice) => <><b className=\"text-2xl\">{slice ? slice.label : total}</b><span className=\"text-xs\">{slice ? slice.name : \"visits\"}</span></>} />\n</Chart>\n\n<Chart label=\"Disk used\" data={[{ name: \"Used\", used: 68 }]} x=\"name\" y=\"used\" className=\"h-44\">\n  <ChartPie inner={0.75} start={-110} end={110} total={100} track center={<b className=\"text-3xl\">68%</b>} />\n</Chart>",
+      "notes": [
+        "`x` names the slices and `y` sizes them. They run clockwise from the top in the order of the rows, so sort the rows first; rows without a positive value are left out.",
+        "`inner` is the hole and `outer` the radius, as shares of the space (0 and 1), so two ChartPies with their own `inner` and `outer` make nested rings. `gap` (0.015) and `corner` (0) are shares of the radius too.",
+        "`start` and `end` are angles in degrees clockwise from the top. A gauge is one slice with a `total` to measure it against and a `track` behind it: `start={-110} end={110} total={100} track`.",
+        "`label` writes each slice's value, or what your function returns, such as its `share` as a percentage; return nothing for slices too thin to hold it. `labelAt=\"outside\"` puts the labels around the pie, which shrinks to make room.",
+        "`center` fills the hole and can receive the picked slice, or `null`, to show its value while the pointer is on it.",
+        "`sliceClass(slice)` styles a slice (`fill-…`, `stroke-…`) and `slice(slice)` replaces it with your own SVG, drawn from `slice.path`.",
+        "Six slices or more are easier to compare as horizontal ChartBars.",
+        "`center` is a node, or a function of the picked slice. `label={(slice) => …}` and `slice={(slice) => …}` are render props."
+      ],
+      "importPath": "@marthvon/gibbing-headless-ui/extensions/chart_pie"
+    },
+    {
+      "name": "ChartRule",
+      "summary": "A line across a Chart at one value, such as a goal, an average or today, or a band between two.",
+      "css": "`chart.css`",
+      "props": [
+        {
+          "name": "x",
+          "type": "ChartValue | ChartPair",
+          "required": false
+        },
+        {
+          "name": "y",
+          "type": "ChartValue | ChartPair",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "Content",
+          "required": false
+        },
+        {
+          "name": "labelAt",
+          "type": "\"end\" | \"start\"",
+          "required": false,
+          "default": "\"end\""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "native": false,
+      "example": "<Chart label=\"Visits by day\" data={days} x=\"day\" y=\"visits\">\n  <ChartAxis />\n  <ChartAxis side={ChartSide.BOTTOM} />\n  <ChartRule x={[\"2026-01-05\", \"2026-01-08\"]} label=\"Sale\" className=\"bg-amber-200/50\" />\n  <ChartLine />\n  <ChartRule y={600} label=\"Goal\" className=\"border-emerald-600\" />\n</Chart>",
+      "notes": [
+        "`y` draws it across at a value and `x` from top to bottom at a category, a number or a date. A pair makes a band: `x={[\"2026-02-10\", \"2026-02-24\"]}`.",
+        "A number or date outside the data widens the scale, so a goal is always in view.",
+        "A text in `label` stands beside the line at its end, or at its start with `labelAt=\"start\"`: the right or left end of a `y` rule, the top or bottom of an `x` rule. Your own markup goes inside the rule and places itself, with classes such as `absolute end-0 bottom-1`.",
+        "Border and background classes restyle it: `border-solid border-emerald-600`, `border-t-4 border-dotted`, or `bg-amber-200/50` for a band. `--chart-rule`, `--chart-rule-width` (1.5px) and `--chart-rule-fill` do the same from outside.",
+        "Write it before the marks to keep it behind them, after them to draw it on top. In a `polar` chart a `y` rule is a ring and an `x` rule a ray, which take `stroke-…` classes instead.",
+        "`label` is a string or a function."
+      ],
+      "importPath": "@marthvon/gibbing-headless-ui/extensions/chart_rule"
+    },
+    {
+      "name": "ChartTooltip",
+      "summary": "A card beside the marks the pointer, finger or keyboard has picked in a Chart. It lists their values, or shows your own markup.",
+      "css": "`chart.css`",
+      "props": [
+        {
+          "name": "preset",
+          "type": "ChartTooltipPreset",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "cardClass",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode | ((active: ChartActive<T>) => ReactNode)",
+          "required": false
+        }
+      ],
+      "native": false,
+      "example": "<Chart label=\"Sales by month\" data={months} x=\"month\" y=\"sales\">\n  <ChartAxis />\n  <ChartAxis side={ChartSide.BOTTOM} />\n  <ChartBars />\n  <ChartTooltip preset={ChartTooltipPreset.TOP} cardClass=\"bg-zinc-900 text-white\">\n    {({ heading, marks: [{ row, label }] }) => <p>{heading}: <b>{label}</b> from {row.orders} orders</p>}\n  </ChartTooltip>\n</Chart>",
+      "notes": [
+        "Without content it shows the heading (the category or date) and each mark's colour, value and series. Your own content receives `{ value, heading, marks }`; each mark's `row` is your data, so the card can hold a picture, a table or another Chart.",
+        "`preset` is TOP (above the marks), SIDE (beside them) or FOLLOW (with the pointer). Left out, it goes beside lines and horizontal bars and above everything else. It turns to the other side when there is no room.",
+        "It opens in the top layer, so nothing clips or covers it, and takes no `zIndex`.",
+        "The pointer passes through it, so keep links and buttons out of it: open a dialog or a DropdownB from Chart's select callback instead. Screen readers hear the picked marks from the chart itself, not from the card.",
+        "`cardClass` styles the card and `className` the layer that places it. `--chart-tooltip` and `--chart-tooltip-text` colour it. A Chart inside the card needs its own `palette`.",
+        "The content is a node or a function of what is picked: `{({ heading, marks }) => …}`."
+      ],
+      "importPath": "@marthvon/gibbing-headless-ui/extensions/chart_tooltip"
+    },
+    {
+      "name": "ChartTreemap",
+      "summary": "A treemap in a Chart: tiles that fill the plot, each as large as its value.",
+      "css": "`chart.css`",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "y",
+          "type": "ChartSpan<T>",
+          "required": false
+        },
+        {
+          "name": "data",
+          "type": "readonly T[]",
+          "required": false
+        },
+        {
+          "name": "x",
+          "type": "ChartSpan<T>",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "color",
+          "type": "ChartColor<T>",
+          "required": false
+        },
+        {
+          "name": "quiet",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "transition",
+          "type": "ChartTransition",
+          "required": false
+        },
+        {
+          "name": "colorBy",
+          "type": "ChartField<T>",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "boolean | ((tile: ChartMark<T>) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "tile",
+          "type": "((tile: ChartMark<T>) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "tileClass",
+          "type": "((tile: ChartMark<T>) => string | undefined)",
+          "required": false
+        }
+      ],
+      "native": false,
+      "example": "<Chart label=\"Storage by folder\" data={files} x=\"name\" y=\"size\" yFormat={(size) => `${size} GB`} palette={ChartPalette.HUES}>\n  <ChartLegend toggle />\n  <ChartTreemap colorBy=\"kind\" label />\n  <ChartTooltip />\n</Chart>",
+      "notes": [
+        "`x` names the tiles and `y` sets their area, the largest first. `colorBy` groups the tiles into blocks of one colour, each with a legend entry and a toggle.",
+        "`label` writes each tile's name, clipped to the tile, or what your function returns. `tileClass(tile)` styles a tile and `tile(tile)` replaces it with your own element.",
+        "In a tile's mark `heading` is the tile's name, `name` its group and `share` its part of the whole.",
+        "`--chart-gap` (2px) parts the tiles and `--chart-radius` rounds them.",
+        "`label={(tile) => …}` and `tile={(tile) => …}` are render props."
+      ],
+      "importPath": "@marthvon/gibbing-headless-ui/extensions/chart_treemap"
+    },
+    {
       "name": "ClearAction",
       "summary": "A ready-made clear (×) button for a Textbox's `action` slot. It empties the field, keeps focus in it and hides itself while the field is empty.",
       "css": "`textbox.action.css`",
@@ -989,6 +2232,102 @@
       "importPath": "@marthvon/gibbing-headless-ui/extensions/clear_action"
     },
     {
+      "name": "ColorPicker",
+      "summary": "A colour picker: a saturation and brightness pad, a hue slider, an optional opacity slider, optional swatches and a hex text box of your own. The value is a hex string.",
+      "css": "`color_picker.css`, `slider.css`, plus the stylesheet of the Textbox you pass as `field`",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "alpha",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "name": "swatches",
+          "type": "readonly string[]",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "formId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "padLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Saturation and brightness\""
+        },
+        {
+          "name": "hueLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Hue\""
+        },
+        {
+          "name": "alphaLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Opacity\""
+        },
+        {
+          "name": "fieldLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Hex\""
+        },
+        {
+          "name": "padText",
+          "type": "((saturation: number, brightness: number) => string)",
+          "required": false,
+          "default": "describePad"
+        },
+        {
+          "name": "field",
+          "type": "((input: ColorInput) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "onChange",
+          "type": "((value: string) => void)",
+          "required": false
+        }
+      ],
+      "native": false,
+      "example": "<ColorPicker label=\"Accent\" value={accent} onChange={setAccent} />\n\n<ColorPicker label=\"Label colour\" value={colour} onChange={setColour} alpha swatches={[\"#ef4444\", \"#f59e0b\", \"#10b981\", \"#3b82f6\"]}\n  field={(input) => <TextboxB {...input} />} />",
+      "notes": [
+        "`value` is a hex string: `#rrggbb`, or `#rrggbbaa` with `alpha`, which adds the opacity slider. Short forms (`#abc`, `#abcd`) are read too; changes report the full form. The hue is kept while the colour is grey or black, so the hue slider never jumps back to red.",
+        "Drag on the pad, or focus its marker and use the keys: Left and Right change the saturation, Up and Down the brightness, Shift makes the steps 10%, Home and End set no and full saturation, Page Up and Page Down step the brightness. The hue and opacity are Sliders and take the arrow keys too.",
+        "`swatches` is a list of hex colours shown as buttons; the one matching the value is pressed (`aria-pressed`).",
+        "`field` renders a hex box: spread the props it receives onto TextboxA, B or C. A valid hex applies as soon as it is typed; leaving the box rewrites it in full.",
+        "`name` adds a hidden input carrying the hex, for forms.",
+        "`padLabel`, `hueLabel`, `alphaLabel` and `fieldLabel` name the parts for screen readers (English defaults); `padText(saturation, brightness)` words the pad's value.",
+        "To open it from a button, put it in a DropdownB's `menu`.",
+        "`onChange(value)` fires on every change, drags included."
+      ],
+      "importPath": "@marthvon/gibbing-headless-ui/color_picker"
+    },
+    {
       "name": "Combobox",
       "summary": "A text box that filters a list as you type (autocomplete). Options are a fixed list filtered by label, or an async lookup such as an API call; you render the text box.",
       "css": "`combobox.css`, `dropdown.b.css`, `spinner.css`, plus the stylesheet of the Textbox you pass as `field`",
@@ -1005,7 +2344,7 @@
         },
         {
           "name": "value",
-          "type": "string",
+          "type": "string | readonly string[]",
           "required": false,
           "default": "\"\""
         },
@@ -1053,6 +2392,11 @@
           "required": true
         },
         {
+          "name": "lead",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
           "name": "option",
           "type": "((option: T, active: boolean) => ReactNode)",
           "required": false
@@ -1086,7 +2430,10 @@
         "`minLength` keeps the list closed until enough characters are typed. Picking an option fills the text box with its label and calls `onChange(value, option)`; `value` marks the selected option.",
         "While a lookup runs, the current results stay visible and `loading` renders at the bottom of the list (default: \"Loading\" and a Spinner). `empty(query)` replaces \"No matches\"; `failure(error, retry)` replaces the error line, and only a custom `failure` adds a Retry.",
         "`option(option, active)` renders each row. Arrow keys move through the list, Enter picks, Escape closes it without closing a surrounding dialog.",
-        "The list is a DropdownB anchored to the text box: it opens in the top layer, so no scroll container or dialog can clip it, matches the box's width, and flips to the other side when there is no room. `preset={DropdownBPreset.TOP}` opens it above."
+        "The list is a DropdownB anchored to the text box: it opens in the top layer, so no scroll container or dialog can clip it, matches the box's width, and flips to the other side when there is no room. `preset={DropdownBPreset.TOP}` opens it above.",
+        "`value` can be a list of values instead: the list then takes several picks (`aria-multiselectable`), marks every option in it, and stays open after a pick, clearing what was typed. `onChange(value, option)` reports the option picked; add it to your list, or take it out when it was already there. MultiSelect does this for you and shows the picks as chips.",
+        "`lead` renders inside the box before the typed text, such as chips, an icon or a prefix. It reaches the Textbox through the props `field` spreads, so pass it on with them.",
+        "Only the text box drives the list. Focus and keys in other controls inside the box, such as an action button or a chip's remove button, leave it alone."
       ],
       "importPath": "@marthvon/gibbing-headless-ui/combobox"
     },
@@ -1590,6 +2937,434 @@
       "importPath": "@marthvon/gibbing-headless-ui/date_picker_input"
     },
     {
+      "name": "DateRangePicker",
+      "summary": "An always-visible Calendar that picks a range of dates with two clicks on one month view. Values are `{ from, to }` ISO dates (`YYYY-MM-DD`).",
+      "css": "`daterangepicker.css`, `calendar.css`",
+      "props": [
+        {
+          "name": "value",
+          "type": "DateRange",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "preset",
+          "type": "CalendarPreset",
+          "required": false,
+          "default": "CalendarPreset.LEFT"
+        },
+        {
+          "name": "nav",
+          "type": "CalendarNav",
+          "required": false,
+          "default": "CalendarNav.AFTER"
+        },
+        {
+          "name": "transition",
+          "type": "CalendarTransition",
+          "required": false,
+          "default": "CalendarTransition.SLIDE"
+        },
+        {
+          "name": "weekStart",
+          "type": "CalendarWeekday",
+          "required": false
+        },
+        {
+          "name": "outsideDays",
+          "type": "boolean",
+          "required": false,
+          "default": "true"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "headingClass",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "monthTextClass",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "todayTextClass",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "weekdayClass",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "gridClass",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "cellClass",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "dayClass",
+          "type": "((day: CalendarDay, part: CalendarDayPart) => string | false | null | undefined)",
+          "required": false
+        },
+        {
+          "name": "dayTextClass",
+          "type": "((day: CalendarDay) => string | false | null | undefined)",
+          "required": false
+        },
+        {
+          "name": "weekdayTextClass",
+          "type": "((weekday: WeekdayCtx) => string | false | null | undefined)",
+          "required": false
+        },
+        {
+          "name": "rangeClass",
+          "type": "((day: CalendarDay, mark: DateRangeMark) => string | false | null | undefined)",
+          "required": false,
+          "default": "rangeDayClass"
+        },
+        {
+          "name": "days",
+          "type": "CalendarDays<R>",
+          "required": false
+        },
+        {
+          "name": "onInput",
+          "type": "((range: DateRange) => void)",
+          "required": false
+        },
+        {
+          "name": "onChange",
+          "type": "((range: DateRange) => void)",
+          "required": false
+        },
+        {
+          "name": "prev",
+          "type": "ReactNode",
+          "required": false,
+          "default": "\"‹\""
+        },
+        {
+          "name": "next",
+          "type": "ReactNode",
+          "required": false,
+          "default": "\"›\""
+        },
+        {
+          "name": "today",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "heading",
+          "type": "((ctx: HeadingCtx) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "monthPicker",
+          "type": "((picker: CalendarPickerProps) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "yearPicker",
+          "type": "((picker: CalendarPickerProps) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "weekday",
+          "type": "((ctx: WeekdayCtx) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "day",
+          "type": "((day: CalendarDay) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "dayMini",
+          "type": "((day: CalendarDay) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "reminder",
+          "type": "((reminder: R, day: CalendarDay) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "reminderMini",
+          "type": "((reminder: R, day: CalendarDay) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false
+        }
+      ],
+      "native": false,
+      "example": "<DateRangePicker label=\"Stay\" value={stay} onChange={setStay} />",
+      "notes": [
+        "The first click picks one end and the second the other, in either order: the earlier date becomes `from`. In between, the pointer or keyboard focus previews the range, and Escape cancels it. A click after a finished range starts a new one; clicking the same day twice picks a one-day range.",
+        "It draws one Calendar month view and passes on `locale`, `preset`, `nav`, `transition`, `weekStart`, `outsideDays`, `days`, `monthTextClass`, `todayTextClass`, `dayClass`, `dayTextClass`, `weekdayTextClass`, the class props and the render props (`heading`, `monthPicker`, `yearPicker`, `weekday`, `day`, `dayMini`, `reminder`, `reminderMini`, `prev`, `next`, `today`). It switches between the mini month and the full grid by its width, like Calendar. See Calendar for `CalendarDay`.",
+        "Both ends are Calendar's `selected` dates, filled with `--calendar-selected`. The band between them is a class on each day's cell from `rangeClass(day, mark)`, called for every day with a `DateRangeMark`: `inRange` (the date is in the range, ends included; hidden outside days never are), `start`, `end`, and `preview` (one end is picked and the range runs to the day under the pointer or focus). It returns a class string, or `false`, `null` or `undefined` for none, and is joined with your `dayClass`. The default returns frontail's `daterange-day`, `daterange-start`, `daterange-end` and `daterange-preview`: a band at the height of the numbers in the mini month, half a cell wide at each end, the whole cell in the full grid, and a ring on the previewed end; `--daterange-band` sets its colour. Pass your own to draw any look with Tailwind classes, e.g. `rangeClass={(day, mark) => mark.inRange && (mark.start || mark.end ? \"bg-rose-200\" : \"bg-rose-50\")}`; the default classes are then left out.",
+        "Outside days are shown, as in Calendar, so a range that runs into the next or previous month carries on across them; `outsideDays={false}` leaves them out and they are never in range.",
+        "A date whose `days` options carry its own click handler runs that handler and becomes neither end: use it to refuse booked or closed days and say why. A range can still span such a date.",
+        "Children render in a footer below the calendar, such as preset buttons that set `value`.",
+        "`onInput(range)` fires on every click, with `to` empty after the first, and with the previous range when Escape cancels; `onChange(range)` fires once both ends are picked. Without `value` it keeps its own range. Setting `value` to a different range while one end is picked cancels the pick."
+      ],
+      "importPath": "@marthvon/gibbing-headless-ui/date_range_picker"
+    },
+    {
+      "name": "DateRangePickerInput",
+      "summary": "A text box that opens a DateRangePicker in a DropdownB popover. The box shows and accepts both dates, `from` then `to`, in the pattern set by `format` joined by `separator`; keystrokes that cannot lead to real dates are rejected.",
+      "css": "`daterangepicker.css`, `calendar.css`, `dropdown.b.css` and the stylesheet of the Textbox you pass as `field`",
+      "props": [
+        {
+          "name": "value",
+          "type": "DateRange",
+          "required": false
+        },
+        {
+          "name": "formId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "required": false,
+          "default": "\"YYYY-MM-DD\""
+        },
+        {
+          "name": "separator",
+          "type": "string",
+          "required": false,
+          "default": "\" – \""
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "headingClass",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "monthTextClass",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "todayTextClass",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "gridClass",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "cellClass",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "weekdayClass",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "dayClass",
+          "type": "((day: CalendarDay, part: CalendarDayPart) => string | false | null | undefined)",
+          "required": false
+        },
+        {
+          "name": "dayTextClass",
+          "type": "((day: CalendarDay) => string | false | null | undefined)",
+          "required": false
+        },
+        {
+          "name": "weekdayTextClass",
+          "type": "((weekday: WeekdayCtx) => string | false | null | undefined)",
+          "required": false
+        },
+        {
+          "name": "rangeClass",
+          "type": "((day: CalendarDay, mark: DateRangeMark) => string | false | null | undefined)",
+          "required": false,
+          "default": "rangeDayClass"
+        },
+        {
+          "name": "pickerClass",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "menuClass",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "preset",
+          "type": "DropdownBPreset",
+          "required": false,
+          "default": "DropdownBPreset.BOTTOM"
+        },
+        {
+          "name": "calendarPreset",
+          "type": "CalendarPreset",
+          "required": false,
+          "default": "CalendarPreset.LEFT"
+        },
+        {
+          "name": "nav",
+          "type": "CalendarNav",
+          "required": false,
+          "default": "CalendarNav.AFTER"
+        },
+        {
+          "name": "transition",
+          "type": "CalendarTransition",
+          "required": false,
+          "default": "CalendarTransition.SLIDE"
+        },
+        {
+          "name": "weekStart",
+          "type": "CalendarWeekday",
+          "required": false
+        },
+        {
+          "name": "outsideDays",
+          "type": "boolean",
+          "required": false,
+          "default": "true"
+        },
+        {
+          "name": "days",
+          "type": "CalendarDays<R>",
+          "required": false
+        },
+        {
+          "name": "onInput",
+          "type": "((range: DateRange) => void)",
+          "required": false
+        },
+        {
+          "name": "onChange",
+          "type": "((range: DateRange) => void)",
+          "required": false
+        },
+        {
+          "name": "prev",
+          "type": "ReactNode",
+          "required": false,
+          "default": "\"‹\""
+        },
+        {
+          "name": "next",
+          "type": "ReactNode",
+          "required": false,
+          "default": "\"›\""
+        },
+        {
+          "name": "today",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "heading",
+          "type": "((ctx: HeadingCtx) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "monthPicker",
+          "type": "((picker: CalendarPickerProps) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "yearPicker",
+          "type": "((picker: CalendarPickerProps) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "weekday",
+          "type": "((ctx: WeekdayCtx) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "day",
+          "type": "((day: CalendarDay) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "dayMini",
+          "type": "((day: CalendarDay) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "reminder",
+          "type": "((reminder: R, day: CalendarDay) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "reminderMini",
+          "type": "((reminder: R, day: CalendarDay) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "field",
+          "type": "(input: DateInput) => ReactNode",
+          "required": true
+        }
+      ],
+      "native": false,
+      "example": "<DateRangePickerInput label=\"Stay\" formId=\"booking\" value={stay} onChange={setStay} field={(input) => <TextboxB {...input} />} />",
+      "notes": [
+        "`field` is required: it renders the text box, so only the Textbox you choose ends up in your bundle. Spread the props it receives onto it, exactly like DatePickerInput's `field` (the same `DateInput` type).",
+        "The popup opens when the box is focused or clicked. The first click on a day writes the start and the separator into the box, and the popup stays open; the second click fills in the other end, in date order, and closes it. Escape cancels a pick in progress first and closes the popup when none is; leaving the field closes it too and drops a pick in progress. Focus stays in the box while you click days.",
+        "`format` (default `\"YYYY-MM-DD\"`) is the pattern of each date and `separator` (default `\" – \"`) the text between them, e.g. `format=\"DD.MM.YYYY\" separator=\" to \"`. The separators are inserted as you type, including `separator` once the first date is complete, so typing sixteen digits fills both dates; typing a separator yourself is ignored. A keystroke is refused unless both dates can still be real dates. On blur two typed dates are put in order and committed, an empty box commits an empty range, and anything incomplete reverts.",
+        "Values are `{ from, to }` ISO dates whatever the `format`. `onChange` fires when a range is picked or typed.",
+        "The popup is as wide as DatePickerInput's, narrower than 30rem, so its calendar is the mini month. `rangeClass` and `outsideDays` are DateRangePicker's; `rangeClass` draws the band (see DateRangePicker). `calendarPreset` is the calendar's `preset`, because `preset` places the popover (`DropdownBPreset.TOP` opens it above; it flips when there is no room). `menuClass` styles the popover and `pickerClass` the picker inside it. `days`, `nav`, `transition`, `weekStart`, the text-class functions, `monthPicker`, `yearPicker`, `today` and the other render props reach the calendar unchanged."
+      ],
+      "importPath": "@marthvon/gibbing-headless-ui/date_range_picker_input"
+    },
+    {
       "name": "Digitbox",
       "summary": "One box per character for verification codes. Focus moves to the next box as the user types.",
       "css": "`digitbox.css`",
@@ -1985,8 +3760,10 @@
         "Values snap to `min + n × step` (default step 1) and are rounded to the step's decimals.",
         "`labelPos=\"o\"` shows the values outside the bar in fixed-width labels; `\"i\"` shows them inside the thumbs.",
         "`labelParse` formats the shown value, e.g. `(n) => `$${n}``.",
-        "The current value is `\"min,max\"` on the hidden input (the ref).",
-        "`onChange` receives that string when a drag ends."
+        "The current value is `\"min,max\"` on the hidden input (the ref). It is empty until a thumb first moves, so read an empty value as the full range.",
+        "Pressing or tapping the track moves the nearest thumb there, and the same press can go on dragging it. A thumb never reaches or passes the other: moves that would are ignored.",
+        "Touch: each thumb follows the finger that took it, so two fingers can move both thumbs at once. A swipe up or down that starts on the track scrolls the page and leaves the values alone; keep `touch-pan-y` if you replace the track's styles.",
+        "`onInput` fires while a thumb moves. `onChange` receives the `\"min,max\"` string when a drag, press or tap ends."
       ],
       "importPath": "@marthvon/gibbing-headless-ui/dual_slider"
     },
@@ -2359,6 +4136,7 @@
       "example": "<GridView className=\"h-96\" cardClass=\"rounded-lg\" childrens={Object.fromEntries(photos.map((photo) => [photo.id, <img src={photo.url} alt=\"\" className=\"rounded-lg\" />]))} />",
       "notes": [
         "Columns follow the container width (1 below 28rem, up to 7 when very wide); `columns` forces a count.",
+        "For a long grid, `cardClass=\"lazy-paint\"` (frontail) lets the browser skip drawing off-screen tiles while they stay in the page; see LongList for what it clips.",
         "`childrens` is a record of key → node.",
         "`onScrollEnd` fires when the user scrolls to the bottom, for infinite loading."
       ],
@@ -2420,6 +4198,162 @@
         "`loader` paints a bar that fills over `timeout` seconds and restarts on every slide change; `fill_color` colours the bar and `empty_color` the track; `preset` (LoaderPreset, LINEAR by default) picks the loader style. Clicking it pauses or resumes autoplay."
       ],
       "importPath": "@marthvon/gibbing-headless-ui/image_carousel"
+    },
+    {
+      "name": "ImageCropper",
+      "summary": "A crop box over an image, moved and resized with a pointer or the arrow keys, free or locked to an aspect ratio. The `crop` module cuts the image to the crop.",
+      "css": "`image_cropper.css`",
+      "props": [
+        {
+          "name": "src",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "alt",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "crop",
+          "type": "CropArea | undefined",
+          "required": true
+        },
+        {
+          "name": "aspect",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "minSize",
+          "type": "number",
+          "required": false,
+          "default": "0.05"
+        },
+        {
+          "name": "preset",
+          "type": "ImageCropperPreset",
+          "required": false,
+          "default": "ImageCropperPreset.RECT"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "messages",
+          "type": "Partial<CropMessages>",
+          "required": false
+        },
+        {
+          "name": "onChange",
+          "type": "(crop: CropArea) => void",
+          "required": true
+        }
+      ],
+      "native": false,
+      "example": "const [crop, setCrop] = useState<CropArea>();\n<ImageCropper src={photoUrl} alt=\"Your photo\" crop={crop} onChange={setCrop} aspect={1} preset={ImageCropperPreset.ROUND} />\n<button type=\"button\" className=\"field-box w-auto\" onClick={async () => crop && upload(await cropImage(photoUrl, crop, { width: 256 }))}>Save</button>",
+      "notes": [
+        "`crop` is `{ x, y, width, height }` in fractions of the image (0 to 1), so it holds for any size the image is shown at and for the full-size file. Until there is one, the box starts centred over 80% of the image; set `crop` back to undefined to centre it again.",
+        "`aspect` locks the box to a width-to-height ratio in pixels, such as `1` or `16 / 9`; changing it refits the box around its centre. Leave it out for a free crop. `minSize` (0.05) is the smallest fraction of the image's width and height the box may shrink to.",
+        "Drag the box to move it and a corner or an edge to resize it. The box and each corner take focus: the arrow keys move the box or resize from that corner by 1% of the image, 10% with Shift, and Escape puts back a crop while it is being dragged. The thirds grid shows while dragging or with keyboard focus.",
+        "`preset={ImageCropperPreset.ROUND}` shades a circle, for avatars; pair it with `aspect={1}`. The crop itself stays a rectangle, so show the result with `rounded-full`. The image is at most `--image-cropper-max-height` (70vh) tall and never wider than its container.",
+        "The texts screen readers hear are English by default; `messages` replaces any of `box`, `handle(corner)` and `value(crop)`.",
+        "From the `crop` module, `cropImage(src, crop, { type?, quality?, width?, height? })` resolves to a Blob of the cropped image. An image from another origin needs CORS headers, or the browser refuses to export it. `cropPixels(crop, naturalWidth, naturalHeight)` gives whole pixels to send to a server instead, and `cropPreview(crop)` gives `backgroundSize` and `backgroundPosition` for a live preview of the crop as a background image.",
+        "`crop` is controlled and required, `undefined` until the image loads: `onChange(crop)` reports the starting crop and every move or resize."
+      ],
+      "importPath": "@marthvon/gibbing-headless-ui/image_cropper"
+    },
+    {
+      "name": "LongList",
+      "summary": "A list that stays fast when long: every item stays in the page while the browser skips drawing the ones off screen. It can load more as its end nears, showing your skeleton until the items arrive.",
+      "css": "`long_list.css`",
+      "props": [
+        {
+          "name": "items",
+          "type": "readonly T[]",
+          "required": false,
+          "default": "NONE"
+        },
+        {
+          "name": "itemKey",
+          "type": "((item: T, index: number) => string | number)",
+          "required": false,
+          "default": "(_item, index) => index"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "preset",
+          "type": "LongListPreset",
+          "required": false,
+          "default": "LongListPreset.VERTICAL"
+        },
+        {
+          "name": "load",
+          "type": "((loaded: readonly T[]) => false | LongListChunk<T> | null | undefined)",
+          "required": false
+        },
+        {
+          "name": "threshold",
+          "type": "number",
+          "required": false,
+          "default": "400"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "listClass",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "itemClass",
+          "type": "string | ((item: T) => string | false | null | undefined)",
+          "required": false
+        },
+        {
+          "name": "item",
+          "type": "(item: T, index: number) => ReactNode",
+          "required": true
+        },
+        {
+          "name": "failure",
+          "type": "((error: unknown, retry: () => void) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "end",
+          "type": "Content",
+          "required": false
+        },
+        {
+          "name": "empty",
+          "type": "Content",
+          "required": false
+        }
+      ],
+      "native": false,
+      "example": "<LongList key={query} label=\"Orders\" className=\"h-96 overflow-y-auto\" itemKey={(order) => order.id}\n  load={(loaded) => ({ skeleton: <OrderSkeleton rows={20} />, items: fetchOrders(query, loaded.length, 20) })}\n  item={(order) => <OrderRow order={order} />} end=\"No more orders\" />",
+      "notes": [
+        "Every item stays in the page, so find-in-page, anchor links, tab order and screen readers keep working; nothing is unmounted as you scroll. Each item is drawn with `content-visibility: auto`, so the browser skips laying out and painting items far off screen. Until an item has been drawn once it reserves `--lazy-paint-height` (4rem) and, in a horizontal list, `--lazy-paint-width` (16rem); after that the browser remembers its real size. Set them near your real item size so the scrollbar barely moves.",
+        "`content-visibility` clips whatever overflows an item, so a Tooltip or a Dropdown inside one is cut off; DropdownB and everything built on it open in the top layer and are not. Safari supports it from version 18; older browsers draw every item, like a plain list. `itemClass=\"[content-visibility:visible]\"` turns it off.",
+        "`load(loaded)` is called when the end of the list comes within `threshold` px (400) of the screen, with every item shown so far: `items` followed by what earlier calls returned. Return `{ skeleton, items }`: the skeleton renders at the end of the list straight away and the promise's items replace it when it resolves. It asks again while the end is still in view, so a short first page is topped up. Return `null`, `undefined` or `false`, or resolve an empty list, when there is nothing more, and it stops asking. The list is `aria-busy` while a chunk loads.",
+        "A rejected promise stops loading. `failure(error, retry)` then renders after the list; calling `retry` asks again. Without `failure` nothing is shown, so catch errors in your promise to handle them another way.",
+        "`items` renders first and stays yours; what `load` returns is kept by the list. To start over, for a new search for example, remount the list (see the example).",
+        "`item(entry, index)` renders each item inside an `li`. `itemKey(entry, index)` keys them; the index is the default, which suits a list that only grows at its end. `end` and `empty` are opt-in text for when there is nothing more to load, shown after the items or instead of them.",
+        "Vertical lists scroll with the page or with any parent that has a height and `overflow-y-auto`. `LongListPreset.HORIZONTAL` lays the items in a row; give the list or a parent a width and `overflow-x-auto`. `--long-list-gap` (0.5rem) spaces the items.",
+        "frontail's `lazy-paint` utility (in `utilities/layouts.css`) applies the same `content-visibility` to any element, such as SmartGridView's or GridView's tiles through `cardClass`. Table rows cannot use it.",
+        "`skeleton` is any node, such as `<OrderSkeleton rows={20} />`. Remount with `key={query}` to start over."
+      ],
+      "importPath": "@marthvon/gibbing-headless-ui/long_list"
     },
     {
       "name": "Modal",
@@ -2505,7 +4439,7 @@
         "`trigger` is a string, rendered as a button-styled label, or your own element, which receives the checkbox id; put a `<label for={id}>` in it. Without a trigger, open it from anywhere with `<label for={id}>` and your own `id`, or with `open`.",
         "The backdrop, the ✕ and Escape close it. `close` takes a string or your own element (it receives the id); return nothing from it to drop the ✕.",
         "`preset` (ModalPreset) places it: CENTER by default, or TOP_LEFT, TOP_MIDDLE, TOP_RIGHT, CENTER_LEFT, CENTER_RIGHT, BOTTOM_LEFT, BOTTOM_MIDDLE, BOTTOM_RIGHT.",
-        "Opening moves focus into the dialog and closing returns it to whatever opened it. The page behind stops scrolling while any modal is open.",
+        "Opening moves focus into the dialog, onto the element marked `autofocus` (`autoFocus` in React) when there is one, and closing returns it to whatever opened it. Pair `autofocus` with `mount=\"shown\"` (or `\"lazy\"` in Svelte), so the element is not focused while the dialog is closed. The page behind stops scrolling while any modal is open.",
         "While it is open, the dialog takes focus back when your content removes the element that had it (a Retry button swapped for a spinner, say), so Escape and Tab keep working; it never pulls focus back from something outside the dialog that the user moved to.",
         "`open` opens or closes it from code and `onToggle` reports every change, for example to close it after a form submits.",
         "`modalClass` styles the dialog box, `wrapperClass` the full-screen layer that positions it, and `backdropClass` the backdrop (e.g. `backdrop-blur-sm`; set `--tw-modal-tint` for its colour).",
@@ -2514,6 +4448,118 @@
         "`children` is your content, or a function that receives `open`."
       ],
       "importPath": "@marthvon/gibbing-headless-ui/modal"
+    },
+    {
+      "name": "MultiSelect",
+      "summary": "A Combobox that keeps several picks, shown as removable chips inside the text box. With options that offer the typed text, it is a tag input.",
+      "css": "`multiselect.css`, `combobox.css`, `dropdown.b.css`, `spinner.css`, plus the stylesheet of the Textbox you pass as `field`",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "options",
+          "type": "ComboSource<T>",
+          "required": true
+        },
+        {
+          "name": "value",
+          "type": "readonly T[]",
+          "required": false,
+          "default": "NONE"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "formId",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "preset",
+          "type": "DropdownBPreset",
+          "required": false,
+          "default": "DropdownBPreset.BOTTOM"
+        },
+        {
+          "name": "delay",
+          "type": "number",
+          "required": false,
+          "default": "250"
+        },
+        {
+          "name": "minLength",
+          "type": "number",
+          "required": false,
+          "default": "0"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "listClass",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "optionClass",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "field",
+          "type": "(input: ComboInput) => ReactNode",
+          "required": true
+        },
+        {
+          "name": "chip",
+          "type": "((option: T, remove: () => void) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "option",
+          "type": "((option: T, active: boolean) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
+          "name": "empty",
+          "type": "((query: string) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "failure",
+          "type": "((error: unknown, retry: () => void) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "onChange",
+          "type": "((value: T[]) => void)",
+          "required": false
+        }
+      ],
+      "native": false,
+      "example": "<MultiSelect label=\"Fruits\" options={fruits} value={picked} onChange={setPicked} name=\"fruits\"\n  field={(input) => <TextboxB {...input} />} />",
+      "notes": [
+        "It is a Combobox with a list `value`: `options`, `delay`, `minLength`, `preset`, `option`, `loading`, `empty`, `failure` and the class props work as they do there, and `field` is required in the same way: spread its props onto TextboxA, B or C. They include `lead`, which puts the chips in the box.",
+        "`value` holds the picked options themselves (`{ value, label }`), so chips keep their labels even when the options come from an API. Picking an option adds it, picking it again removes it, and the list stays open for the next pick.",
+        "`chip(option, remove)` replaces the default chip, the label and a ✕ button named \"Remove\" plus the label. Call `remove` to drop it; focus then returns to the text box. Backspace in an empty text box removes the last chip.",
+        "For tags, return the typed text as an option from `options`, e.g. `(query) => query ? [{ value: query, label: query }, ...matches(query)] : all`.",
+        "`name` adds a hidden input for each picked value, so a surrounding form submits them.",
+        "`onChange(value)` reports the new list; pass it back as `value`."
+      ],
+      "importPath": "@marthvon/gibbing-headless-ui/multi_select"
     },
     {
       "name": "OffsetPaginationA",
@@ -2706,8 +4752,8 @@
     },
     {
       "name": "Panel",
-      "summary": "A drawer over your content that the user drags to resize, from the top, bottom, left or right.",
-      "css": "`panel.css` and frontail utilities `layouts.css`",
+      "summary": "A pane the user drags to resize, from the top, bottom, left or right: a sheet over your content, or a split pane beside it.",
+      "css": "`panel.css`",
       "props": [
         {
           "name": "children",
@@ -2723,6 +4769,12 @@
           "name": "preset",
           "type": "PanelPreset",
           "required": true
+        },
+        {
+          "name": "layout",
+          "type": "PanelLayout",
+          "required": false,
+          "default": "PanelLayout.OVERLAY"
         },
         {
           "name": "dragClass",
@@ -2741,7 +4793,7 @@
         },
         {
           "name": "ratio",
-          "type": "(number | \"<\" | \"<=\" | \"x\")[]",
+          "type": "(number | \"x\" | \"<\" | \"<=\")[]",
           "required": false,
           "default": "[0,'<=','x','<=',1.0]"
         },
@@ -2752,9 +4804,11 @@
         }
       ],
       "native": false,
-      "example": "<div className=\"relative h-96\">\n  <Panel preset={PanelPreset.BOTTOM} default_ratio=\"40%\" modalClass=\"bg-white\" modal={<p className=\"p-4\">Details</p>}>\n    <main className=\"h-full p-4\">Main content</main>\n  </Panel>\n</div>",
+      "example": "<div className=\"relative h-96\">\n  <Panel preset={PanelPreset.BOTTOM} default_ratio=\"40%\" modalClass=\"bg-white\" modal={<p className=\"p-4\">Details</p>}>\n    <main className=\"h-full p-4\">Main content</main>\n  </Panel>\n</div>\n\n<div className=\"h-96\">\n  <Panel preset={PanelPreset.LEFT} layout={PanelLayout.SPLIT} default_ratio=\"30%\" modalClass=\"bg-white\" modal={<nav className=\"p-4\">Files</nav>}>\n    <main className=\"h-full overflow-auto p-4\">Editor</main>\n  </Panel>\n</div>",
       "notes": [
         "Put it in a positioned parent with a fixed height; it fills it.",
+        "`layout` decides how the pane meets your content, by CSS alone: `PanelLayout.OVERLAY` (the default) lays it over the content as a sheet; `PanelLayout.SPLIT` gives it its share of the space and shrinks the content beside it, the border between them acting as a divider; `PanelLayout.AUTO` is a split when the Panel is at least 48rem wide and a sheet when narrower. Dragging, `ratio` and `default_ratio` work the same in every layout.",
+        "For LEFT and TOP the pane comes before the content in the markup, so Tab follows what you see.",
         "`default_ratio` is a CSS size (`\"40%\"`) or the index of a lock point in `ratio`.",
         "`ratio` alternates bounds, comparators and lock points: `[0, \"<=\", 0.25, \"<\", 0.5, \"<=\", 0.75, \"<=\", 1]` snaps to 25% below half and 75% above it; `\"x\"` as a lock point means stay where dropped."
       ],
@@ -4326,6 +6380,79 @@
       "importPath": "@marthvon/gibbing-headless-ui/select.c"
     },
     {
+      "name": "SignaturePad",
+      "summary": "A pad to sign with a mouse, pen or finger. It keeps the strokes as points and draws them as SVG in the text colour; the `signature` module turns them into an SVG or a PNG.",
+      "css": "`signature_pad.css`",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "strokes",
+          "type": "readonly SignatureStroke[]",
+          "required": true
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": false,
+          "default": "600"
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": "200"
+        },
+        {
+          "name": "penWidth",
+          "type": "number",
+          "required": false,
+          "default": "2.5"
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "placeholder",
+          "type": "Content",
+          "required": false
+        },
+        {
+          "name": "controls",
+          "type": "((controls: SignatureControls) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "onChange",
+          "type": "((strokes: SignatureStroke[]) => void)",
+          "required": false
+        }
+      ],
+      "native": false,
+      "example": "<SignaturePad label=\"Signature\" strokes={strokes} onChange={setStrokes} placeholder=\"Sign here\"\n  controls={({ undo, clear, empty }) => (\n    <div className=\"flex gap-2\">\n      <button type=\"button\" className=\"field-box w-auto\" disabled={empty} onClick={undo}>Undo</button>\n      <button type=\"button\" className=\"field-box w-auto\" disabled={empty} onClick={clear}>Clear</button>\n    </div>\n  )} />",
+      "notes": [
+        "`strokes` is a list of strokes, each a list of `[x, y]` points in the pad's own units: `width` × `height` (600 × 200), which also sets its shape. The points do not depend on the size the pad is drawn at, so save them as JSON and show them again at any size.",
+        "A stroke is added when the pointer lifts, and a tap leaves a dot. Touch draws straight away instead of scrolling the page. The ink is the text colour (`currentColor`); `penWidth` (2.5) is its width in the pad's units.",
+        "`placeholder` shows while the pad is empty, such as \"Sign here\". `controls({ undo, clear, empty })` renders under the pad; there are no buttons by default.",
+        "`readonly` (`readOnly` in React) shows a saved signature without drawing on it.",
+        "From the `signature` module, `signatureSvg(strokes, { width, height, penWidth?, color?, background? })` returns an SVG document as a string, and `signaturePng(strokes, { …, scale? })` a promise of a PNG Blob, drawn at `scale` (2) times the pad's units. Both use black ink on a transparent background unless told otherwise.",
+        "Drawing needs a pointer. Where a signature is required, offer another way to sign as well, such as typing the name.",
+        "`strokes` is controlled: `onChange(strokes)` fires when a stroke is added, undone or cleared."
+      ],
+      "importPath": "@marthvon/gibbing-headless-ui/signature_pad"
+    },
+    {
       "name": "Slider",
       "summary": "A single-value slider built on a native range input.",
       "css": "`slider.css`",
@@ -4358,6 +6485,11 @@
         },
         {
           "name": "defaultValue",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "value",
           "type": "number",
           "required": false
         },
@@ -4417,8 +6549,8 @@
       "example": "<Slider label=\"Volume\" formId=\"audio\" max={100} defaultValue={40} labelPos=\"r\" onChange={(event) => setVolume(Number(event.currentTarget.value))} />",
       "notes": [
         "`labelPos` is `\"l\"`, `\"r\"` (fixed-width label beside the bar) or `\"i\"` (inside the thumb).",
-        "`defaultValue` sets the start; it is uncontrolled after that, so read changes from the input/change events.",
-        "`labelParse` formats the label."
+        "`defaultValue` sets the start and leaves it uncontrolled, so read changes from the input/change events. `value` makes it controlled instead.",
+        "`label` names the range input for screen readers. `labelParse` formats the shown value, and the input reads it out as its `aria-valuetext`."
       ],
       "importPath": "@marthvon/gibbing-headless-ui/slider"
     },
@@ -4480,6 +6612,7 @@
         "Each tile carries a height ratio (height ÷ width) used for placement.",
         "`columns` fixes the column count; otherwise it adapts to width.",
         "`onScrollEnd` fires within `threshold` px of the bottom; set `loading` while fetching to show `template` placeholders.",
+        "For a long grid, `cardClass=\"lazy-paint\"` (frontail) lets the browser skip drawing off-screen tiles while they stay in the page; see LongList for what it clips.",
         "`images` is a record of key → `[ratio, node]`."
       ],
       "importPath": "@marthvon/gibbing-headless-ui/smart_grid_view"
@@ -4570,6 +6703,109 @@
         "The column key prop is `sortKey` (React reserves `key`)."
       ],
       "importPath": "@marthvon/gibbing-headless-ui/extensions/sort_heading"
+    },
+    {
+      "name": "Sortable",
+      "summary": "A list the user reorders by dragging or with the keyboard; lists that share a `group` trade items, which makes a Kanban board. Dragging is the browser's own drag and drop; Sortable adds the placeholder, the keyboard and the announcements, and each card is yours.",
+      "css": "`sortable.css`",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "items",
+          "type": "readonly T[]",
+          "required": true
+        },
+        {
+          "name": "itemKey",
+          "type": "(item: T) => string | number",
+          "required": true
+        },
+        {
+          "name": "itemLabel",
+          "type": "((item: T) => string)",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "preset",
+          "type": "SortablePreset",
+          "required": false,
+          "default": "SortablePreset.VERTICAL"
+        },
+        {
+          "name": "edge",
+          "type": "number",
+          "required": false,
+          "default": "48"
+        },
+        {
+          "name": "messages",
+          "type": "Partial<SortableMessages<T>>",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "listClass",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "itemClass",
+          "type": "string | ((item: T, index: number) => string | false | null | undefined)",
+          "required": false
+        },
+        {
+          "name": "item",
+          "type": "(item: T, context: SortableItemContext) => ReactNode",
+          "required": true
+        },
+        {
+          "name": "ghost",
+          "type": "((item: T, context: SortableGhostContext) => ReactNode)",
+          "required": false
+        },
+        {
+          "name": "empty",
+          "type": "Content",
+          "required": false
+        },
+        {
+          "name": "onMove",
+          "type": "((move: SortableMove<T>) => void)",
+          "required": false
+        }
+      ],
+      "native": false,
+      "example": "<Sortable label=\"Tasks\" items={tasks} itemKey={(task) => task.id} itemLabel={(task) => task.title}\n  onMove={(move) => setTasks((list) => reorder(list, move))}\n  item={(task, { handle }) => <div {...handle} className=\"rounded-lg border bg-white p-3\">{task.title}</div>} />\n\n<div className=\"flex gap-4 overflow-x-auto\">\n  {COLUMNS.map((column) => (\n    <Sortable key={column.name} label={column.label} name={column.name} group=\"board\" items={board[column.name]}\n      itemKey={(card) => card.id} itemLabel={(card) => card.title} empty=\"No cards\" className=\"w-64 flex-none\" listClass=\"max-h-96 overflow-y-auto\"\n      onMove={(move) => setBoard((lists) => applyMove(lists, move))}\n      item={(card, { handle }) => (\n        <div className=\"flex gap-2 rounded-lg border bg-white p-2\">\n          <span {...handle} aria-label={`Move ${card.title}`}>⠿</span>{card.title}\n        </div>\n      )} />\n  ))}\n</div>",
+      "notes": [
+        "`item(item, context)` renders each card, and Sortable wraps it in an `li`. Spread `context.handle` onto what the user grabs: the whole card, or a grip inside it. It carries `data-sortable-handle`, `draggable`, `tabindex`, `role=\"button\"`, `aria-pressed` while picked up, and the instructions as its description. A grip with no text needs an `aria-label`. Buttons, links and inputs inside a handle keep working, and pressing them never starts a drag.",
+        "`itemKey(item)` must be unique across every list of a `group`. `itemLabel(item)` names an item in the announcements (default: its key).",
+        "Dragging uses the browser's native drag and drop: the browser draws the dragged card and cancels on Escape or a drop outside the lists. Holding the card near the edge of a scrolling list, a scrolling board or the window scrolls it, faster nearer the edge; `edge` is the size of that zone in pixels (48). Touch dragging works where the browser supports native drag and drop on touch, such as Safari on iOS, after a long press.",
+        "While a card is dragged, a placeholder marks where it will land: by default a dashed box of the card's size. `ghost(item, { index, width, height })` replaces it completely, with no look of its own, so it can be a box of your own (size it with `width` or `height`) or a thin line.",
+        "Keyboard: Space or Enter picks up the focused card and drops it. The arrow keys along the list move it, the arrow keys across it move it into the previous or next list of its `group`, Home and End jump to the ends, and Escape, or focus leaving the lists, puts it back. A live region announces each step; `messages` replaces any of the English texts.",
+        "`SortablePreset.VERTICAL` (the default) stacks the cards and `SortablePreset.HORIZONTAL` lays them in a row. To scroll a list, give it (`listClass`) or a parent a height and `overflow-y-auto`, or a width and `overflow-x-auto`. `--sortable-gap` (0.5rem) spaces the cards and `--sortable-min-size` (3rem) keeps an empty list large enough to drop into.",
+        "A Kanban board is one Sortable per column, all with the same `group` and each with its own `name` (default: `label`); a move's `from.list` and `to.list` are those names. `empty` shows while a list has no cards. `context.lifted` is true for a card picked up with the keyboard.",
+        "Sortable never fetches; save the new order where you handle the move.",
+        "`items` is controlled. `onMove(move)` fires on the list the item left, with `{ item, key, from, to }`: update one list with `reorder(items, move)`, or a board kept as `{ [name]: items }` with `applyMove(board, move)`, both from the `reorder` module."
+      ],
+      "importPath": "@marthvon/gibbing-headless-ui/sortable"
     },
     {
       "name": "Spinner",
@@ -5380,7 +7616,7 @@
         },
         {
           "name": "mode",
-          "type": "\"text\" | \"email\" | \"tel\" | \"search\" | \"none\" | \"url\" | \"numeric\" | \"decimal\"",
+          "type": "\"text\" | \"search\" | \"none\" | \"email\" | \"tel\" | \"url\" | \"numeric\" | \"decimal\"",
           "required": false,
           "default": "\"text\""
         },
@@ -5439,6 +7675,11 @@
           "required": false
         },
         {
+          "name": "lead",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
           "name": "error",
           "type": "string | null",
           "required": false
@@ -5484,7 +7725,8 @@
         "`height` is in rem; `wrap` lets long lines wrap.",
         "`action` is a snippet (React: render function) for a button inside the right edge of the box. It receives `{ target, revealed, reveal, clear }`: `target` is the field id for `aria-controls`, `reveal()` toggles a `secret` field and `clear()` empties the field and fires `input`. Give the button the `textbox-action` class to position it (needs `textbox.action.css`); widen the reserved space with `--textbox-action-space` (e.g. `className=\"[--textbox-action-space:4rem]\"`).",
         "Nothing is rendered there unless you pass `action`. The ready-made buttons are separate imports: RevealAction (show/hide for `secret`) and ClearAction (empties the field; hidden while it is empty). Spread the object onto them: `action={(control) => <RevealAction {...control} />}` (Svelte: `{#snippet action(control)}<RevealAction {...control} />{/snippet}`).",
-        "`revealed` is the shown state of a `secret` field (Svelte: `bind:revealed` or `onreveal`; React: `revealed` + `onReveal`, or leave it uncontrolled)."
+        "`revealed` is the shown state of a `secret` field (Svelte: `bind:revealed` or `onreveal`; React: `revealed` + `onReveal`, or leave it uncontrolled).",
+        "`lead` (a snippet; React: a node) renders a row above the text inside the filled box, such as MultiSelect's chips; the label and `action` keep their places beside the text."
       ],
       "importPath": "@marthvon/gibbing-headless-ui/textbox.a"
     },
@@ -5542,6 +7784,11 @@
           "required": false
         },
         {
+          "name": "lead",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
           "name": "caption",
           "type": "((text: string, id: string) => ReactNode)",
           "required": false
@@ -5580,7 +7827,8 @@
         "The label and border-gap use the container background (`bg-inherit`); set `className` with a `bg-*` when the field sits on a coloured surface.",
         "No placeholder: the label plays that role. Use TextboxC if you need one.",
         "`caption` replaces the label and `message` the error line.",
-        "`secret`, `mode=\"search\"` and `action` work exactly as on TextboxA."
+        "`secret`, `mode=\"search\"` and `action` work exactly as on TextboxA.",
+        "`lead` (a snippet; React: a node) renders inside the box before the text, such as chips, an icon or a fixed prefix. Its items and the text wrap onto more lines and the box grows; `height` becomes its smallest height. While it is shown the box around them draws the border and takes `style`, and the label stays on the border."
       ],
       "importPath": "@marthvon/gibbing-headless-ui/textbox.b"
     },
@@ -5638,6 +7886,11 @@
           "required": false
         },
         {
+          "name": "lead",
+          "type": "ReactNode",
+          "required": false
+        },
+        {
           "name": "caption",
           "type": "((text: string, id: string) => ReactNode)",
           "required": false
@@ -5674,7 +7927,7 @@
       "example": "<TextboxC label=\"Address\" formId=\"checkout\" placeholder=\"Street, city, postcode\" height={6} wrap />",
       "notes": [
         "Shares `textbox.b.css` with TextboxB.",
-        "`secret`, `mode=\"search\"` and `action` work exactly as on TextboxA."
+        "`secret`, `mode=\"search\"` and `action` work exactly as on TextboxA; `lead` as on TextboxB."
       ],
       "importPath": "@marthvon/gibbing-headless-ui/textbox.c"
     },
@@ -6113,6 +8366,72 @@
       "importPath": "@marthvon/gibbing-headless-ui/tooltip"
     },
     {
+      "name": "Tree",
+      "summary": "A tree view, such as a file browser or nested navigation. It builds the tree roles and the keyboard; each node's look comes from you: the default row, a Disclosure, or your own markup.",
+      "css": "`tree.css`, plus the stylesheet of anything you render as a node, such as `disclosure.css`",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "nodes",
+          "type": "readonly T[]",
+          "required": true
+        },
+        {
+          "name": "expanded",
+          "type": "readonly string[]",
+          "required": false
+        },
+        {
+          "name": "selected",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "groupClass",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "node",
+          "type": "((context: TreeNodeContext<T>) => ReactNode)",
+          "required": false,
+          "default": "defaultNode"
+        },
+        {
+          "name": "onExpand",
+          "type": "((expanded: string[], node: T, open: boolean) => void)",
+          "required": false
+        },
+        {
+          "name": "onSelect",
+          "type": "((node: T) => void)",
+          "required": false
+        }
+      ],
+      "native": false,
+      "example": "<Tree label=\"Files\" nodes={files} expanded={open} onExpand={setOpen} onSelect={(file) => show(file.id)} />\n\n<Tree label=\"Settings\" nodes={sections} expanded={open} onExpand={setOpen}\n  node={({ node, item, branch, expanded, toggle, children }) => branch\n    ? <Disclosure open={expanded} onToggle={toggle} summary={(target) => <label htmlFor={target} {...item} className=\"tree-row\">{node.label}</label>}>{children?.()}</Disclosure>\n    : <div {...item} className=\"tree-row\">{node.label}</div>} />",
+      "notes": [
+        "`nodes` is a list of `{ id, label, children? }` nested to any depth; extra fields come back to you in `node`. A node with `children`, even an empty list, is a branch; one without is a leaf. Ids must be unique in the tree.",
+        "`node(context)` renders each node, and Tree wraps it in an `li` that sets `--tree-depth` (0 for roots). Spread `context.item` onto the element that stands for the node, such as a row or a Disclosure's summary label: it carries `role=\"treeitem\"`, the level, position and set size, `aria-expanded`, `aria-selected` and the roving `tabindex`, so it is the element that takes focus. Render `context.children` (branches only) where the subtree belongs: under the row while `expanded`, or as the body of a Disclosure whose `open` is `expanded` and whose toggle callback is `toggle`. Without `node`, every node is a row with a chevron.",
+        "Keys: Up and Down move through the visible rows, Right opens a branch and then steps into it, Left closes it or goes to its parent, Home and End jump to the first and last rows, `*` opens every branch beside the current one, and typing letters jumps to the next row whose label starts with them. Enter and Space select. Keys pressed in a control inside a node, such as an input, are left to it.",
+        "Clicking a node selects it, and the default row also opens or closes a branch. `context.toggle(open?)` and `context.select()` do the same from your own markup.",
+        "`expanded` holds the ids of the open branches and `selected` the selected id; `onExpand(expanded, node, open)` and `onSelect(node)` report each change.",
+        "Tree never fetches. To load a branch's children when it opens, give it `children: []`, fetch in `onExpand` when `open` is true, and pass the nodes back with its children filled in; show your own loading row in `node` meanwhile.",
+        "frontail's `tree-row` class gives a row the default look: it indents by `--tree-indent` (1.25rem) per level, shows hover, focus and `aria-selected`, and turns a `tree-chevron` inside it while `aria-expanded` is true.",
+        "`context.children` is a function: `{expanded ? children?.() : null}`. Without `expanded` or `selected` it keeps its own state."
+      ],
+      "importPath": "@marthvon/gibbing-headless-ui/tree"
+    },
+    {
       "name": "UploadPanel",
       "summary": "A drop zone / file picker with an upload queue, progress bars and retry. You provide the transport.",
       "css": "`upload_panel.css`",
@@ -6264,11 +8583,11 @@
   "helpers": [
     {
       "path": "presets.client",
-      "summary": "`DropdownPreset` (TOP, BOTTOM, LEFT, RIGHT), `DropdownAnchor`, `PanelPreset` (TOP, BOTTOM, LEFT, RIGHT), `CardPreset` and `Interact` (HOVER, CLICK, HOVER_N_CLICK), `CalendarPreset` (LEFT, MIDDLE, RIGHT), `CalendarLayout` (MONTH, WEEK, DAY, AUTO), `CalendarNav` (AFTER, AROUND, BEFORE), `CalendarTransition` (SLIDE, FADE, NONE), `ModalPreset` and `ToastPreset` (TOP_LEFT, TOP_MIDDLE, TOP_RIGHT, CENTER_LEFT, CENTER_RIGHT, BOTTOM_LEFT, BOTTOM_MIDDLE, BOTTOM_RIGHT; ModalPreset also CENTER), `TabPreset` (SLIDE_Y, SLIDE_X), `DisclosurePreset` (TOP, BOTTOM, LEFT, RIGHT), `RadioPreset` (DOT, FILL, CIRCLE_CHECK, CIRCLE_X, SQUARE_CHECK, SQUARE_X), `RadioLayout` (COLUMN, ROW, TWO_COLUMNS, TWO_ROWS), `RadioFrame` (PLAIN, BORDERED), `SpinnerPreset` (CHASE, RING), `ActivityPreset` (TIMELINE, LIST). Use on client-rendered pages."
+      "summary": "`DropdownPreset` (TOP, BOTTOM, LEFT, RIGHT), `DropdownAnchor`, `PanelPreset` (TOP, BOTTOM, LEFT, RIGHT), `CardPreset` and `Interact` (HOVER, CLICK, HOVER_N_CLICK), `CalendarPreset` (LEFT, MIDDLE, RIGHT), `CalendarLayout` (MONTH, WEEK, DAY, AUTO), `CalendarNav` (AFTER, AROUND, BEFORE), `CalendarTransition` (SLIDE, FADE, NONE), `ModalPreset` and `ToastPreset` (TOP_LEFT, TOP_MIDDLE, TOP_RIGHT, CENTER_LEFT, CENTER_RIGHT, BOTTOM_LEFT, BOTTOM_MIDDLE, BOTTOM_RIGHT; ModalPreset also CENTER), `TabPreset` (SLIDE_Y, SLIDE_X), `DisclosurePreset` (TOP, BOTTOM, LEFT, RIGHT), `RadioPreset` (DOT, FILL, CIRCLE_CHECK, CIRCLE_X, SQUARE_CHECK, SQUARE_X), `RadioLayout` (COLUMN, ROW, TWO_COLUMNS, TWO_ROWS), `RadioFrame` (PLAIN, BORDERED), `SpinnerPreset` (CHASE, RING), `ActivityPreset` (TIMELINE, LIST), `PanelLayout` (OVERLAY, SPLIT, AUTO), `LongListPreset` and `SortablePreset` (VERTICAL, HORIZONTAL), `ImageCropperPreset` (RECT, ROUND), `ChartTransition` (RISE, DROP, FROM_LEFT, FROM_RIGHT, TRACE, TRACE_BACK, SPREAD, SCATTER, SPRING, FADE, NONE), `ChartHover` (DIM, LIFT, SPOTLIGHT, NONE), `ChartCursor` (LINE, BAND, CROSS, NONE), `ChartPalette` (INK, HUES), `ChartSide` (LEFT, RIGHT, TOP, BOTTOM), `ChartBarPreset` (ROUND, SQUARE, PILL, TAPER, TICK), `ChartArea` (TINT, FADE, SOLID), `ChartTooltipPreset` (TOP, SIDE, FOLLOW), `ChartLegendPreset` (TOP, BOTTOM, LEFT, RIGHT). Use on client-rendered pages."
     },
     {
       "path": "presets.server",
-      "summary": "The same presets for server-rendered or statically generated pages."
+      "summary": "The same presets for server-rendered or statically generated pages, with `Server` in their names, such as `TabServerPreset`, `ChartServerTransition` and `ChartBarServerPreset`."
     },
     {
       "path": "sorts",
@@ -6277,6 +8596,18 @@
     {
       "path": "filters",
       "summary": "`FilterSize` and the presets `SEARCH_SIZE`, `FILTER_SIZE`, `WIDE_SIZE`, `CLEAR_SIZE` for FilterRow's `sizes`."
+    },
+    {
+      "path": "reorder",
+      "summary": "`reorder(items, move)` returns one list with an item moved, `insertAt(items, index, item)` one with an item added, and `applyMove(board, move)` a board kept as `{ [listName]: items }` after a Sortable move within or between its lists; `SortableMove` and `SortablePlace` type the move."
+    },
+    {
+      "path": "crop",
+      "summary": "`cropImage(src, crop, output?)` returns a promise of the cropped image as a Blob (PNG unless `output.type` says otherwise; `output.width` or `output.height` scales it), `cropPixels(crop, naturalWidth, naturalHeight)` turns ImageCropper's fractions into whole pixels for a server to crop with, and `cropPreview(crop)` gives the `backgroundSize` and `backgroundPosition` that show the cropped part of the image as a background. `CropArea` and `CropOutput` type them."
+    },
+    {
+      "path": "signature",
+      "summary": "`signatureSvg(strokes, image)` returns an SVG document string and `signaturePng(strokes, image)` a promise of a PNG Blob for SignaturePad strokes; `signaturePath(stroke)` gives one stroke's SVG path data. `SignatureStroke`, `SignaturePoint` and `SignatureImage` type them."
     },
     {
       "path": "phone",

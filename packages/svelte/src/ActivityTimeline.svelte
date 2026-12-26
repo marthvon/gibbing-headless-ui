@@ -6,7 +6,8 @@
   import { onDestroy, onMount, type Snippet } from "svelte";
   import ActivityEntry from "./extensions/ActivityEntry.svelte";
   import ActivityMarker from "./extensions/ActivityMarker.svelte";
-  import { EndWatch, activityDay, groupItems, untilTomorrow, type ActivityData, type ActivityFooterCtx, type ActivityGroup } from "./_internal/activity";
+  import { activityDay, groupItems, untilTomorrow, type ActivityData, type ActivityFooterCtx, type ActivityGroup } from "./_internal/activity";
+  import { EndWatch, listShape } from "./_internal/end_watch";
   import { ActivityPreset } from "./presets.client";
   import { ify, twId, type Content } from "./utils";
 
@@ -41,7 +42,7 @@
   $: groups = groupItems(items, group, locale, today);
   $: reach = Math.max(1, threshold);
   $: watch.attach(sentinel);
-  $: watch.update(items, !ended && !loading);
+  $: watch.update(listShape(items, (item) => item.id), !ended && !loading);
   $: footerCtx = { loading, ended, more: () => watch.more() };
   $: classOf = (item: T) => (typeof itemClass === "function" ? itemClass(item) : itemClass);
 

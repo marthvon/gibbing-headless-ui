@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { qrDrawing, type QrLevel } from "./_internal/qr";
 import { ify } from "./utils";
 
@@ -14,7 +15,7 @@ export default function QrCode({
   quiet?: number;
   className?: string;
 }) {
-  const drawing = qrDrawing(value, level, quiet);
+  const drawing = useMemo(() => qrDrawing(value, level, quiet), [value, level, quiet]);
   return (
     <svg
       viewBox={`0 0 ${drawing.side} ${drawing.side}`}

@@ -1,9 +1,11 @@
 "use client";
 
-import type { ReactNode, TouchEventHandler } from "react";
+import type { MouseEvent as PressEvent, ReactNode, TouchEventHandler } from "react";
 import { useEffect, useRef } from "react";
 import { disable, ify } from "./utils";
-import type { PanelPreset } from "./presets.client";
+import { PanelLayout, type PanelPreset } from "./presets.client";
+
+const SIDE_CLASS = { t: "panel-side-top", l: "panel-side-left", r: "panel-side-right", b: "panel-side-bottom" } as const;
 
 function scanPanelResize(value: number, ratio: (number | ('<'|'<=') | 'x')[]) {
   const evalRatioComp = {
@@ -37,7 +39,7 @@ function panelPercentSize(side: 't'|'l'|'r'|'b', e: MouseEvent|Touch, prect: DOM
 }
 
 function applyPanelLockSize(
-  container: HTMLDivElement, draggable: HTMLDivElement, 
+  container: HTMLDivElement, draggable: HTMLElement, 
   side: 't'|'l'|'r'|'b', ratio: (number | ('<'|'<=') | 'x')[]
 ) {
   const resize_lock = scanPanelResize(
@@ -56,16 +58,16 @@ function applyPanelLockSize(
 }
 
 export default function Panel({ 
-  children, modal, preset, className, modalClass, dragClass, 
+  children, modal, preset, layout = PanelLayout.OVERLAY, className, modalClass, dragClass, 
   default_ratio, ratio=[0,'<=','x','<=',1.0]
 } : {
-  children: ReactNode, modal: ReactNode, preset: PanelPreset,
+  children: ReactNode, modal: ReactNode, preset: PanelPreset, layout?: PanelLayout,
   dragClass?: string, className?: string, modalClass?: string, 
   ratio?: (number | ('<'|'<=') | 'x')[], default_ratio?: number|string
 }) {
   const parent = useRef<HTMLDivElement>(null);
   const container = useRef<HTMLDivElement>(null);
-  const draggable = useRef<HTMLDivElement>(null);
+  const draggable = useRef<HTMLButtonElement>(null);
   const prect = useRef<DOMRect>();
   const touchRef = useRef<number|null>(null);
   
@@ -82,7 +84,8 @@ export default function Panel({
     container.current!.style.transition = '';
     applyPanelLockSize(container.current!, draggable.current!, side, ratio);
   }
-  function handleMouseDown() {
+  function handleMouseDown(event: PressEvent) {
+    event.preventDefault();
     if(!beginDrag()) return;
     document.addEventListener('mousemove', handleMouseMove);
     document.addEventListener('mouseup', handleMouseUp);
@@ -102,7 +105,7 @@ export default function Panel({
     window.removeEventListener('blur', handleMouseUp);
     endDrag();
   }
-  const handleTouchStart : TouchEventHandler<HTMLDivElement> = (e) => {
+  const handleTouchStart : TouchEventHandler<HTMLButtonElement> = (e) => {
     if(!beginDrag()) return;
     touchRef.current = e.targetTouches[0].identifier;
     document.addEventListener('touchmove', handleTouchMove);
@@ -135,11 +138,12 @@ export default function Panel({
     (side == 'l' || side == 'r')? (container.current.style.width = new_size) 
       : (container.current.style.height = new_size);
   }}, [ side, ratio, default_ratio ]);
-  return (<div ref={parent} className={ify("layers w-full h-full",className)}>
-    <div className="layer w-full h-full">{ children }</div>
-    <div draggable={false} onDragStart={disable} ref={container} className={ify("flex layer overflow-hidden transition-all border-slate-200",styles[0],modalClass)}>
-      <article draggable={false} onDragStart={disable} className="flex flex-col grow basis-0 min-h-0 min-w-0 overflow-hidden select-none drag-none">{ modal }</article>
-      <div draggable={false} onDragStart={disable} onMouseDown={handleMouseDown} onTouchStart={handleTouchStart} ref={draggable} className={ify("flex shrink-0 touch-none gap-1 p-1 bg-slate-100 border-slate-400",styles[1],dragClass)}>
+  const content = <div key="content" className="panel-content">{ children }</div>;
+  const pane = (
+    <div key="pane" draggable={false} onDragStart={disable} ref={container} className={ify("panel-pane",styles[0],modalClass)}>
+      <article draggable={false} onDragStart={disable} className="panel-body">{ modal }</article>
+      <button type="button" aria-label="Resize panel" draggable={false} onDragStart={disable} onMouseDown={handleMouseDown} onTouchStart={handleTouchStart} onClick={(event) => event.preventDefault()}
+        ref={draggable} className={ify("panel-handle",styles[1],dragClass)}>
         {(side=='l'||side=='r')? <svg className={ify("my-auto h-1/4",side=='r'&&'-scale-x-100')} height="100%" width="12" preserveAspectRatio="none" viewBox="0 0 16 80">
           <line x1="4" y1="25" x2="4" y2="55" stroke="#64748b" strokeWidth="4" strokeLinecap="round" />
           <line x1="12" y1="10" x2="12" y2="70" stroke="#64748b" strokeWidth="4" strokeLinecap="round" />
@@ -147,7 +151,10 @@ export default function Panel({
           <line y1="5" x1="100" y2="5" x2="220" stroke="#64748b" strokeWidth="4" strokeLinecap="round" />
           <line y1="15" x1="40" y2="15" x2="280" stroke="#64748b" strokeWidth="4" strokeLinecap="round" />
         </svg>}
-      </div>
+      </button>
     </div>
+  );
+  return (<div ref={parent} className={ify("panel",layout,SIDE_CLASS[side],className)}>
+    <div className="panel-frame">{ side == 'l' || side == 't'? [pane, content] : [content, pane] }</div>
   </div>);
 }

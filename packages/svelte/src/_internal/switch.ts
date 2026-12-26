@@ -15,7 +15,12 @@ export function escapeSwitch(event: Key, input: HTMLInputElement | null | undefi
 export function focusDialog(open: boolean, box: HTMLElement | null | undefined, opener: { current: Element | null }) {
   if (open) {
     opener.current = document.activeElement;
+    const wanted = () => box?.querySelector<HTMLElement>("[autofocus]");
     box?.focus({ preventScroll: true });
+    wanted()?.focus({ preventScroll: true });
+    requestAnimationFrame(() => {
+      if (box && document.activeElement === box) wanted()?.focus({ preventScroll: true });
+    });
     return;
   }
   const back = opener.current;

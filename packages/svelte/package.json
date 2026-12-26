@@ -20,6 +20,8 @@
     "@codemirror/state": "^6.0.0",
     "@codemirror/view": "^6.0.0",
     "@marthvon/frontail": ">=2.0.1",
+    "d3-scale": "^4.0.0",
+    "d3-shape": "^3.0.0",
     "markdown-it": "^14.0.0 || ^15.0.0",
     "qrcode-generator": "^2.0.0",
     "svelte": "^5.0.0"
@@ -45,9 +47,21 @@
       "svelte": "./src/CardB.svelte",
       "default": "./src/CardB.svelte"
     },
+    "./Chart": {
+      "svelte": "./src/Chart.svelte",
+      "default": "./src/Chart.svelte"
+    },
+    "./ColorPicker": {
+      "svelte": "./src/ColorPicker.svelte",
+      "default": "./src/ColorPicker.svelte"
+    },
     "./Combobox": {
       "svelte": "./src/Combobox.svelte",
       "default": "./src/Combobox.svelte"
+    },
+    "./crop": {
+      "import": "./src/_internal/crop.ts",
+      "types": "./src/_internal/crop.ts"
     },
     "./DatePicker": {
       "svelte": "./src/DatePicker.svelte",
@@ -56,6 +70,14 @@
     "./DatePickerInput": {
       "svelte": "./src/DatePickerInput.svelte",
       "default": "./src/DatePickerInput.svelte"
+    },
+    "./DateRangePicker": {
+      "svelte": "./src/DateRangePicker.svelte",
+      "default": "./src/DateRangePicker.svelte"
+    },
+    "./DateRangePickerInput": {
+      "svelte": "./src/DateRangePickerInput.svelte",
+      "default": "./src/DateRangePickerInput.svelte"
     },
     "./Digitbox": {
       "svelte": "./src/Digitbox.svelte",
@@ -93,9 +115,21 @@
       "svelte": "./src/ImageCarousel.svelte",
       "default": "./src/ImageCarousel.svelte"
     },
+    "./ImageCropper": {
+      "svelte": "./src/ImageCropper.svelte",
+      "default": "./src/ImageCropper.svelte"
+    },
+    "./LongList": {
+      "svelte": "./src/LongList.svelte",
+      "default": "./src/LongList.svelte"
+    },
     "./Modal": {
       "svelte": "./src/Modal.svelte",
       "default": "./src/Modal.svelte"
+    },
+    "./MultiSelect": {
+      "svelte": "./src/MultiSelect.svelte",
+      "default": "./src/MultiSelect.svelte"
     },
     "./Panel": {
       "svelte": "./src/Panel.svelte",
@@ -121,6 +155,10 @@
       "svelte": "./src/Rating.svelte",
       "default": "./src/Rating.svelte"
     },
+    "./reorder": {
+      "import": "./src/_internal/reorder.ts",
+      "types": "./src/_internal/reorder.ts"
+    },
     "./ResourceTable": {
       "svelte": "./src/ResourceTable.svelte",
       "default": "./src/ResourceTable.svelte"
@@ -145,6 +183,14 @@
       "svelte": "./src/SelectC.svelte",
       "default": "./src/SelectC.svelte"
     },
+    "./signature": {
+      "import": "./src/_internal/signature.ts",
+      "types": "./src/_internal/signature.ts"
+    },
+    "./SignaturePad": {
+      "svelte": "./src/SignaturePad.svelte",
+      "default": "./src/SignaturePad.svelte"
+    },
     "./Slider": {
       "svelte": "./src/Slider.svelte",
       "default": "./src/Slider.svelte"
@@ -152,6 +198,10 @@
     "./SmartGridView": {
       "svelte": "./src/SmartGridView.svelte",
       "default": "./src/SmartGridView.svelte"
+    },
+    "./Sortable": {
+      "svelte": "./src/Sortable.svelte",
+      "default": "./src/Sortable.svelte"
     },
     "./Spinner": {
       "svelte": "./src/Spinner.svelte",
@@ -221,6 +271,10 @@
       "svelte": "./src/Tooltip.svelte",
       "default": "./src/Tooltip.svelte"
     },
+    "./Tree": {
+      "svelte": "./src/Tree.svelte",
+      "default": "./src/Tree.svelte"
+    },
     "./UploadPanel": {
       "svelte": "./src/UploadPanel.svelte",
       "default": "./src/UploadPanel.svelte"
@@ -252,6 +306,54 @@
     "./extensions/CalendarWheel": {
       "svelte": "./src/extensions/CalendarWheel.svelte",
       "default": "./src/extensions/CalendarWheel.svelte"
+    },
+    "./extensions/ChartAxis": {
+      "svelte": "./src/extensions/ChartAxis.svelte",
+      "default": "./src/extensions/ChartAxis.svelte"
+    },
+    "./extensions/ChartBars": {
+      "svelte": "./src/extensions/ChartBars.svelte",
+      "default": "./src/extensions/ChartBars.svelte"
+    },
+    "./extensions/ChartCells": {
+      "svelte": "./src/extensions/ChartCells.svelte",
+      "default": "./src/extensions/ChartCells.svelte"
+    },
+    "./extensions/ChartDots": {
+      "svelte": "./src/extensions/ChartDots.svelte",
+      "default": "./src/extensions/ChartDots.svelte"
+    },
+    "./extensions/ChartLayer": {
+      "svelte": "./src/extensions/ChartLayer.svelte",
+      "default": "./src/extensions/ChartLayer.svelte"
+    },
+    "./extensions/ChartLegend": {
+      "svelte": "./src/extensions/ChartLegend.svelte",
+      "default": "./src/extensions/ChartLegend.svelte"
+    },
+    "./extensions/ChartLine": {
+      "svelte": "./src/extensions/ChartLine.svelte",
+      "default": "./src/extensions/ChartLine.svelte"
+    },
+    "./extensions/ChartNetwork": {
+      "svelte": "./src/extensions/ChartNetwork.svelte",
+      "default": "./src/extensions/ChartNetwork.svelte"
+    },
+    "./extensions/ChartPie": {
+      "svelte": "./src/extensions/ChartPie.svelte",
+      "default": "./src/extensions/ChartPie.svelte"
+    },
+    "./extensions/ChartRule": {
+      "svelte": "./src/extensions/ChartRule.svelte",
+      "default": "./src/extensions/ChartRule.svelte"
+    },
+    "./extensions/ChartTooltip": {
+      "svelte": "./src/extensions/ChartTooltip.svelte",
+      "default": "./src/extensions/ChartTooltip.svelte"
+    },
+    "./extensions/ChartTreemap": {
+      "svelte": "./src/extensions/ChartTreemap.svelte",
+      "default": "./src/extensions/ChartTreemap.svelte"
     },
     "./extensions/ClearAction": {
       "svelte": "./src/extensions/ClearAction.svelte",
@@ -321,6 +423,14 @@
       "types": "./src/_internal/calendar.ts",
       "import": "./src/_internal/calendar.ts"
     },
+    "./types/DateRangePicker": {
+      "types": "./src/_internal/calendar.ts",
+      "import": "./src/_internal/calendar.ts"
+    },
+    "./types/DateRangePickerInput": {
+      "types": "./src/_internal/calendar.ts",
+      "import": "./src/_internal/calendar.ts"
+    },
     "./presets.client": {
       "import": "./src/presets.client.ts"
     },
@@ -341,7 +451,11 @@
     "@codemirror/commands": "^6.11.1",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.43.15",
+    "@types/d3-scale": "^4.0.9",
+    "@types/d3-shape": "^3.2.0",
     "@types/node": "^24.0.1",
+    "d3-scale": "^4.0.3",
+    "d3-shape": "^3.2.1",
     "markdown-it": "^15.0.3",
     "qrcode-generator": "^2.0.4",
     "svelte": "^5.0.0"
@@ -354,6 +468,12 @@
       "optional": true
     },
     "@codemirror/view": {
+      "optional": true
+    },
+    "d3-scale": {
+      "optional": true
+    },
+    "d3-shape": {
       "optional": true
     },
     "markdown-it": {

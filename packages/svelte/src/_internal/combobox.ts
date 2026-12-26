@@ -45,6 +45,10 @@ export class Lookup<T extends ComboOption> {
   }
 }
 
+export function isField(target: EventTarget | null): target is HTMLInputElement | HTMLTextAreaElement {
+  return target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
+}
+
 export function fieldOf(root: HTMLElement | null | undefined): HTMLInputElement | HTMLTextAreaElement | null {
   return root?.querySelector<HTMLInputElement | HTMLTextAreaElement>("input, textarea") ?? null;
 }

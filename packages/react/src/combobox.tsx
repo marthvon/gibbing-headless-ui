@@ -4,7 +4,7 @@ import type { CSSProperties, FocusEvent, FormEvent, KeyboardEvent, ReactNode } f
 import { useEffect, useId, useRef, useState } from "react";
 import DropdownB from "./dropdown.b";
 import Spinner from "./spinner";
-import { Lookup, fieldOf, fillField, type ComboOption, type ComboSource, type ComboState } from "./_internal/combobox";
+import { Lookup, fieldOf, fillField, isField, type ComboOption, type ComboSource, type ComboState } from "./_internal/combobox";
 import { DropdownBPreset } from "./presets.client";
 import { ify } from "./utils";
 
@@ -19,12 +19,13 @@ export type ComboInput = {
   "aria-controls": string;
   "aria-activedescendant": string | undefined;
   style: CSSProperties;
+  lead?: ReactNode;
 };
 
 export type ComboboxProps<T extends ComboOption> = {
   label: string;
   options: ComboSource<T>;
-  value?: string;
+  value?: string | readonly string[];
   formId?: string;
   preset?: DropdownBPreset;
   delay?: number;
@@ -33,6 +34,7 @@ export type ComboboxProps<T extends ComboOption> = {
   listClass?: string;
   optionClass?: string;
   field: (input: ComboInput) => ReactNode;
+  lead?: ReactNode;
   option?: (option: T, active: boolean) => ReactNode;
   loading?: ReactNode;
   empty?: (query: string) => ReactNode;
@@ -42,7 +44,7 @@ export type ComboboxProps<T extends ComboOption> = {
 
 export default function Combobox<T extends ComboOption>({
   label, options, value = "", formId, preset = DropdownBPreset.BOTTOM, delay = 250, minLength = 0, className, listClass, optionClass,
-  field, option, loading, empty, failure, onChange
+  field, lead, option, loading, empty, failure, onChange
 }: ComboboxProps<T>) {
   const listId = (formId ? `${formId}-` : "--tw-combobox-") + useId();
   const root = useRef<HTMLDivElement>(null);
@@ -68,14 +70,14 @@ export default function Combobox<T extends ComboOption>({
 
   function typed(event: FormEvent<HTMLDivElement>) {
     const target = event.target;
-    if (settling.current || !(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return;
+    if (settling.current || !isField(target)) return;
     query.current = target.value;
     setActive(-1);
     search();
   }
 
-  function entered() {
-    if (focused) return;
+  function entered(event: FocusEvent<HTMLDivElement>) {
+    if (focused || !isField(event.target)) return;
     setFocused(true);
     query.current = fieldOf(root.current)?.value ?? "";
     search();
@@ -93,17 +95,28 @@ export default function Combobox<T extends ComboOption>({
     lookup.current?.clear();
   }
 
-  function pick(choice: T) {
-    onChange?.(choice.value, choice);
-    query.current = choice.label;
+  function settle(text: string) {
+    query.current = text;
     settling.current = true;
-    fillField(fieldOf(root.current), choice.label);
+    fillField(fieldOf(root.current), text);
     settling.current = false;
     setActive(-1);
+  }
+
+  function pick(choice: T) {
+    onChange?.(choice.value, choice);
+    if (typeof value !== "string") {
+      if (!query.current) return;
+      settle("");
+      search();
+      return;
+    }
+    settle(choice.label);
     lookup.current?.clear();
   }
 
   function pressed(event: KeyboardEvent<HTMLDivElement>) {
+    if (!isField(event.target)) return;
     const count = state.results.length;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
@@ -137,12 +150,13 @@ export default function Combobox<T extends ComboOption>({
           "aria-controls": listId,
           "aria-activedescendant": open && at >= 0 ? `${listId}-${at}` : undefined,
           style: anchor.style,
+          ...(lead ? { lead } : {}),
         })}
         menu={() => (
           <>
-            <ul id={listId} role="listbox" aria-label={label}>
+            <ul id={listId} role="listbox" aria-label={label} aria-multiselectable={typeof value === "string" ? undefined : true}>
               {state.results.map((choice, index) => (
-                <li key={choice.value} id={`${listId}-${index}`} role="option" aria-selected={choice.value === value} data-active={index === at || undefined}
+                <li key={choice.value} id={`${listId}-${index}`} role="option" aria-selected={typeof value === "string" ? choice.value === value : value.includes(choice.value)} data-active={index === at || undefined}
                   className={ify("combobox-option", optionClass)} onClick={() => pick(choice)}>
                   {option ? option(choice, index === at) : choice.label}
                 </li>

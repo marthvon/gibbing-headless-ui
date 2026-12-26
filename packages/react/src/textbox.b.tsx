@@ -18,13 +18,14 @@ export type TextboxProps = {
   wrap?: boolean;
   className?: string;
   boxClass?: string;
+  lead?: ReactNode;
   caption?: (text: string, id: string) => ReactNode;
   message?: (error: string | undefined, id: string) => ReactNode;
 } & ActionProps & Omit<InputHTMLAttributes<TextField>, "className" | "children" | "inputMode" | "placeholder" | "type">;
 
 const TextboxB = forwardRef<TextField, TextboxProps>(({
   label, error, formId, mode = "text", guard, height = 2.75, wrap = false,
-  className, boxClass, caption, message, style,
+  className, boxClass, lead, caption, message, style,
   secret = false, revealed, onReveal, action, ...rest
 }, ref) => {
   const id = (formId ? `${formId}-` : "--tw-textbox-") + useId();
@@ -32,6 +33,7 @@ const TextboxB = forwardRef<TextField, TextboxProps>(({
   const [shown, toggle] = useReveal(revealed, onReveal);
   const hidden = secret && height <= 3.25;
   const box = useRef<TextField | null>(null);
+  const led = !!lead;
   const field = {
     ...rest,
     id,
@@ -39,14 +41,16 @@ const TextboxB = forwardRef<TextField, TextboxProps>(({
     placeholder: "ㅤ",
     "aria-invalid": !!error,
     "aria-describedby": messageId,
-    className: ify("textbox-b-box", !wrap && "whitespace-nowrap", !!action && "textbox-action-space", boxClass),
-    style: { height: `${height}rem`, ...style },
+    className: ify("textbox-b-box", !wrap && "whitespace-nowrap", !!action && !led && "textbox-action-space", boxClass),
+    style: led ? (height > 3.25 ? { height: `${height}rem` } : undefined) : { height: `${height}rem`, ...style },
     onBeforeInput: guard ? guardInput(guard) : undefined,
     ref: (el: TextField | null) => { box.current = el; bindRef(ref, el); }
   };
   return (
     <div className={ify("textbox-b", className)}>
-      <div className="textbox-b-frame">
+      <div className={ify("textbox-b-frame", led && "textbox-b-lead", led && !!action && "textbox-action-space")} data-invalid={led && error ? "" : undefined}
+        style={led ? { minHeight: `${height}rem`, ...style } : undefined}>
+        {lead}
         {height > 3.25
           ? <textarea {...field}></textarea>
           : <input {...field} type={hidden && !shown ? "password" : inputType(mode)} />}

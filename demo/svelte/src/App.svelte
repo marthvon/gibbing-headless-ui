@@ -14,6 +14,8 @@
   import CardB from "@marthvon/gibbing-headless-ui-svelte/CardB";
   import DatePicker from "@marthvon/gibbing-headless-ui-svelte/DatePicker";
   import DatePickerInput from "@marthvon/gibbing-headless-ui-svelte/DatePickerInput";
+  import DateRangePicker, { type DateRange, type DateRangeMark } from "@marthvon/gibbing-headless-ui-svelte/DateRangePicker";
+  import DateRangePickerInput from "@marthvon/gibbing-headless-ui-svelte/DateRangePickerInput";
   import Digitbox from "@marthvon/gibbing-headless-ui-svelte/Digitbox";
   import Disclosure from "@marthvon/gibbing-headless-ui-svelte/Disclosure";
   import Dropdown from "@marthvon/gibbing-headless-ui-svelte/Dropdown";
@@ -24,7 +26,11 @@
   import FilterRow from "@marthvon/gibbing-headless-ui-svelte/extensions/FilterRow";
   import GridView from "@marthvon/gibbing-headless-ui-svelte/GridView";
   import ImageCarousel from "@marthvon/gibbing-headless-ui-svelte/ImageCarousel";
+  import ImageCropper, { type CropArea } from "@marthvon/gibbing-headless-ui-svelte/ImageCropper";
+  import { cropImage, cropPixels, cropPreview } from "@marthvon/gibbing-headless-ui-svelte/crop";
+  import LongList from "@marthvon/gibbing-headless-ui-svelte/LongList";
   import Modal from "@marthvon/gibbing-headless-ui-svelte/Modal";
+  import MultiSelect from "@marthvon/gibbing-headless-ui-svelte/MultiSelect";
   import Panel from "@marthvon/gibbing-headless-ui-svelte/Panel";
   import OffsetPaginationA from "@marthvon/gibbing-headless-ui-svelte/extensions/OffsetPaginationA";
   import OffsetPaginationB from "@marthvon/gibbing-headless-ui-svelte/extensions/OffsetPaginationB";
@@ -33,6 +39,7 @@
   import CalendarReminder from "@marthvon/gibbing-headless-ui-svelte/extensions/CalendarReminder";
   import CalendarWheel from "@marthvon/gibbing-headless-ui-svelte/extensions/CalendarWheel";
   import ClearAction from "@marthvon/gibbing-headless-ui-svelte/extensions/ClearAction";
+  import ColorPicker from "@marthvon/gibbing-headless-ui-svelte/ColorPicker";
   import PasswordField from "@marthvon/gibbing-headless-ui-svelte/PasswordField";
   import PhoneField from "@marthvon/gibbing-headless-ui-svelte/PhoneField";
   import QrCode from "@marthvon/gibbing-headless-ui-svelte/QrCode";
@@ -45,9 +52,12 @@
   import SelectA from "@marthvon/gibbing-headless-ui-svelte/SelectA";
   import SelectB from "@marthvon/gibbing-headless-ui-svelte/SelectB";
   import SelectC from "@marthvon/gibbing-headless-ui-svelte/SelectC";
+  import SignaturePad, { type SignatureStroke } from "@marthvon/gibbing-headless-ui-svelte/SignaturePad";
+  import { signaturePng, signatureSvg } from "@marthvon/gibbing-headless-ui-svelte/signature";
   import Slider from "@marthvon/gibbing-headless-ui-svelte/Slider";
   import SmartGridView from "@marthvon/gibbing-headless-ui-svelte/SmartGridView";
   import SortHeading from "@marthvon/gibbing-headless-ui-svelte/extensions/SortHeading";
+  import Sortable, { type SortableMove } from "@marthvon/gibbing-headless-ui-svelte/Sortable";
   import Spinner from "@marthvon/gibbing-headless-ui-svelte/Spinner";
   import SplitTabs from "@marthvon/gibbing-headless-ui-svelte/SplitTabs";
   import StepperA, { type Step } from "@marthvon/gibbing-headless-ui-svelte/StepperA";
@@ -66,14 +76,16 @@
   import ToggleField from "@marthvon/gibbing-headless-ui-svelte/ToggleField";
   import Toast, { ToastQueue, type ToastControl, type ToastOptions } from "@marthvon/gibbing-headless-ui-svelte/Toast";
   import Tooltip from "@marthvon/gibbing-headless-ui-svelte/Tooltip";
+  import Tree from "@marthvon/gibbing-headless-ui-svelte/Tree";
   import { Z } from "@marthvon/gibbing-headless-ui-svelte/utils";
   import UploadPanel, { type Upload } from "@marthvon/gibbing-headless-ui-svelte/UploadPanel";
   import {
-    ActivityPreset, CalendarLayout, CalendarNav, CalendarPreset, CalendarTransition, CardPreset, DisclosurePreset, DropdownBPreset, DropdownPreset, Interact, LoaderPreset, ModalPreset, PanelPreset,
-    RadioFrame, RadioLayout, RadioPreset, SpinnerPreset, TabPreset, ToastPreset, TooltipPreset
+    ActivityPreset, CalendarLayout, CalendarNav, CalendarPreset, CalendarTransition, CardPreset, DisclosurePreset, DropdownBPreset, DropdownPreset, ImageCropperPreset, Interact, LoaderPreset, LongListPreset, ModalPreset, PanelLayout, PanelPreset,
+    RadioFrame, RadioLayout, RadioPreset, SortablePreset, SpinnerPreset, TabPreset, ToastPreset, TooltipPreset
   } from "@marthvon/gibbing-headless-ui-svelte/presets.client";
   import { FILTER_SIZE, WIDE_SIZE } from "@marthvon/gibbing-headless-ui-svelte/filters";
   import { headerSort, type Sort, type SortDirection } from "@marthvon/gibbing-headless-ui-svelte/sorts";
+  import Charts from "./Charts.svelte";
   import Feed from "./Feed.svelte";
 
   type Person = { id: string; name: string; role: string; joined: string; active: boolean };
@@ -229,10 +241,10 @@
   ];
   const LONG_GUIDE = "We send a confirmation link to this address, and it expires after 24 hours. If it doesn't arrive, check your spam folder or ask for a new one from the sign-in page.\n\nPersonal addresses work too, but a work address lets your team find and invite you. You can change it later in your account settings, and we will confirm the new address the same way.";
   const COMPONENTS = [
-    "ActivityTimeline", "Breadcrumbs", "Calendar", "CardA", "CardB", "Combobox", "DatePicker", "DatePickerInput", "Digitbox", "Disclosure", "DualSlider", "FieldGuide",
-    "FileViewer", "FilterRow", "GridView", "ImageCarousel", "Modal", "Pagination", "Panel", "PasswordField", "PhoneField", "QrCode", "RadioGroup", "Rating", "ResourceTable", "SearchField",
-    "Select & Dropdown", "Slider", "SmartGridView", "SortHeading", "Spinner", "SplitTabs", "StepperA", "StepperB", "StepperZ", "TabA", "TabB", "TextEditor", "TextboxA", "TextboxB", "TextboxC", "TimePickerA", "TimePickerB",
-    "Toast", "Toggle", "ToggleField", "Tooltip", "UploadPanel"
+    "ActivityTimeline", "Breadcrumbs", "Calendar", "CardA", "CardB", "Chart", "ChartBars", "ChartCells", "ChartDots", "ChartLine", "ChartNetwork", "ChartPie", "ChartTreemap", "ColorPicker", "Combobox", "DatePicker", "DatePickerInput", "DateRangePicker", "DateRangePickerInput", "Digitbox", "Disclosure", "DualSlider", "FieldGuide",
+    "FileViewer", "FilterRow", "GridView", "ImageCarousel", "ImageCropper", "LongList", "Modal", "MultiSelect", "Pagination", "Panel", "PasswordField", "PhoneField", "QrCode", "RadioGroup", "Rating", "ResourceTable", "SearchField",
+    "Select & Dropdown", "SignaturePad", "Slider", "SmartGridView", "SortHeading", "Sortable", "Spinner", "SplitTabs", "StepperA", "StepperB", "StepperZ", "TabA", "TabB", "TextEditor", "TextboxA", "TextboxB", "TextboxC", "TimePickerA", "TimePickerB",
+    "Toast", "Toggle", "ToggleField", "Tooltip", "Tree", "UploadPanel"
   ];
   const status = (person: Person) => (person.active ? { label: "Active", tone: "bg-emerald-100 text-emerald-800" } : { label: "Away", tone: "bg-zinc-100 text-zinc-600" });
 
@@ -292,6 +304,29 @@
   let viewNote = "click a day";
   let viewRange = "";
   let birthday = "";
+  const SPRINT: DateRange = { from: around(-3), to: around(10) };
+  const sprintClass = (day: CalendarDay, part: string) =>
+    part === "cell" && day.iso >= SPRINT.from && day.iso <= SPRINT.to && (day.iso === SPRINT.from || day.iso === SPRINT.to ? "bg-sky-200" : "bg-sky-50");
+  const roseRange = (_day: CalendarDay, mark: DateRangeMark) =>
+    mark.inRange && [mark.preview ? "bg-rose-50" : "bg-rose-100", mark.start && "rounded-s-full", mark.end && "rounded-e-full"].filter(Boolean).join(" ");
+  let roseStay: DateRange = { from: "", to: "" };
+  let inputStay: DateRange = { from: "", to: "" };
+  let inputTrip: DateRange = { from: around(2), to: around(5) };
+  let hoverNote = "hover a day";
+  const rangeText = (range: DateRange) => (range.from ? `${range.from} → ${range.to || "…"}` : "nothing picked");
+  let stay: DateRange = { from: "", to: "" };
+  let sprint: DateRange = { from: "", to: "" };
+  let compact: DateRange = { from: "", to: "" };
+  let trip: DateRange = { from: around(7), to: around(12) };
+  let tripNote = "";
+  const BOOKED = new Set([around(4), around(5), around(18)]);
+  const tripDays = (day: CalendarDay): CalendarDayOptions | undefined => BOOKED.has(day.iso)
+    ? { reminders: [{ label: "Booked", color: "var(--color-rose-500)" }], onclick: () => (tripNote = `${day.iso} is booked: start or end on another day`) }
+    : undefined;
+  const typedTrip = (range: DateRange) => {
+    trip = range;
+    tripNote = !range.from ? "" : range.to ? `${range.from} to ${range.to}` : `From ${range.from}: pick the last day, or press Escape to cancel`;
+  };
   let weekStartPick: CalendarWeekday | undefined = undefined;
   let outsidePick = true;
   let lookName = "PLAIN";
@@ -407,6 +442,133 @@
     });
   }
 
+  let cities: readonly ComboOption[] = CITIES.filter((city) => city.value === "lisbon" || city.value === "tokyo");
+  let crew: readonly ComboOption[] = [];
+  let tags: readonly ComboOption[] = [{ value: "svelte", label: "svelte" }];
+  let reviewers: readonly ComboOption[] = [];
+  const TEAM: ComboOption[] = PEOPLE.map((person) => ({ value: person.id, label: person.name }));
+  const TAGS: ComboOption[] = ["accessibility", "css", "design", "performance", "react", "svelte", "testing"].map((tag) => ({ value: tag, label: tag }));
+  const initials = (name: string) => name.split(" ").map((part) => part[0]).join("").slice(0, 2);
+
+  function suggestTags(query: string) {
+    const typed = query.trim().toLowerCase();
+    const matches = TAGS.filter((tag) => tag.label.includes(typed));
+    return typed && !TAGS.some((tag) => tag.value === typed) ? [{ value: typed, label: typed }, ...matches] : matches;
+  }
+
+  type Order = { id: number; title: string; total: number };
+  const order = (index: number): Order => ({ id: index + 1, title: `Order #${String(index + 1).padStart(5, "0")}`, total: ((index * 7919) % 50000) / 100 });
+  const ORDERS: Order[] = Array.from({ length: 10000 }, (_, index) => order(index));
+
+  function fetchOrders(from: number, count: number, total: number, fail = false) {
+    return new Promise<Order[]>((resolve, reject) => setTimeout(() => {
+      if (fail) reject(new Error("The orders service timed out."));
+      else resolve(Array.from({ length: Math.max(0, Math.min(count, total - from)) }, (_, index) => order(from + index)));
+    }, 900));
+  }
+
+  let flakyCalls = 0;
+  const loadOrders = (loaded: readonly Order[]) => ({ skeleton: orderSkeleton, items: fetchOrders(loaded.length, 25, 200) });
+  const loadFlaky = (loaded: readonly Order[]) => ({ skeleton: orderSkeleton, items: fetchOrders(loaded.length, 25, 100, ++flakyCalls === 2) });
+  const loadStrip = (loaded: readonly Order[]) => (loaded.length >= 60 ? null : { skeleton: stripSkeleton, items: fetchOrders(loaded.length, 12, 1000) });
+
+  type FileNode = { id: string; label: string; children?: readonly FileNode[] };
+  const FILES: FileNode[] = [
+    { id: "src", label: "src", children: [
+      { id: "src/components", label: "components", children: [
+        { id: "src/components/Button.tsx", label: "Button.tsx" },
+        { id: "src/components/Dialog.tsx", label: "Dialog.tsx" },
+        { id: "src/components/Tree.tsx", label: "Tree.tsx" }
+      ] },
+      { id: "src/hooks", label: "hooks", children: [{ id: "src/hooks/useFocus.ts", label: "useFocus.ts" }] },
+      { id: "src/main.ts", label: "main.ts" }
+    ] },
+    { id: "public", label: "public", children: [{ id: "public/favicon.svg", label: "favicon.svg" }] },
+    { id: "package.json", label: "package.json" },
+    { id: "README.md", label: "README.md" }
+  ];
+  const SETTINGS: FileNode[] = [
+    { id: "account", label: "Account", children: [{ id: "profile", label: "Profile" }, { id: "security", label: "Security" }, { id: "billing", label: "Billing" }] },
+    { id: "workspace", label: "Workspace", children: [
+      { id: "members", label: "Members" },
+      { id: "integrations", label: "Integrations", children: [{ id: "slack", label: "Slack" }, { id: "github", label: "GitHub" }] }
+    ] },
+    { id: "about", label: "About" }
+  ];
+  let filesOpen: readonly string[] = ["src"];
+  let fileSelected: string | undefined = "src/main.ts";
+  let settingsOpen: readonly string[] = ["account"];
+  let iconsOpen: readonly string[] = ["src", "src/components"];
+  let remote: FileNode[] = [{ id: "eu", label: "Region EU", children: [] }, { id: "us", label: "Region US", children: [] }];
+  let remoteOpen: readonly string[] = [];
+  let remoteLoading: readonly string[] = [];
+
+  function attach(nodes: readonly FileNode[], id: string, children: FileNode[]): FileNode[] {
+    return nodes.map((node) => (node.id === id ? { ...node, children } : node.children ? { ...node, children: attach(node.children, id, children) } : node));
+  }
+
+  function expandRemote(next: string[], node: FileNode, open: boolean) {
+    remoteOpen = next;
+    if (!open || node.children?.length) return;
+    remoteLoading = [...remoteLoading, node.id];
+    setTimeout(() => {
+      remote = attach(remote, node.id, [{ id: `${node.id}/cluster-a`, label: "cluster-a" }, { id: `${node.id}/cluster-b`, label: "cluster-b", children: [] }]);
+      remoteLoading = remoteLoading.filter((id) => id !== node.id);
+    }, 800);
+  }
+
+  type Chore = { id: string; title: string; when: string };
+  type Track = { id: string; title: string; artist: string; length: string };
+  type Paint = { id: string; label: string; hue: number };
+  type Card = { id: string; title: string; tag: string };
+  type Column = { name: string; label: string; cards: Card[] };
+
+  let recipeSteps = [
+    { id: "preheat", title: "Preheat the oven to 200°C" },
+    { id: "mix", title: "Mix the flour, sugar and butter" },
+    { id: "eggs", title: "Beat in the eggs" },
+    { id: "bake", title: "Bake for 25 minutes" },
+    { id: "cool", title: "Cool on a rack" }
+  ];
+  let chores: Chore[] = [
+    { id: "chore-1", title: "Water the plants", when: "Daily" },
+    { id: "chore-2", title: "Take out the recycling", when: "Tuesday" },
+    { id: "chore-3", title: "Clean the fridge", when: "Saturday" },
+    { id: "chore-4", title: "Vacuum the stairs", when: "Sunday" },
+    { id: "chore-5", title: "Pay the rent", when: "1st of the month" }
+  ];
+  let tracks: Track[] = [
+    { id: "track-1", title: "Clair de lune", artist: "Debussy", length: "5:12" },
+    { id: "track-2", title: "Gymnopédie No. 1", artist: "Satie", length: "3:05" },
+    { id: "track-3", title: "Spiegel im Spiegel", artist: "Pärt", length: "9:46" },
+    { id: "track-4", title: "Nocturne Op. 9 No. 2", artist: "Chopin", length: "4:33" },
+    { id: "track-5", title: "The Swan", artist: "Saint-Saëns", length: "3:02" }
+  ];
+  let palette: Paint[] = ["Dune", "Moss", "Tide", "Dusk", "Clay", "Fern", "Rose", "Slate", "Amber", "Iris", "Sage", "Coral"].map((label, index) => ({ id: `paint-${index}`, label, hue: index * 30 }));
+  let columns: Column[] = [
+    { name: "todo", label: "To do", cards: [
+      { id: "card-1", title: "Write the release notes", tag: "Docs" },
+      { id: "card-2", title: "Fix the date parser on Safari", tag: "Bug" },
+      { id: "card-3", title: "Add a dark theme", tag: "Design" },
+      { id: "card-4", title: "Profile the table render", tag: "Performance" },
+      { id: "card-5", title: "Translate the settings page", tag: "i18n" },
+      { id: "card-6", title: "Review the upload limits", tag: "Backend" },
+      { id: "card-7", title: "Record the onboarding video", tag: "Docs" },
+      { id: "card-8", title: "Audit colour contrast", tag: "Design" }
+    ] },
+    { name: "doing", label: "Doing", cards: [
+      { id: "card-9", title: "Migrate to the new router", tag: "Frontend" },
+      { id: "card-10", title: "Rotate the API keys", tag: "Security" }
+    ] },
+    { name: "done", label: "Done", cards: [] }
+  ];
+  let lastMove = "";
+
+  function describeMove(move: SortableMove<Card>) {
+    const named = (name: string) => columns.find((column) => column.name === name)?.label ?? name;
+    lastMove = `${move.item.title}: ${named(move.from.list)} #${move.from.index + 1} → ${named(move.to.list)} #${move.to.index + 1}`;
+  }
+
   let responses = 0;
 
   function fetchStamp(signal: AbortSignal, attempt: number, fail = false) {
@@ -429,6 +591,75 @@
   let modalAt: ModalPreset = ModalPreset.TOP_RIGHT;
   let modalOpen = false;
   let modalRole = "Engineer";
+  const SWATCH_COLOURS = ["#ef4444", "#f97316", "#f59e0b", "#10b981", "#06b6d4", "#3b82f6", "#8b5cf6", "#ec4899", "#71717a", "#00000080"];
+  let accent = "#3b82f6";
+  let labelColour = "#10b981cc";
+  let themeColour = "#f59e0b";
+  let submittedBrand = "";
+  let signature: SignatureStroke[] = [];
+  let pngUrl = "";
+  let pngSize = "";
+
+  $: signatureUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(signatureSvg(signature, { width: 600, height: 200 }))}`;
+
+  async function exportPng() {
+    const blob = await signaturePng(signature, { width: 600, height: 200, background: "#fff" });
+    if (pngUrl) URL.revokeObjectURL(pngUrl);
+    pngUrl = URL.createObjectURL(blob);
+    pngSize = `PNG ${(blob.size / 1024).toFixed(1)} kB`;
+  }
+  const ASPECTS: [string, number | undefined][] = [["Free", undefined], ["1:1", 1], ["4:3", 4 / 3], ["16:9", 16 / 9]];
+  const SAMPLE_PHOTO = "/crop-sample.svg";
+  let photo = { src: SAMPLE_PHOTO, width: 1200, height: 800 };
+  let photoCrop: CropArea | undefined;
+  let photoAspect: number | undefined;
+  let avatarCrop: CropArea | undefined;
+  let croppedUrl = "";
+  let croppedSize = "";
+
+  $: photoPixels = photoCrop && cropPixels(photoCrop, photo.width, photo.height);
+  $: avatarPreview = avatarCrop && cropPreview(avatarCrop);
+
+  async function choosePhoto(event: Event & { currentTarget: HTMLInputElement }) {
+    const file = event.currentTarget.files?.[0];
+    if (!file) return;
+    const image = new Image();
+    image.src = URL.createObjectURL(file);
+    await image.decode();
+    if (photo.src.startsWith("blob:")) URL.revokeObjectURL(photo.src);
+    photo = { src: image.src, width: image.naturalWidth, height: image.naturalHeight };
+    photoCrop = undefined;
+  }
+
+  async function cutPhoto() {
+    if (!photoCrop) return;
+    const blob = await cropImage(photo.src, photoCrop, { type: "image/jpeg", quality: 0.9 });
+    if (croppedUrl) URL.revokeObjectURL(croppedUrl);
+    croppedUrl = URL.createObjectURL(blob);
+    croppedSize = `JPEG ${(blob.size / 1024).toFixed(1)} kB`;
+  }
+  type Command = ComboOption & { hint?: string };
+  const COMMANDS: Command[] = [
+    { value: "new-file", label: "New file", hint: "⌘N" },
+    { value: "open-recent", label: "Open recent", hint: "⌘O" },
+    { value: "go-to-line", label: "Go to line", hint: "⌃G" },
+    { value: "toggle-theme", label: "Toggle dark theme" },
+    { value: "share", label: "Share project" },
+    { value: "settings", label: "Open settings", hint: "⌘," }
+  ];
+  let paletteOpen = false;
+  let ranCommand = "";
+
+  function paletteShortcut(event: KeyboardEvent) {
+    if (event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey)) return;
+    event.preventDefault();
+    paletteOpen = !paletteOpen;
+  }
+
+  function runCommand(_value: string, command: Command) {
+    paletteOpen = false;
+    ranCommand = command.label;
+  }
   let tabMount: Mount = "always";
   let toastAt: ToastPreset = ToastPreset.BOTTOM_RIGHT;
   let toastsWaiting = 0;
@@ -573,6 +804,22 @@
     {:else if kind === "assign"}<circle cx="8" cy="5.5" r="2.75" /><path d="M2.5 14c.6-2.8 2.9-4.5 5.5-4.5s4.9 1.7 5.5 4.5" />
     {:else}<path d="M3 8.5l3 3 7-7" />{/if}
   </svg>
+{/snippet}
+{#snippet orderSkeleton()}
+  <div class="flex flex-col gap-2" role="status" aria-label="Loading orders">
+    {#each [0, 1, 2] as row (row)}<div class="h-12 animate-pulse rounded-lg bg-zinc-100"></div>{/each}
+  </div>
+{/snippet}
+{#snippet stripSkeleton()}
+  <div class="flex gap-2" role="status" aria-label="Loading orders">
+    {#each [0, 1, 2] as card (card)}<div class="h-24 w-40 animate-pulse rounded-lg bg-zinc-100"></div>{/each}
+  </div>
+{/snippet}
+{#snippet orderRow(entry: Order)}
+  <div class="flex h-12 items-center justify-between rounded-lg border border-zinc-200 px-3 text-sm"><span>{entry.title}</span><span class="text-zinc-500">${entry.total.toFixed(2)}</span></div>
+{/snippet}
+{#snippet grip()}
+  <svg viewBox="0 0 20 20" fill="currentColor" class="size-4" aria-hidden="true"><circle cx="7" cy="5" r="1.5" /><circle cx="13" cy="5" r="1.5" /><circle cx="7" cy="10" r="1.5" /><circle cx="13" cy="10" r="1.5" /><circle cx="7" cy="15" r="1.5" /><circle cx="13" cy="15" r="1.5" /></svg>
 {/snippet}
 {#snippet tileShort()}<div class="h-16 rounded-lg bg-indigo-200"></div>{/snippet}
 {#snippet tileMedium()}<div class="h-24 rounded-lg bg-rose-200"></div>{/snippet}
@@ -837,6 +1084,9 @@
         dayClass={(day, part) => day.weekend && part !== "heading" && "bg-zinc-50"}
         onreminder={(item, day) => (timelineNote = `${item.label}, ${day.iso}${item.start ? ` at ${item.start}` : ""}`)} />
     </figure>
+    <figure class="variant mt-6"><figcaption>Sprint: a dayClass callback tints a range of days with Tailwind classes · onhover reports the day under the pointer or focus: {hoverNote}</figcaption>
+      <Calendar label="Sprint" dayClass={sprintClass} days={AGENDA} today="Today" onhover={(day) => (hoverNote = day ? describeDay(day) : "hover a day")} />
+    </figure>
   </section>
 
   <section id="CardA" data-component="CardA" class="demo">
@@ -868,6 +1118,42 @@
           </div>
         </figure>
       {/each}
+    </div>
+  </section>
+
+  <Charts />
+
+  <section id="ColorPicker" data-component="ColorPicker" class="demo">
+    <h2 class="demo-title">ColorPicker</h2>
+    <div class="variants">
+      <figure class="variant"><figcaption>Pad and hue; the value is a hex string</figcaption>
+        <ColorPicker label="Accent" bind:value={accent} />
+        <span class="flex items-center gap-2 text-sm"><span class="size-4 rounded-full ring-1 ring-black/10" style:background={accent}></span><code>{accent}</code></span>
+      </figure>
+      <figure class="variant"><figcaption>alpha, swatches and a TextboxB for the hex</figcaption>
+        <ColorPicker label="Label colour" bind:value={labelColour} alpha swatches={SWATCH_COLOURS}>
+          {#snippet field(input)}<TextboxB {...input} />{/snippet}
+        </ColorPicker>
+      </figure>
+      <figure class="variant"><figcaption>In a DropdownB, opened from a button</figcaption>
+        <DropdownB label="Theme colour" triggerClass="field-box inline-flex items-center gap-2" menuClass="p-3">
+          {#snippet children()}<span class="size-4 rounded-full ring-1 ring-black/10" style:background={themeColour}></span><code>{themeColour}</code>{/snippet}
+          {#snippet menu()}
+            <ColorPicker label="Theme colour" bind:value={themeColour}>
+              {#snippet field(input)}<TextboxC {...input} />{/snippet}
+            </ColorPicker>
+          {/snippet}
+        </DropdownB>
+      </figure>
+      <figure class="variant"><figcaption>name adds a hidden input for forms</figcaption>
+        <form class="flex flex-col gap-3" onsubmit={(event) => { event.preventDefault(); submittedBrand = String(new FormData(event.currentTarget).get("brand")); }}>
+          <ColorPicker label="Brand colour" value="#8b5cf6" name="brand" />
+          <div class="flex items-center gap-3">
+            <button type="submit" class="field-box w-auto flex-none">Save</button>
+            <span class="text-xs text-zinc-500">{submittedBrand ? `Submitted brand=${submittedBrand}` : "Not submitted yet"}</span>
+          </div>
+        </form>
+      </figure>
     </div>
   </section>
 
@@ -979,6 +1265,56 @@
             <CalendarReminder label={item.time ? `${item.time} ${item.label}` : item.label} color={item.done ? "var(--color-zinc-400)" : item.color} />
           {/snippet}
         </DatePickerInput>
+      </figure>
+    </div>
+  </section>
+
+  <section id="DateRangePicker" data-component="DateRangePicker" class="demo">
+    <h2 class="demo-title">DateRangePicker</h2>
+    <div class="variants">
+      <figure class="variant"><figcaption>Defaults; the first click starts the range, the pointer or focus previews it, the second click ends it · {rangeText(sprint)}</figcaption>
+        <DateRangePicker label="Sprint" value={sprint} onchange={(range) => (sprint = range)} />
+      </figure>
+      <figure class="variant"><figcaption>weekStart Monday, outsideDays off, uncontrolled · {rangeText(compact)}</figcaption>
+        <DateRangePicker label="Leave" weekStart={1} outsideDays={false} onchange={(range) => (compact = range)} />
+      </figure>
+    </div>
+    <figure class="variant mt-6"><figcaption>Wide: past 30rem the band fills whole cells · {rangeText(stay)}</figcaption>
+      <div class="max-w-[38rem]">
+        <DateRangePicker label="Stay" value={stay} onchange={(range) => (stay = range)} />
+      </div>
+    </figure>
+    <figure class="variant mt-6"><figcaption>Your own look: rangeClass returns Tailwind classes for each day from its mark (inRange, start, end, preview), and --calendar-selected colours both ends · {rangeText(roseStay)}</figcaption>
+      <div class="max-w-[38rem]">
+        <DateRangePicker label="Rose stay" value={roseStay} onchange={(range) => (roseStay = range)} rangeClass={roseRange} className="[--calendar-selected:var(--color-rose-500)]" />
+      </div>
+    </figure>
+    <figure class="variant mt-6"><figcaption>Showcase: CalendarWheel pickers, heading AROUND, Today, booked days refused by their own onclick, oninput while picking, Escape cancels, a footer with presets · drag the corner wider for the full-cell band</figcaption>
+      <div class="max-w-full min-w-48 resize-x overflow-auto rounded-xl border border-dashed border-zinc-300 p-3" style="width: 24rem">
+        <DateRangePicker label="Trip" value={trip} nav={CalendarNav.AROUND} today="Today" days={tripDays} oninput={typedTrip}>
+          {#snippet monthPicker(picker)}<CalendarWheel {...picker} />{/snippet}
+          {#snippet yearPicker(picker)}<CalendarWheel {...picker} />{/snippet}
+          <p class="mr-auto text-xs text-zinc-500">{tripNote || rangeText(trip)}</p>
+          <button type="button" class="rounded-md border border-zinc-300 px-2.5 py-1 text-xs" onclick={() => typedTrip({ from: around(0), to: around(6) })}>Next 7 days</button>
+          <button type="button" class="rounded-md border border-zinc-300 px-2.5 py-1 text-xs" onclick={() => typedTrip({ from: "", to: "" })}>Clear</button>
+        </DateRangePicker>
+      </div>
+    </figure>
+  </section>
+
+  <section id="DateRangePickerInput" data-component="DateRangePickerInput" class="demo">
+    <h2 class="demo-title">DateRangePickerInput</h2>
+    <div class="variants">
+      <figure class="variant"><figcaption>field = TextboxB, opens below · {rangeText(inputStay)}</figcaption>
+        <DateRangePickerInput label="Stay" formId="demo-range-input" value={inputStay} onchange={(range) => (inputStay = range)}>
+          {#snippet field(input)}<TextboxB {...input} />{/snippet}
+        </DateRangePickerInput>
+      </figure>
+      <figure class="variant"><figcaption>field = TextboxC, format DD.MM.YYYY, separator " to ", opens above, your own rangeClass · {rangeText(inputTrip)}</figcaption>
+        <DateRangePickerInput label="Trip" formId="demo-range-input-c" format="DD.MM.YYYY" separator=" to " preset={DropdownBPreset.TOP}
+          rangeClass={roseRange} value={inputTrip} onchange={(range) => (inputTrip = range)}>
+          {#snippet field(input)}<TextboxC {...input} placeholder="DD.MM.YYYY to DD.MM.YYYY" />{/snippet}
+        </DateRangePickerInput>
       </figure>
     </div>
   </section>
@@ -1180,6 +1516,71 @@
     </div>
   </section>
 
+  <section id="ImageCropper" data-component="ImageCropper" class="demo">
+    <h2 class="demo-title">ImageCropper</h2>
+    <div class="variants">
+      <figure class="variant sm:col-span-2"><figcaption>Free or locked to an aspect, which refits the box; Tab to the box or a corner and use the arrow keys</figcaption>
+        <div class="flex flex-wrap items-center gap-2">
+          {#each ASPECTS as [name, ratio] (name)}
+            <button type="button" class="field-box w-auto flex-none aria-pressed:bg-zinc-900 aria-pressed:text-white" aria-pressed={photoAspect === ratio}
+              onclick={() => (photoAspect = ratio)}>{name}</button>
+          {/each}
+          <label class="field-box inline-flex w-auto flex-none cursor-pointer items-center focus-within:ring-2 focus-within:ring-zinc-400">Choose a photo
+            <input class="sr-only" type="file" accept="image/*" onchange={choosePhoto} /></label>
+        </div>
+        <ImageCropper src={photo.src} alt="A balloon over a lake at dusk" bind:crop={photoCrop} aspect={photoAspect} />
+        <p class="text-xs text-zinc-500" data-crop-pixels>{photoPixels ? `${photoPixels.width} × ${photoPixels.height} px from ${photoPixels.x}, ${photoPixels.y}` : "Loading the photo"}</p>
+      </figure>
+      <figure class="variant"><figcaption>cropImage cuts the photo to a Blob, here a JPEG</figcaption>
+        <div class="flex items-center gap-2">
+          <button type="button" class="field-box w-auto flex-none" disabled={!photoCrop} onclick={cutPhoto}>Crop the photo</button>
+          <span class="text-xs text-zinc-500">{croppedSize || "Nothing cropped yet"}</span>
+        </div>
+        {#if croppedUrl}<img class="max-h-48 max-w-full self-start rounded-md border border-zinc-200" src={croppedUrl} alt="The cropped result" />{/if}
+      </figure>
+      <figure class="variant"><figcaption>ROUND with aspect 1 for an avatar; cropPreview shows the result live</figcaption>
+        <div class="flex flex-wrap items-center gap-4">
+          <ImageCropper className="w-64" src={SAMPLE_PHOTO} alt="A balloon over a lake at dusk" bind:crop={avatarCrop} aspect={1} preset={ImageCropperPreset.ROUND} />
+          <div class="flex flex-col items-center gap-2 text-xs text-zinc-500">
+            <span class="size-20 rounded-full bg-zinc-200 bg-no-repeat" role="img" aria-label="Avatar preview" style:background-image="url({SAMPLE_PHOTO})"
+              style:background-size={avatarPreview?.backgroundSize} style:background-position={avatarPreview?.backgroundPosition}></span>
+            Preview
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section id="LongList" data-component="LongList" class="demo">
+    <h2 class="demo-title">LongList</h2>
+    <div class="variants">
+      <figure class="variant"><figcaption>10,000 items, all in the page; content-visibility skips drawing the ones off screen</figcaption>
+        <LongList label="All orders" items={ORDERS} itemKey={(entry) => entry.id} className="h-72 overflow-y-auto rounded-xl border border-zinc-200 p-2 [--lazy-paint-height:3rem]" item={orderRow} />
+      </figure>
+      <figure class="variant"><figcaption>load: the skeleton shows now, the items replace it; 25 per chunk, ends at 200</figcaption>
+        <LongList label="Recent orders" load={loadOrders} itemKey={(entry) => entry.id} className="h-72 overflow-y-auto rounded-xl border border-zinc-200 p-2 [--lazy-paint-height:3rem]"
+          item={orderRow} end="No more orders" />
+      </figure>
+      <figure class="variant"><figcaption>The second chunk fails once; failure renders your Retry</figcaption>
+        <LongList label="Flaky orders" load={loadFlaky} itemKey={(entry) => entry.id} className="h-72 overflow-y-auto rounded-xl border border-zinc-200 p-2 [--lazy-paint-height:3rem]"
+          item={orderRow} end="That was all of them">
+          {#snippet failure(error, retry)}
+            <p class="flex items-center gap-2 px-1 py-2 text-sm text-red-700" role="alert">{error instanceof Error ? error.message : "Failed."}
+              <button type="button" class="ml-auto underline" onclick={retry}>Retry</button></p>
+          {/snippet}
+        </LongList>
+      </figure>
+    </div>
+    <figure class="variant mt-6"><figcaption>HORIZONTAL: load returns null after 60 items to stop</figcaption>
+      <LongList label="Order strip" preset={LongListPreset.HORIZONTAL} load={loadStrip} itemKey={(entry) => entry.id}
+        className="overflow-x-auto rounded-xl border border-zinc-200 p-2 [--lazy-paint-height:6rem] [--lazy-paint-width:10rem]" end="End of the strip">
+        {#snippet item(entry)}
+          <div class="flex h-24 w-40 flex-col justify-between rounded-lg border border-zinc-200 p-3 text-sm"><span>{entry.title}</span><span class="text-zinc-500">${entry.total.toFixed(2)}</span></div>
+        {/snippet}
+      </LongList>
+    </figure>
+  </section>
+
   <section id="Modal" data-component="Modal" class="demo">
     <h2 class="demo-title">Modal</h2>
     <div class="variants">
@@ -1236,6 +1637,51 @@
           </div>
         </Modal>
       </figure>
+      <figure class="variant"><figcaption>Recipe: a command palette from Modal and Combobox; ⌘K or Ctrl+K opens it from anywhere</figcaption>
+        <div class="flex items-center gap-3">
+          <button type="button" class="field-box inline-flex w-auto flex-none items-center gap-2" onclick={() => (paletteOpen = true)}>Commands <kbd class="text-xs text-zinc-500">⌘K</kbd></button>
+          <span class="text-xs text-zinc-500">{ranCommand ? `Ran: ${ranCommand}` : "Nothing run yet"}</span>
+        </div>
+        <Modal id="demo-command-palette" label="Command palette" bind:open={paletteOpen} mount="shown" preset={ModalPreset.TOP_MIDDLE} modalClass="w-[28rem] max-w-full">
+          {#snippet close()}{/snippet}
+          <Combobox label="Type a command" options={COMMANDS} onchange={runCommand}>
+            {#snippet field(input)}<TextboxB {...input} autofocus />{/snippet}
+            {#snippet option(command)}<span class="flex w-full items-center justify-between gap-4"><span>{command.label}</span><kbd class="text-xs text-zinc-500">{command.hint ?? ""}</kbd></span>{/snippet}
+          </Combobox>
+        </Modal>
+      </figure>
+    </div>
+  </section>
+
+  <section id="MultiSelect" data-component="MultiSelect" class="demo">
+    <h2 class="demo-title">MultiSelect</h2>
+    <div class="variants">
+      <figure class="variant"><figcaption>Fixed options, field = TextboxB, name = cities · {cities.length} picked</figcaption>
+        <MultiSelect label="Cities" formId="demo-multi-cities" options={CITIES} bind:value={cities} name="cities">
+          {#snippet field(input)}<TextboxB {...input} />{/snippet}
+        </MultiSelect>
+      </figure>
+      <figure class="variant"><figcaption>Async lookup, field = TextboxA{crew.length ? ` · ${crew.map((mate) => mate.label).join(", ")}` : ""}</figcaption>
+        <MultiSelect label="Crew" formId="demo-multi-crew" options={findPeople(false)} value={crew} onchange={(next) => (crew = next)}>
+          {#snippet field(input)}<TextboxA {...input} />{/snippet}
+        </MultiSelect>
+      </figure>
+      <figure class="variant"><figcaption>Tags: the typed text is offered as an option, field = TextboxC</figcaption>
+        <MultiSelect label="Tags" formId="demo-multi-tags" options={suggestTags} delay={0} bind:value={tags}>
+          {#snippet field(input)}<TextboxC {...input} placeholder="Type a tag" />{/snippet}
+        </MultiSelect>
+      </figure>
+      <figure class="variant"><figcaption>Your own chip, and a ClearAction on the field</figcaption>
+        <MultiSelect label="Reviewers" formId="demo-multi-reviewers" options={TEAM} bind:value={reviewers}>
+          {#snippet field(input)}<TextboxB {...input} action={clearAction} />{/snippet}
+          {#snippet chip(mate, remove)}
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 py-0.5 pr-1 pl-0.5 text-sm text-indigo-900">
+              <span class="grid size-5 place-items-center rounded-full bg-indigo-600 text-[0.625rem] font-semibold text-white">{initials(mate.label)}</span>{mate.label}
+              <button type="button" class="grid size-5 place-items-center rounded-full text-indigo-400 hover:bg-indigo-100 hover:text-indigo-900" aria-label="Remove {mate.label}" onclick={remove}>✕</button>
+            </span>
+          {/snippet}
+        </MultiSelect>
+      </figure>
     </div>
   </section>
 
@@ -1279,7 +1725,23 @@
           </Panel>
         </div>
       </figure>
+      <figure class="variant"><figcaption>layout = SPLIT, LEFT: the content shrinks beside the pane</figcaption>
+        <div class="relative h-56 overflow-hidden rounded-xl border border-zinc-200">
+          <Panel preset={PanelPreset.LEFT} layout={PanelLayout.SPLIT} default_ratio="40%" modalClass="bg-white">
+            <div class="h-full w-full bg-zinc-100 p-4">Main content</div>
+            <svelte:fragment slot="modal"><p class="p-4">Drag the divider.</p></svelte:fragment>
+          </Panel>
+        </div>
+      </figure>
     </div>
+    <figure class="variant mt-6"><figcaption>Showcase: layout = AUTO, RIGHT · a split at 48rem and wider, a sheet over the content when narrower · drag the corner to resize</figcaption>
+      <div class="relative h-64 max-w-full min-w-64 resize-x overflow-hidden rounded-xl border border-dashed border-zinc-300" style="width: 52rem">
+        <Panel preset={PanelPreset.RIGHT} layout={PanelLayout.AUTO} default_ratio="35%" modalClass="bg-white">
+          <div class="h-full w-full bg-zinc-100 p-4">Main content</div>
+          <svelte:fragment slot="modal"><p class="p-4">Wide: beside the content. Narrow: over it.</p></svelte:fragment>
+        </Panel>
+      </div>
+    </figure>
   </section>
 
   <section id="PasswordField" data-component="PasswordField" class="demo">
@@ -1645,6 +2107,34 @@
     </div>
   </section>
 
+  <section id="SignaturePad" data-component="SignaturePad" class="demo">
+    <h2 class="demo-title">SignaturePad</h2>
+    <div class="variants">
+      <figure class="variant"><figcaption>Sign with a mouse, pen or finger; Undo and Clear come from controls</figcaption>
+        <SignaturePad label="Signature" bind:strokes={signature} placeholder="Sign here">
+          {#snippet controls({ undo, clear, empty })}
+            <div class="flex items-center gap-2">
+              <button type="button" class="field-box w-auto flex-none" disabled={empty} onclick={undo}>Undo</button>
+              <button type="button" class="field-box w-auto flex-none" disabled={empty} onclick={clear}>Clear</button>
+              <span class="ml-auto text-xs text-zinc-500">{signature.length} strokes · {signature.reduce((sum, stroke) => sum + stroke.length, 0)} points</span>
+            </div>
+          {/snippet}
+        </SignaturePad>
+      </figure>
+      <figure class="variant"><figcaption>signatureSvg as an image; signaturePng on request</figcaption>
+        <img class="h-20 w-60 rounded-md border border-zinc-200 object-contain" src={signatureUrl} alt="The signature as SVG" />
+        <div class="flex items-center gap-2">
+          <button type="button" class="field-box w-auto flex-none" disabled={!signature.length} onclick={exportPng}>Make a PNG</button>
+          <span class="text-xs text-zinc-500">{pngSize || "No PNG yet"}</span>
+        </div>
+        {#if pngUrl}<img class="h-20 w-60 rounded-md border border-zinc-200 object-contain" src={pngUrl} alt="The signature as PNG" />{/if}
+      </figure>
+      <figure class="variant"><figcaption>readonly, smaller and in another ink colour: the same points</figcaption>
+        <SignaturePad label="Saved signature" strokes={signature} readonly className="w-48 text-indigo-700" />
+      </figure>
+    </div>
+  </section>
+
   <section id="Slider" data-component="Slider" class="demo">
     <h2 class="demo-title">Slider</h2>
     <div class="variants">
@@ -1683,6 +2173,73 @@
       <th class="pr-8"><SortHeading key="role" label="Role" {sorts} onsort={sortBy} /></th>
       <th><SortHeading key="joined" label="Joined" {sorts} onsort={sortBy} ascLabel="Oldest" descLabel="Newest" /></th>
     </tr></thead></table>
+  </section>
+
+  <section id="Sortable" data-component="Sortable" class="demo">
+    <h2 class="demo-title">Sortable</h2>
+    <div class="variants">
+      <figure class="variant"><figcaption>The whole card is the handle: drag it, or focus it and press Space, the arrow keys, then Space</figcaption>
+        <Sortable label="Chores" bind:items={chores} itemKey={(chore) => chore.id} itemLabel={(chore) => chore.title}>
+          {#snippet item(chore, { handle })}
+            <div {...handle} class="flex flex-col rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-zinc-400">
+              <span class="font-medium">{chore.title}</span><span class="text-xs text-zinc-500">{chore.when}</span>
+            </div>
+          {/snippet}
+        </Sortable>
+      </figure>
+      <figure class="variant"><figcaption>A grip is the handle; the remove button beside it still clicks, and empty shows when none are left</figcaption>
+        <Sortable label="Playlist" bind:items={tracks} itemKey={(track) => track.id} itemLabel={(track) => track.title} empty="The playlist is empty">
+          {#snippet item(track, { handle })}
+            <div class="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white py-1.5 pr-1.5 pl-1 text-sm">
+              <span {...handle} aria-label="Move {track.title}" class="grid size-7 flex-none place-items-center rounded text-zinc-400 outline-none hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-zinc-400">{@render grip()}</span>
+              <span class="min-w-0 flex-1 truncate">{track.title} <span class="text-zinc-500">· {track.artist}</span></span>
+              <span class="text-xs text-zinc-500 tabular-nums">{track.length}</span>
+              <button type="button" class="grid size-7 flex-none place-items-center rounded text-zinc-500 hover:bg-zinc-100" aria-label="Remove {track.title}"
+                onclick={() => (tracks = tracks.filter((entry) => entry.id !== track.id))}>×</button>
+            </div>
+          {/snippet}
+        </Sortable>
+      </figure>
+      <figure class="variant"><figcaption>ghost replaces the placeholder: here a line where the step will land, instead of a box</figcaption>
+        <Sortable label="Recipe" bind:items={recipeSteps} itemKey={(step) => step.id} itemLabel={(step) => step.title} listClass="[--sortable-gap:0.25rem]">
+          {#snippet item(step, { handle, index })}
+            <div {...handle} class="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-zinc-400">
+              <span class="grid size-5 flex-none place-items-center rounded-full bg-zinc-100 text-xs text-zinc-600 tabular-nums">{index + 1}</span>{step.title}
+            </div>
+          {/snippet}
+          {#snippet ghost()}<div class="h-0.5 rounded-full bg-indigo-500"></div>{/snippet}
+        </Sortable>
+      </figure>
+      <figure class="variant"><figcaption>HORIZONTAL in a scrolling strip: hold a tile near either end to scroll</figcaption>
+        <Sortable label="Palette" preset={SortablePreset.HORIZONTAL} bind:items={palette} itemKey={(paint) => paint.id} itemLabel={(paint) => paint.label}
+          className="overflow-x-auto rounded-xl border border-zinc-200 p-2">
+          {#snippet item(paint, { handle })}
+            <div {...handle} class="flex h-20 w-24 items-end rounded-lg p-2 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-zinc-500" style:background="hsl({paint.hue} 70% 85%)">{paint.label}</div>
+          {/snippet}
+        </Sortable>
+      </figure>
+    </div>
+    <figure class="variant mt-6"><figcaption>Showcase: a Kanban board of three lists sharing group="board" · the board scrolls sideways and each column scrolls down, so hold a card near an edge · with the keyboard, Left and Right carry a picked-up card between columns</figcaption>
+      <div class="flex gap-4 overflow-x-auto rounded-xl bg-zinc-100 p-3">
+        {#each columns as column (column.name)}
+          <div class="flex w-64 flex-none flex-col gap-2 rounded-lg bg-zinc-50 p-2">
+            <h3 class="px-1 text-sm font-semibold">{column.label} <span class="font-normal text-zinc-500">{column.cards.length}</span></h3>
+            <Sortable label={column.label} name={column.name} group="board" bind:items={column.cards} itemKey={(card) => card.id} itemLabel={(card) => card.title}
+              listClass="max-h-80 overflow-y-auto p-0.5" empty="No cards yet" onmove={describeMove}>
+              {#snippet item(card, { handle })}
+                <div {...handle} class="flex flex-col gap-1 rounded-lg border border-zinc-200 bg-white p-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-zinc-400">
+                  <span>{card.title}</span><span class="self-start rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-600">{card.tag}</span>
+                </div>
+              {/snippet}
+              {#snippet ghost(_, { height })}
+                <span class="grid place-items-center rounded-lg border-2 border-dashed border-zinc-300 bg-zinc-50 text-xs text-zinc-400" style:height="{height}px">Drop here</span>
+              {/snippet}
+            </Sortable>
+          </div>
+        {/each}
+      </div>
+      <p class="text-sm text-zinc-500" aria-live="polite">{lastMove || "Move a card to see what onmove receives."}</p>
+    </figure>
   </section>
 
   <section id="Spinner" data-component="Spinner" class="demo">
@@ -2005,6 +2562,66 @@
     </div>
   </section>
 
+  <section id="Tree" data-component="Tree" class="demo">
+    <h2 class="demo-title">Tree</h2>
+    <div class="variants">
+      <figure class="variant"><figcaption>Default rows, bind:expanded · selected {fileSelected ?? "nothing"}</figcaption>
+        <Tree label="Files" nodes={FILES} bind:expanded={filesOpen} bind:selected={fileSelected} />
+      </figure>
+      <figure class="variant"><figcaption>node = Disclosure: its summary label takes the item props, the children go in its body</figcaption>
+        <Tree label="Settings" nodes={SETTINGS} bind:expanded={settingsOpen}>
+          {#snippet node({ node: entry, item, branch, expanded, toggle, children })}
+            {#if branch}
+              <Disclosure open={expanded} ontoggle={toggle} className="w-full">
+                {#snippet summary(target)}
+                  <label for={target} {...item} class="tree-row">
+                    <span class="tree-chevron" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 5 5-5 5" /></svg></span>{entry.label}
+                  </label>
+                {/snippet}
+                {@render children?.()}
+              </Disclosure>
+            {:else}
+              <div {...item} class="tree-row"><span class="tree-chevron"></span>{entry.label}</div>
+            {/if}
+          {/snippet}
+        </Tree>
+      </figure>
+      <figure class="variant"><figcaption>Your own row: an icon for each kind and a count</figcaption>
+        <Tree label="Project" nodes={FILES} bind:expanded={iconsOpen} className="[--tree-indent:1rem]">
+          {#snippet node({ node: entry, item, branch, expanded, toggle, children })}
+            <!-- svelte-ignore a11y_click_events_have_key_events -->
+            <div {...item} class="tree-row" onclick={branch ? () => toggle() : undefined}>
+              {#if branch}
+                <svg class="size-4 flex-none text-amber-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h4l2 2h7A1.5 1.5 0 0 1 18 7.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 14.5z" /></svg>
+              {:else}
+                <svg class="size-4 flex-none text-zinc-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 2.5h6.5L15 6v11.5H5z M11.5 2.5V6H15" /></svg>
+              {/if}
+              <span class="tree-label">{entry.label}</span>
+              {#if entry.children}<span class="ml-auto rounded-full bg-zinc-100 px-1.5 text-xs text-zinc-500">{entry.children.length}</span>{/if}
+            </div>
+            {#if expanded}{@render children?.()}{/if}
+          {/snippet}
+        </Tree>
+      </figure>
+      <figure class="variant"><figcaption>Children loaded on expand: onexpand fetches, the node shows Loading… meanwhile</figcaption>
+        <Tree label="Clusters" nodes={remote} expanded={remoteOpen} onexpand={expandRemote}>
+          {#snippet node({ node: entry, item, branch, expanded, depth, toggle, children })}
+            <!-- svelte-ignore a11y_click_events_have_key_events -->
+            <div {...item} class="tree-row" onclick={branch ? () => toggle() : undefined}>
+              <span class="tree-chevron" aria-hidden="true">{#if branch}<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 5 5-5 5" /></svg>{/if}</span>
+              <span class="tree-label">{entry.label}</span>
+            </div>
+            {#if expanded && remoteLoading.includes(entry.id)}
+              <p class="py-1.5 pl-[calc(var(--tree-depth)*1.25rem+2.25rem)] text-sm text-zinc-500" style:--tree-depth={depth + 1} role="status">Loading…</p>
+            {:else if expanded}
+              {@render children?.()}
+            {/if}
+          {/snippet}
+        </Tree>
+      </figure>
+    </div>
+  </section>
+
   <section id="UploadPanel" data-component="UploadPanel" class="demo">
     <h2 class="demo-title">UploadPanel</h2>
     <div class="flex flex-col gap-6">
@@ -2025,41 +2642,4 @@
   </section>
 </div>
 
-<style>
-  .demo {
-    scroll-margin-top: 1rem;
-    border-radius: 1rem;
-    border: 1px solid var(--color-zinc-200);
-    background: white;
-    padding: 1.25rem;
-  }
-  .demo-title {
-    margin-bottom: 1rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-    letter-spacing: 0.025em;
-    text-transform: uppercase;
-    color: var(--color-zinc-500);
-  }
-  .demo-subtitle {
-    margin-bottom: 0.75rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--color-zinc-700);
-  }
-  .variants {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-    gap: 1.5rem;
-  }
-  .variant {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  .variant > figcaption {
-    font-size: 0.75rem;
-    color: var(--color-zinc-500);
-  }
-</style>
+<svelte:window onkeydown={paletteShortcut} />
